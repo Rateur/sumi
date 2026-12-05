@@ -31,7 +31,10 @@ A settings window, Windows' volume in the music player, and a paused song that w
 
 ### Known limits
 
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
 - The island still shows on the main screen only. Choosing the screen comes in 0.11.
+- No automatic updates. Install new versions by hand.
 - The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
 
 ## [0.9.1] - 2026-11-22
