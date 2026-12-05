@@ -10,10 +10,10 @@ import {
   nobody,
   position,
   remaining,
-  shown,
   songs,
   update,
   type Player,
+  type Players,
 } from './music'
 
 const T = 1_800_000_000_000
@@ -33,38 +33,44 @@ const player = (id: string, playing: boolean, more: Partial<Player> = {}): Playe
   ...more,
 })
 
+// What the island shows at `now`: each player's id, asleep or not.
+const shown = (known: Players, now: number) =>
+  songs(known, now, new Map()).map((a) => [a.id, a.kind === 'music' && a.asleep])
+
 describe('which players show', () => {
   it('shows a player that plays, and not one first seen paused', () => {
     const known = update(nobody(), [player('spotify', true), player('tab', false)], T)
-    expect(shown(known, T).map((p) => p.id)).toEqual(['spotify'])
+    expect(shown(known, T)).toEqual([['spotify', false]])
   })
 
-  it('keeps a paused player for a minute from the pause, then lets the clock back', () => {
+  it('keeps a paused player for a minute from the pause, then puts it to sleep', () => {
     let known = update(nobody(), [player('spotify', true)], T)
     // A long song sends nothing while it plays: the pause, ten minutes later, starts the minute.
     known = update(known, [player('spotify', false)], T + 600_000)
-    expect(shown(known, T + 600_000 + PAUSED - 1)).toHaveLength(1)
-    expect(shown(known, T + 600_000 + PAUSED)).toHaveLength(0)
+    expect(shown(known, T + 600_000 + PAUSED - 1)).toEqual([['spotify', false]])
+    expect(shown(known, T + 600_000 + PAUSED)).toEqual([['spotify', true]])
     expect(nextChange(known, T + 600_000)).toBe(T + 600_000 + PAUSED)
+    // Asleep, nothing more is due: it waits for its player.
+    expect(nextChange(known, T + 600_000 + PAUSED)).toBeUndefined()
   })
 
-  it('keeps a paused player while its panel is open, then for a minute from the close', () => {
+  it('keeps a paused player awake while its panel is open, then for a minute from the close', () => {
     let known = update(nobody(), [player('spotify', true)], T)
     known = update(known, [player('spotify', false)], T)
     known = update(known, [player('spotify', false)], T + PAUSED, 'spotify')
-    expect(shown(known, T + PAUSED)).toHaveLength(1)
+    expect(shown(known, T + PAUSED)).toEqual([['spotify', false]])
     known = update(known, [player('spotify', false)], T + 90_000, 'spotify')
-    expect(shown(known, T + 90_000 + PAUSED - 1)).toHaveLength(1)
-    expect(shown(known, T + 90_000 + PAUSED)).toHaveLength(0)
+    expect(shown(known, T + 90_000 + PAUSED - 1)).toEqual([['spotify', false]])
+    expect(shown(known, T + 90_000 + PAUSED)).toEqual([['spotify', true]])
     // Never played here: the panel can't show it, and nothing keeps it.
     expect(update(nobody(), [player('tab', false)], T, 'tab').playedAt.has('tab')).toBe(false)
   })
 
-  it('brings a paused player back when it plays again', () => {
+  it('wakes a player asleep as soon as it plays again', () => {
     let known = update(nobody(), [player('spotify', true)], T)
     known = update(known, [player('spotify', false)], T)
     known = update(known, [player('spotify', true)], T + PAUSED * 2)
-    expect(shown(known, T + PAUSED * 2)).toHaveLength(1)
+    expect(shown(known, T + PAUSED * 2)).toEqual([['spotify', false]])
   })
 
   it('holds a player that vanishes for a moment, so a new session between songs doesn\'t blink', () => {
@@ -76,9 +82,19 @@ describe('which players show', () => {
     expect(shown(known, T + 1000 + HOLD)).toHaveLength(0)
   })
 
+  it('lets a player asleep go once its app closes, after the same hold', () => {
+    let known = update(nobody(), [player('spotify', true)], T)
+    known = update(known, [player('spotify', false)], T)
+    known = update(known, [], T + PAUSED * 2)
+    expect(shown(known, T + PAUSED * 2)).toEqual([['spotify', true]])
+    expect(nextChange(known, T + PAUSED * 2)).toBe(T + PAUSED * 2 + HOLD)
+    known = update(known, [], T + PAUSED * 2 + HOLD)
+    expect(shown(known, T + PAUSED * 2 + HOLD)).toHaveLength(0)
+  })
+
   it('shows two players playing at once', () => {
     const known = update(nobody(), [player('spotify', true), player('chrome', true)], T)
-    expect(shown(known, T).map((p) => p.id)).toEqual(['spotify', 'chrome'])
+    expect(shown(known, T).map(([id]) => id)).toEqual(['spotify', 'chrome'])
   })
 })
 
@@ -137,8 +153,9 @@ describe('clockTime', () => {
 describe('songs', () => {
   it('uses the neutral tint until the artwork gives a colour', () => {
     const p = player('spotify', true)
-    expect(songs([p], new Map())[0]).toMatchObject({ kind: 'music', color: NEUTRAL, art: undefined, player: p })
+    const known = update(nobody(), [p], T)
+    expect(songs(known, T, new Map())[0]).toMatchObject({ kind: 'music', color: NEUTRAL, art: undefined, player: p })
     const art = new Map([['spotify', { url: 'data:image/png;base64,', color: '#ff0000' }]])
-    expect(songs([p], art)[0]).toMatchObject({ color: '#ff0000', art: 'data:image/png;base64,' })
+    expect(songs(known, T, art)[0]).toMatchObject({ color: '#ff0000', art: 'data:image/png;base64,' })
   })
 })

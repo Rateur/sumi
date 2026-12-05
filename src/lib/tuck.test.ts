@@ -20,6 +20,7 @@ import {
 
 const call: Activity = { id: 'call', kind: 'call', mic: true, camera: false }
 const song: Activity = { id: 'spotify', kind: 'music', title: 'Intro', artist: 'The xx', color: '#fff' }
+const asleep: Activity = { id: 'spotify', kind: 'music', title: 'Intro', artist: 'The xx', color: '#fff', asleep: true }
 // Ends at 60 s.
 const timer: Activity = { id: 't', kind: 'timer', endsAt: 60_000, total: 60_000 }
 const none = { tagged: false, bar: false, welcome: false }
@@ -44,6 +45,10 @@ describe('kinds', () => {
     const shown = kinds({ island: timer, ...none, peek: true }, 0)
     expect(shown).toEqual(['timer', 'peek'])
     expect(tucksItself(shown)).toBe(false)
+  })
+
+  it('counts a song asleep in the bubble as the time', () => {
+    expect(kinds({ bubble: asleep, ...none }, 0)).toEqual(['time', 'time'])
   })
 
   it('tells an end peek from a done pill', () => {
@@ -101,6 +106,11 @@ describe('wakes', () => {
     // The island looks again at each change: once with the song, once after it left.
     expect(wakes(marks([song], 0), [song], 'shown', 0)).toBe(false)
     expect(wakes(marks([], 60_000), [song], 'shown', 61_000)).toBe(true)
+  })
+
+  it('leaves it tucked as a song falls asleep, and brings it back as it plays again', () => {
+    expect(wakes(marks([song], 0), [asleep], 'shown', 60_000)).toBe(false)
+    expect(wakes(marks([asleep], 60_000), [song], 'shown', 90_000)).toBe(true)
   })
 
   it('lets only a call and a timer that ends through while you are busy', () => {

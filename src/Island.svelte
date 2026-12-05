@@ -6,7 +6,7 @@
   import { MediaQuery, SvelteMap } from 'svelte/reactivity'
   import { fade as dissolve } from 'svelte/transition'
   import { innerHeight, innerWidth } from 'svelte/reactivity/window'
-  import { arrange, peeks, stillPicked, type Activity, type Arrangement, type Presence } from './lib/activities'
+  import { arrange, asleep, peeks, stillPicked, type Activity, type Arrangement, type Presence } from './lib/activities'
   import {
     formatBubbleTime,
     formatCountdown,
@@ -66,7 +66,6 @@
     nobody,
     position,
     remaining,
-    shown as showing,
     songs,
     update,
     type Artwork,
@@ -1445,7 +1444,8 @@
 
   // --- Music ---
 
-  // Every player Windows can see. A paused one stays a minute, and one that vanishes for a moment is held.
+  // Every player Windows can see. A paused one keeps the island a minute, then sleeps in the bubble until it plays or
+  // goes, and one that vanishes for a moment is held.
   let players: Players = nobody()
   let latest: Player[] = []
   let heard = false
@@ -1464,7 +1464,7 @@
   function refresh(kept = inPanel) {
     const t = Date.now()
     players = update(players, latest, t, kept)
-    music = songs(showing(players, t), artwork)
+    music = songs(players, t, artwork)
     prefer = stillPicked(prefer, [...activities, ...music])
     // The player's own word after a seek takes over from the place the bar was dropped at.
     const answer = scrub && !scrub.held && latest.find((p) => p.id === scrub!.id)
@@ -1514,8 +1514,7 @@
     }
   })
 
-  function control(action: 'play' | 'pause' | 'next' | 'previous') {
-    const id = parts.player?.id
+  function control(action: 'play' | 'pause' | 'next' | 'previous', id = parts.player?.id) {
     if (tauri && id) invoke('media_control', { id, action })
   }
 
@@ -2497,10 +2496,13 @@
 
   // --- Bubble swap and seek ---
 
-  // As on the iPhone, a click on the bubble brings what it holds to the island. A call keeps its place.
+  // As on the iPhone, a click on the bubble brings what it holds to the island. A call keeps its place. A song asleep
+  // plays instead: playing, it takes the island back.
   const swaps = $derived(arrangement.island?.kind !== 'call' && !barOpen && !launch && !telling)
   function swap() {
-    if (beside && swaps) prefer = beside.id
+    if (!beside || !swaps) return
+    if (asleep(beside)) control('play', beside.id)
+    else prefer = beside.id
   }
 
   // What a screen reader hears of a song, the time or a timer, which the island and the bubble show as a picture or
@@ -2775,6 +2777,12 @@
   {:else if activity.kind === 'timer'}
     <span class="countdown" class:paused={activity.left !== undefined}>
       {@render digits(formatCountdown(activity.left ?? activity.endsAt - now.getTime(), true))}
+    </span>
+  {:else if activity.asleep}
+    <!-- A song asleep: its artwork dimmed under a play glyph, which a click does. -->
+    <span class="art asleep">
+      {#if activity.art}<img src={activity.art} alt="" />{/if}
+      {@render icon('play')}
     </span>
   {:else if activity.art}
     <span class="art" style:background={activity.color}><img src={activity.art} alt="" /></span>
@@ -3290,7 +3298,11 @@
   <button
     type="button"
     class="island bubble"
-    aria-label={swaps ? ['Show', spokenOf(beside), 'in the island'].filter(Boolean).join(' ') : spokenOf(beside)}
+    aria-label={!swaps
+      ? spokenOf(beside)
+      : asleep(beside)
+        ? `Play ${spokenOf(beside)}`
+        : ['Show', spokenOf(beside), 'in the island'].filter(Boolean).join(' ')}
     aria-disabled={!swaps}
     inert={!beside}
     style={place(geometry.dot)}
@@ -4187,6 +4199,19 @@
 
   .bubble .art {
     border-radius: 50%;
+  }
+
+  /* Dimmed on the black bubble, the artwork keeps the white glyph at AA contrast whatever its colours. */
+  .asleep > img {
+    opacity: 0.4;
+  }
+
+  .asleep svg {
+    grid-area: 1 / 1;
+    width: 12px;
+    height: 12px;
+    margin: auto;
+    fill: #fff;
   }
 
   /* The privacy tag. As a disc, what it holds sits in a row from its left end. Its card is PrivacyCard.svelte. */

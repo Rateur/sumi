@@ -28,7 +28,7 @@ export interface Artwork {
   url: string | null
 }
 
-/** A paused player keeps its place this long, then the clock comes back. */
+/** A paused player keeps its place this long, then the time takes the island back and the song sleeps in the bubble. */
 export const PAUSED = 60_000
 /** A player that vanishes stays this long: some drop their session between two songs. */
 export const HOLD = 2_500
@@ -65,11 +65,6 @@ export function update(known: Players, players: readonly Player[], now: number, 
     goneAt.delete(id)
   }
   return { last, playedAt, goneAt }
-}
-
-/** The players the island shows, in Windows' order: those playing, and those paused less than a minute ago. */
-export function shown(known: Players, now: number): Player[] {
-  return [...known.last.values()].filter((p) => p.playing || now - (known.playedAt.get(p.id) ?? -Infinity) < PAUSED)
 }
 
 /** When the list changes on its own next: a pause that runs out, or a player gone for good. */
@@ -111,15 +106,23 @@ export function clockTime(ms: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
 
-/** The island's music activities, with each player's artwork and colour once they are known. */
-export function songs(players: readonly Player[], art: ReadonlyMap<string, { url: string; color?: string }>): Activity[] {
-  return players.map((p) => ({
-    id: p.id,
-    kind: 'music',
-    title: p.title,
-    artist: p.artist,
-    color: art.get(p.id)?.color ?? NEUTRAL,
-    art: art.get(p.id)?.url,
-    player: p,
-  }))
+/** The island's music activities, in Windows' order: the players that played here, with each one's artwork and colour
+ * once they are known. One paused a minute ago or more is asleep: it waits in the bubble, under the time. */
+export function songs(
+  known: Players,
+  now: number,
+  art: ReadonlyMap<string, { url: string; color?: string }>,
+): Activity[] {
+  return [...known.last.values()]
+    .filter((p) => known.playedAt.has(p.id))
+    .map((p) => ({
+      id: p.id,
+      kind: 'music',
+      title: p.title,
+      artist: p.artist,
+      color: art.get(p.id)?.color ?? NEUTRAL,
+      art: art.get(p.id)?.url,
+      player: p,
+      asleep: !p.playing && now - known.playedAt.get(p.id)! >= PAUSED,
+    }))
 }

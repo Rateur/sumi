@@ -20,7 +20,7 @@ Cette page décrit l'île de la 1.0. Ce que fait déjà chaque version est dans 
 | Coup d'œil | Musique 300 × 56 px*, 3 s au plus ; minuteur fini 300 × 56 px*, 6 s ; chargeur branché 200 × 34 px*, 2 s, appareil qui se connecte, 3 s, et qui part, 2 s ; batterie faible 300 × 56 px*, 3 s ; la météo 300 × 56 px*, 4 s | Il vient de se passer quelque chose : un minuteur a fini, le chargeur est branché, la batterie est faible, un appareil avec une batterie se connecte, la météo est demandée dans la barre de commande. Un nouveau morceau fait plutôt gonfler l'île, voir [Musique](#musique). Ceux de la batterie sont dans [Batterie](#batterie), celui de la météo dans [Météo](#météo). |
 | Pastille de fin | Minuteur 150 × 34 px* au moins | Un minuteur a fini et attend un OK. |
 | Ouverte | Horloge et minuteur 280 × 120 px*, musique 360 × 164 px*, batteries 280 ou 360 × 120 px*, haut de 164 avec un anneau grandi, panneaux jusqu'à 560 px de large | Un clic. Se referme avec Échap ou un clic ailleurs. La musique affiche la pochette, le titre et l'artiste, la progression, et précédent, lecture ou pause, et suivant. Les batteries s'ouvrent depuis la barre de commande ou un coup d'œil de la batterie, voir [Batterie](#batterie). |
-| Bulle | Cercle de 34 px | Une deuxième activité, ou l'heure, à 8 px à droite de l'île. Un clic la fait passer sur l'île. |
+| Bulle | Cercle de 34 px | Une deuxième activité, ou l'heure, à 8 px à droite de l'île. Un clic la fait passer sur l'île, ou relance un morceau en pause depuis une minute. |
 | Disque de confidentialité | Cercle de 20 px, carte de 248 px de large | Une app utilise le micro ou la caméra, ou le micro est coupé. À 6 px à droite de tout le reste ; s'ouvre en carte sous le curseur. |
 | Masquée | — | Un jeu, une vidéo ou un diaporama occupe tout l'écran principal. Revient compacte. |
 | Rangée | Ligne de 132 × 4 px, captée sur 132 × 12 px | Balayée dans n'importe quel sens, depuis la zone de notification, pendant qu'une fenêtre est déplacée, ou toute seule au repos. Voir [Ranger l'île](#ranger-lîle). |
@@ -34,7 +34,7 @@ L'île se place à 8 px du bord supérieur, centrée sur l'écran choisi. Les ta
 
 Quand plusieurs choses arrivent en même temps, la plus haute dans la liste prend l'île, la suivante la bulle, et les autres attendent. À rang égal, ce qui est déjà affiché garde sa place. Un clic sur la bulle l'échange avec l'île, sauf quand l'île affiche un appel.
 
-L'heure passe en dernier : elle a l'île quand rien ne tourne, et la bulle quand une seule chose tourne. Choisie depuis la bulle, elle garde l'île jusqu'à la fin de la musique. Sinon, elle attend tant que deux choses ou plus tournent, et revient quand il n'en reste qu'une ; avec un appel sur l'île, l'heure s'affiche quand même.
+L'heure passe après tout ce qui tourne : elle a l'île quand rien ne tourne, et la bulle quand une seule chose tourne. Choisie depuis la bulle, elle garde l'île jusqu'à la fin de la musique. Sinon, elle attend tant que deux choses ou plus tournent, et revient quand il n'en reste qu'une ; avec un appel sur l'île, l'heure s'affiche quand même.
 
 1. Appel
 2. Minuteur fini
@@ -42,6 +42,7 @@ L'heure passe en dernier : elle a l'île quand rien ne tourne, et la bulle quand
 4. Musique
 5. Les autres minuteurs, en cours ou en pause, celui qui finit le plus tôt d'abord
 6. Heure ou météo
+7. Un morceau en pause depuis une minute, qui ne tourne plus
 
 Ce qui a été choisi depuis la bulle passe juste après un minuteur fini. Les minuteurs sont classés par leur fin, pas par ce qui est affiché : l'île garde toujours le prochain qui va sonner.
 
@@ -50,7 +51,7 @@ La météo demandée dans la barre passe par-dessus tout cela pendant 4 s, comme
 ## Musique
 
 - Tout lecteur que voient les contrôles multimédias de Windows : Spotify, les navigateurs, VLC et les autres. Deux lecteurs à la fois prennent l'île et la bulle.
-- Un lecteur s'affiche dès qu'il joue. En pause, il reste une minute, puis l'heure revient ; relancer la lecture le ramène. Son panneau ouvert, la minute part de sa fermeture. Un lecteur qui disparaît un instant entre deux morceaux est gardé 2,5 s, pour que l'île ne clignote pas.
+- Un lecteur s'affiche dès qu'il joue. En pause, il reste une minute, puis l'heure revient et le morceau passe dans la bulle : sa pochette assombrie sous un symbole lecture, ou le symbole seul. Un clic sur la bulle le relance, et en lecture il reprend l'île. Il quitte la bulle quand son lecteur s'en va. Son panneau ouvert, la minute part de sa fermeture. Un lecteur qui disparaît un instant entre deux morceaux est gardé 2,5 s, pour que l'île ne clignote pas.
 - Un nouveau morceau fait gonfler l'île, sauf si Windows indique que vous êtes occupé. Le titre et l'artiste sont dans le panneau.
 - La barre de progression et les temps sont calculés à partir de la dernière position donnée par Windows : rien n'est envoyé pendant qu'un morceau joue. Un flux en direct sans durée n'a pas de barre.
 - La barre se fait glisser, dans les lecteurs qui le permettent. Elle s'épaissit sous le curseur, comme sur iPhone, et reste là où on la lâche jusqu'à ce que le lecteur réponde, 3 s au plus. Un glissement commencé sur l'île garde le curseur jusqu'à ce que le bouton soit relâché, même au-delà du bord de l'île.
@@ -267,7 +268,8 @@ Ce qu'affichent l'île et sa bulle décide si elle reste ou se range toute seule
 | Coup d'œil de fin ou pastille de fin d'un minuteur | Reste, et la fait revenir |
 | Batterie faible, celle du PC ou d'un appareil | Reste, et la fait revenir |
 | Chargeur branché, ou un appareil qui se connecte | Sort pour son coup d'œil, puis se range de nouveau, sauf si vous avez fait quelque chose entre-temps. Pas pendant qu'une fenêtre est déplacée. |
-| Musique, en lecture ou en pause | Reste, et la fait revenir |
+| Musique, en lecture ou en pause depuis moins d'une minute | Reste, et la fait revenir |
+| Un morceau en pause depuis une minute, dans la bulle | Se range toute seule, comme l'heure. Sa reprise la fait revenir. |
 | Minuteur en cours | Se range toute seule. Sa fin la fait revenir. |
 | L'heure seule | Se range toute seule |
 

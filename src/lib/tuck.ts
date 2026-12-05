@@ -1,4 +1,4 @@
-import { peeks, type Activity, type Presence } from './activities'
+import { asleep, peeks, type Activity, type Presence } from './activities'
 import {
   CLOSE,
   DRAIN,
@@ -40,9 +40,10 @@ export const AUTO: Record<Kind, 'stays' | 'tucks'> = {
   time: 'tucks',
 }
 
-/** An activity's kind. A timer that ended is its end peek while it peeks, then the done pill. */
+/** An activity's kind. A timer that ended is its end peek while it peeks, then the done pill. A song asleep in the
+ * bubble tucks with the time. */
 export function kindOf(activity: Activity, at: number, peeking?: string): Kind {
-  if (activity.kind === 'clock') return 'time'
+  if (activity.kind === 'clock' || asleep(activity)) return 'time'
   if (activity.kind !== 'timer') return activity.kind
   if (!ended(activity, at)) return 'timer'
   return activity.id === peeking ? 'peek' : 'done'
@@ -86,15 +87,17 @@ export function tucksAfter(shown: readonly Kind[], clicked: boolean): number | u
   return clicked ? TUCK_AFTER_CLICK : TUCK_AFTER
 }
 
-/** What the island knew of each activity as it looked: its id, and whether a timer had ended. */
+/** What the island knew of each activity as it looked: its id, and whether a timer had ended or a song was asleep. */
 export function marks(activities: readonly Activity[], at: number): string[] {
-  return activities.map((a) => (a.kind === 'timer' && ended(a, at) ? `${a.id}:ended` : a.id))
+  return activities.map((a) =>
+    a.kind === 'timer' && ended(a, at) ? `${a.id}:ended` : asleep(a) ? `${a.id}:asleep` : a.id,
+  )
 }
 
 /**
  * Whether something new since `seen`, the marks from the last look, brings the tucked island back: a call, a song or
- * a timer's end, any kind that stays. A song that left and came back is new again. While you're busy, only what may
- * peek does.
+ * a timer's end, any kind that stays. A song that left and came back, or woke up, is new again. While you're busy,
+ * only what may peek does.
  */
 export function wakes(
   seen: readonly string[],

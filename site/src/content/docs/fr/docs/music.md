@@ -21,7 +21,7 @@ Un nouveau morceau fait gonfler l'île, sauf si Windows indique que vous êtes o
 
 ## Pause
 
-La musique en pause reste une minute, puis l'heure revient. Relancez-la et elle revient. Son panneau ouvert, la minute part quand vous le fermez.
+La musique en pause reste une minute. Puis l'heure revient sur l'île, et le morceau passe dans la bulle, avec le symbole lecture sur sa pochette. Cliquez sur la bulle pour le relancer. Le morceau quitte la bulle quand son app se ferme. Son panneau ouvert, la minute part quand vous le fermez.
 
 ## Limites
 
