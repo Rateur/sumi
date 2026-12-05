@@ -37,8 +37,9 @@ Chaque étape sort dans sa propre version. La 1.0 sera prête quand toutes les c
 - [x] Ranger l'île en un fin trait en haut d'un balayage, ou seule au repos ; une icône vivante dans la zone de notification, avec le micro, la caméra et la musique, qui la range ou la fait revenir (0.7.0)
 - [x] La météo depuis la barre de commande, via [Open-Meteo](https://open-meteo.com) ; les batteries du PC et de ses appareils Bluetooth, y compris celles que Windows n'affiche pas, avec un coup d'œil quand vous branchez le PC, quand sa batterie faiblit ou qu'un appareil se connecte (0.8.0)
 - [x] L'historique du presse-papiers dans la barre de commande (`Win+Alt+V`), chaque élément collé là où vous étiez, avec son action sur Tab ; une capture (`Win+Alt+C`) qui copie une couleur, un texte ou un code QR depuis l'écran (0.9.0)
-- [ ] Les réglages (langue, raccourcis, lancement avec Windows, ce qui se range seul, le carillon du minuteur, l'alerte de batterie), les mises à jour automatiques et le Microsoft Store (0.10)
+- [ ] Les réglages (langue, raccourcis, lancement avec Windows, ce qui se range seul, le carillon du minuteur, l'alerte de batterie) (0.10)
 - [ ] Le choix de l'écran où se trouve l'île (0.11)
+- [ ] Les mises à jour automatiques et le Microsoft Store (1.0)
 
 ## Comment c'est fait
 
