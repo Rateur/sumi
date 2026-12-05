@@ -15,13 +15,14 @@ When music plays, the island shows the artwork and an equalizer in its colour, a
 
 - **Click the island** for the title, the artist and the progress, with previous, play or pause, and next.
 - **Drag the progress bar** to move through the song, in players that allow it.
+- **Drag the volume bar** under the controls to set Windows' volume. The arrow keys move it by 2 %, Page Up and Page Down by 10 %.
 - **Press Esc or click elsewhere** to close it.
 
 A new song swells the island, unless Windows says you're busy.
 
 ## Pause
 
-Paused music stays a minute, then the time comes back. Play it again and it returns. With its panel open, the minute starts when you close the panel.
+Paused music stays a minute. Then the time comes back to the island, and the song moves to the bubble with a play sign over its artwork. Click the bubble to play it again. The song leaves the bubble when its app closes. With its panel open, the minute starts when you close the panel.
 
 ## Limits
 

@@ -9,8 +9,18 @@ export type Activity =
   // `total` is what the ring empties from, `left` the time left while paused, and `label` the name typed with it
   // in the command bar. Its logic is in timers.ts.
   | { id: string; kind: 'timer'; endsAt: number; total: number; label?: string; left?: number }
-  // `art` is a data: URL and `player` the live state behind it; the demo's songs have neither.
-  | { id: string; kind: 'music'; title: string; artist: string; color: string; art?: string; player?: Player }
+  // `art` is a data: URL and `player` the live state behind it; the demo's songs have neither. `asleep` once paused a
+  // minute: it ranks below the time, and a click on the bubble plays it. Its logic is in music.ts.
+  | {
+      id: string
+      kind: 'music'
+      title: string
+      artist: string
+      color: string
+      art?: string
+      player?: Player
+      asleep?: boolean
+    }
 
 /**
  * How much of the island shows (src-tauri/src/fullscreen.rs): quiet while Windows says you're busy, hidden while
@@ -28,11 +38,14 @@ const RANK: Record<Activity['kind'], number> = { call: 0, timer: 1, music: 2, cl
 
 export const CLOCK: Activity = { id: 'clock', kind: 'clock' }
 
+/** A song paused a minute ago or more, which waits in the bubble below the time. */
+export const asleep = (a?: Activity) => a?.kind === 'music' && !!a.asleep
+
 /**
  * Who gets the island, who gets the bubble and who waits. Between equals, what is already
  * shown keeps its place, so two songs don't swap every time the list changes. The activity
  * picked by a click on the bubble, `prefer`, comes first after a call. The time on the island
- * is no activity at all: `island` is then undefined.
+ * is no activity at all: `island` is then undefined. A song asleep comes last, after the time.
  *
  * Timers go by their end instead, soonest first. Only the running one that ends first ranks as a timer: the others,
  * and a paused one, wait below the music, so a forgotten pause never takes the island back. A timer that ended
@@ -52,6 +65,7 @@ export function arrange(
   const rank = (a: Activity) => {
     if (a.kind === 'call') return RANK.call
     if (a.kind === 'timer' && ended(a, now)) return 0.25
+    if (asleep(a)) return RANK.clock + 1
     if (a.id === prefer || a.id === pin) return 0.5
     if (a.kind === 'timer') return a.id === first ? RANK.timer : 2.5
     return RANK[a.kind]
@@ -68,10 +82,12 @@ export function arrange(
   }
 }
 
-/** The one picked from the bubble, while it is still there to pick: the time stays picked while anything runs. */
+/** The one picked from the bubble, while it is still there to pick: the time stays picked while anything runs. A song
+ * asleep doesn't run, and isn't picked any more. */
 export function stillPicked(prefer: string | undefined, activities: readonly Activity[]): string | undefined {
-  if (prefer === CLOCK.id) return activities.length ? prefer : undefined
-  return activities.some((a) => a.id === prefer) ? prefer : undefined
+  const running = activities.filter((a) => !asleep(a))
+  if (prefer === CLOCK.id) return running.length ? prefer : undefined
+  return running.some((a) => a.id === prefer) ? prefer : undefined
 }
 
 /**

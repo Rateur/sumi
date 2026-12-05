@@ -19,8 +19,8 @@ Cette page décrit l'île de la 1.0. Ce que fait déjà chaque version est dans 
 | Compacte | Appel 144, minuteur 112 (128 à partir d'une heure), musique 200 × 34 px* | Une activité est en cours : son contenu se place à gauche et à droite. |
 | Coup d'œil | Musique 300 × 56 px*, 3 s au plus ; minuteur fini 300 × 56 px*, 6 s ; chargeur branché 200 × 34 px*, 2 s, appareil qui se connecte, 3 s, et qui part, 2 s ; batterie faible 300 × 56 px*, 3 s ; la météo 300 × 56 px*, 4 s | Il vient de se passer quelque chose : un minuteur a fini, le chargeur est branché, la batterie est faible, un appareil avec une batterie se connecte, la météo est demandée dans la barre de commande. Un nouveau morceau fait plutôt gonfler l'île, voir [Musique](#musique). Ceux de la batterie sont dans [Batterie](#batterie), celui de la météo dans [Météo](#météo). |
 | Pastille de fin | Minuteur 150 × 34 px* au moins | Un minuteur a fini et attend un OK. |
-| Ouverte | Horloge et minuteur 280 × 120 px*, musique 360 × 164 px*, batteries 280 ou 360 × 120 px*, haut de 164 avec un anneau grandi, panneaux jusqu'à 560 px de large | Un clic. Se referme avec Échap ou un clic ailleurs. La musique affiche la pochette, le titre et l'artiste, la progression, et précédent, lecture ou pause, et suivant. Les batteries s'ouvrent depuis la barre de commande ou un coup d'œil de la batterie, voir [Batterie](#batterie). |
-| Bulle | Cercle de 34 px | Une deuxième activité, ou l'heure, à 8 px à droite de l'île. Un clic la fait passer sur l'île. |
+| Ouverte | Horloge et minuteur 280 × 120 px*, musique 360 × 192 px*, batteries 280 ou 360 × 120 px*, haut de 164 avec un anneau grandi, panneaux jusqu'à 560 px de large | Un clic. Se referme avec Échap ou un clic ailleurs. La musique affiche la pochette, le titre et l'artiste, la progression, précédent, lecture ou pause, et suivant, puis le volume de Windows. Les batteries s'ouvrent depuis la barre de commande ou un coup d'œil de la batterie, voir [Batterie](#batterie). |
+| Bulle | Cercle de 34 px | Une deuxième activité, ou l'heure, à 8 px à droite de l'île. Un clic la fait passer sur l'île, ou relance un morceau en pause depuis une minute. |
 | Disque de confidentialité | Cercle de 20 px, carte de 248 px de large | Une app utilise le micro ou la caméra, ou le micro est coupé. À 6 px à droite de tout le reste ; s'ouvre en carte sous le curseur. |
 | Masquée | — | Un jeu, une vidéo ou un diaporama occupe tout l'écran principal. Revient compacte. |
 | Rangée | Ligne de 132 × 4 px, captée sur 132 × 12 px | Balayée dans n'importe quel sens, depuis la zone de notification, pendant qu'une fenêtre est déplacée, ou toute seule au repos. Voir [Ranger l'île](#ranger-lîle). |
@@ -34,7 +34,7 @@ L'île se place à 8 px du bord supérieur, centrée sur l'écran choisi. Les ta
 
 Quand plusieurs choses arrivent en même temps, la plus haute dans la liste prend l'île, la suivante la bulle, et les autres attendent. À rang égal, ce qui est déjà affiché garde sa place. Un clic sur la bulle l'échange avec l'île, sauf quand l'île affiche un appel.
 
-L'heure passe en dernier : elle a l'île quand rien ne tourne, et la bulle quand une seule chose tourne. Choisie depuis la bulle, elle garde l'île jusqu'à la fin de la musique. Sinon, elle attend tant que deux choses ou plus tournent, et revient quand il n'en reste qu'une ; avec un appel sur l'île, l'heure s'affiche quand même.
+L'heure passe après tout ce qui tourne : elle a l'île quand rien ne tourne, et la bulle quand une seule chose tourne. Choisie depuis la bulle, elle garde l'île jusqu'à la fin de la musique. Sinon, elle attend tant que deux choses ou plus tournent, et revient quand il n'en reste qu'une ; avec un appel sur l'île, l'heure s'affiche quand même.
 
 1. Appel
 2. Minuteur fini
@@ -42,6 +42,7 @@ L'heure passe en dernier : elle a l'île quand rien ne tourne, et la bulle quand
 4. Musique
 5. Les autres minuteurs, en cours ou en pause, celui qui finit le plus tôt d'abord
 6. Heure ou météo
+7. Un morceau en pause depuis une minute, qui ne tourne plus
 
 Ce qui a été choisi depuis la bulle passe juste après un minuteur fini. Les minuteurs sont classés par leur fin, pas par ce qui est affiché : l'île garde toujours le prochain qui va sonner.
 
@@ -50,11 +51,12 @@ La météo demandée dans la barre passe par-dessus tout cela pendant 4 s, comme
 ## Musique
 
 - Tout lecteur que voient les contrôles multimédias de Windows : Spotify, les navigateurs, VLC et les autres. Deux lecteurs à la fois prennent l'île et la bulle.
-- Un lecteur s'affiche dès qu'il joue. En pause, il reste une minute, puis l'heure revient ; relancer la lecture le ramène. Son panneau ouvert, la minute part de sa fermeture. Un lecteur qui disparaît un instant entre deux morceaux est gardé 2,5 s, pour que l'île ne clignote pas.
+- Un lecteur s'affiche dès qu'il joue. En pause, il reste une minute, puis l'heure revient et le morceau passe dans la bulle : sa pochette assombrie sous un symbole lecture, ou le symbole seul. Un clic sur la bulle le relance, et en lecture il reprend l'île. Il quitte la bulle quand son lecteur s'en va. Son panneau ouvert, la minute part de sa fermeture. Un lecteur qui disparaît un instant entre deux morceaux est gardé 2,5 s, pour que l'île ne clignote pas.
 - Un nouveau morceau fait gonfler l'île, sauf si Windows indique que vous êtes occupé. Le titre et l'artiste sont dans le panneau.
 - La barre de progression et les temps sont calculés à partir de la dernière position donnée par Windows : rien n'est envoyé pendant qu'un morceau joue. Un flux en direct sans durée n'a pas de barre.
 - La barre se fait glisser, dans les lecteurs qui le permettent. Elle s'épaissit sous le curseur, comme sur iPhone, et reste là où on la lâche jusqu'à ce que le lecteur réponde, 3 s au plus. Un glissement commencé sur l'île garde le curseur jusqu'à ce que le bouton soit relâché, même au-delà du bord de l'île.
 - Un glissement sur la barre s'annule si le panneau se ferme ou si un autre morceau prend sa place.
+- Sous les commandes, une seconde barre règle le volume de Windows, celui de la sortie par défaut, dessinée et animée comme la barre de progression, entre un haut-parleur bas et un haut-parleur fort. Elle suit le volume changé ailleurs et la sortie par défaut tant que le panneau est ouvert, et n'écoute plus rien une fois qu'il se ferme. Les flèches la déplacent de 2 %, Page précédente et Page suivante de 10 %. Quand le volume de Windows ne se lit pas, la barre n'est pas là.
 - Un nouveau morceau fait gonfler l'île quand la musique est sur l'île, et la bulle quand elle est dans la bulle.
 - La pochette arrive dans l'île sous forme de données, jamais de fichier. Sa couleur dominante est lue sur une copie de 16 px, puis éclaircie jusqu'à ressortir sur le noir.
 
@@ -248,7 +250,7 @@ L'île se range dans une ligne sous le bord supérieur, à l'écart des onglets 
 |---|---|
 | Ligne | 132 × 4 px, centrée, collée au bord supérieur, quelle que soit la forme d'où elle vient. Angles droits en haut, rayon de 2 px en bas. Sa rangée du bas est blanche à 20 % sur le noir, ce qui la détache d'une barre de titre sombre. Pas d'ombre. |
 | Zone de capture | 132 × 12 px depuis le bord supérieur, seulement quand l'île est rangée. Partout ailleurs, le curseur passe. |
-| Ranger | Un balayage, dans n'importe quel sens. Posez le curseur sur l'île le temps du délai de survol de Windows, puis molette ou pavé tactile : `deltaX` ou `deltaY` additionné sur 200 ms au-delà de ±40. Un cran suffit ; une molette avant le délai ne fait rien. Ou appuyez sur l'île et faites-la glisser hors d'un carré de 8 px : elle suit avec de la résistance, jusqu'à 24 px, et se range de ce côté au relâchement ; relâchée de nouveau dans le carré, elle revient à sa place d'un ressort, et un appui qui y reste est un clic. Le panneau ouvert se range de la même façon, depuis n'importe où sauf la barre de progression, où un glissement change la position ; ses boutons prennent toujours un clic. Un clic gauche sur l'icône de la zone de notification, ou « Ranger l'île » dans son menu, aussi. |
+| Ranger | Un balayage, dans n'importe quel sens. Posez le curseur sur l'île le temps du délai de survol de Windows, puis molette ou pavé tactile : `deltaX` ou `deltaY` additionné sur 200 ms au-delà de ±40. Un cran suffit ; une molette avant le délai ne fait rien. Ou appuyez sur l'île et faites-la glisser hors d'un carré de 8 px : elle suit avec de la résistance, jusqu'à 24 px, et se range de ce côté au relâchement ; relâchée de nouveau dans le carré, elle revient à sa place d'un ressort, et un appui qui y reste est un clic. Le panneau ouvert se range de la même façon, depuis n'importe où sauf la barre de progression, où un glissement change la position, et celle du volume ; ses boutons prennent toujours un clic. Un clic gauche sur l'icône de la zone de notification, ou « Ranger l'île » dans son menu, aussi. |
 | Faire revenir | Posez le curseur sur la ligne le temps du délai de survol, cliquez dessus, molette vers le bas dessus (+40 en 200 ms), ou appuyez dessus et tirez de 12 px vers le bas. Un clic gauche sur l'icône de la zone de notification ou « Faire revenir l'île » dans son menu, le raccourci de la barre de commande (la barre s'ouvre depuis la ligne) et un type qui reste, ci-dessous, à son arrivée. Elle revient à ce qu'elle afficherait à ce moment-là, jamais à la vue du survol. |
 | Fenêtres déplacées | Pendant qu'une fenêtre est déplacée ou redimensionnée, une fois que le curseur a dépassé la distance de glissement de Windows, l'île se range pour laisser le haut aux dispositions d'ancrage. Elle revient à la fin du déplacement, sauf si elle était déjà rangée. |
 
@@ -267,7 +269,8 @@ Ce qu'affichent l'île et sa bulle décide si elle reste ou se range toute seule
 | Coup d'œil de fin ou pastille de fin d'un minuteur | Reste, et la fait revenir |
 | Batterie faible, celle du PC ou d'un appareil | Reste, et la fait revenir |
 | Chargeur branché, ou un appareil qui se connecte | Sort pour son coup d'œil, puis se range de nouveau, sauf si vous avez fait quelque chose entre-temps. Pas pendant qu'une fenêtre est déplacée. |
-| Musique, en lecture ou en pause | Reste, et la fait revenir |
+| Musique, en lecture ou en pause depuis moins d'une minute | Reste, et la fait revenir |
+| Un morceau en pause depuis une minute, dans la bulle | Se range toute seule, comme l'heure. Sa reprise la fait revenir. |
 | Minuteur en cours | Se range toute seule. Sa fin la fait revenir. |
 | L'heure seule | Se range toute seule |
 

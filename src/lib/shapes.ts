@@ -65,7 +65,7 @@ export function welcomeWidth(step: Welcome['step'], text: number): number {
   return text && text + 2 * 24
 }
 
-const PLAYER: Size = { width: 360, height: 164 }
+const PLAYER: Size = { width: 360, height: 192 }
 
 /**
  * The clipboard history: the bar's own row, then `rows` rows of `row` px under it, up to `rows`, and `inset` px below

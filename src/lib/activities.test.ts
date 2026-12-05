@@ -60,6 +60,28 @@ describe('arrange', () => {
   })
 })
 
+describe('arrange with a song asleep', () => {
+  const sleeping: Activity = { id: 'a', kind: 'music', title: 'a', artist: '', color: '#fff', asleep: true }
+
+  it('gives the island back to the time and puts the song in the bubble', () => {
+    expect(arrange([sleeping], arrange([a]))).toEqual({ island: undefined, bubble: sleeping, waiting: [] })
+  })
+
+  it('gives the island back to the song, and the bubble to the time, as soon as it plays', () => {
+    expect(arrange([a], arrange([sleeping]))).toEqual({ island: a, bubble: CLOCK, waiting: [] })
+  })
+
+  it('ranks it last, after the time, so anything else takes the bubble', () => {
+    expect(arrange([sleeping, timer])).toEqual({ island: timer, bubble: CLOCK, waiting: [sleeping] })
+    expect(arrange([sleeping, b])).toEqual({ island: b, bubble: CLOCK, waiting: [sleeping] })
+    expect(arrange([sleeping, call])).toEqual({ island: call, bubble: CLOCK, waiting: [sleeping] })
+  })
+
+  it('stays asleep even when it was picked from the bubble', () => {
+    expect(arrange([sleeping, timer], undefined, 'a')).toEqual({ island: timer, bubble: CLOCK, waiting: [sleeping] })
+  })
+})
+
 describe('arrange with timers', () => {
   const now = 1_000_000
   const at = (id: string, endsAt: number, more: Partial<Timer> = {}): Timer => ({
@@ -157,6 +179,13 @@ describe('stillPicked', () => {
     expect(stillPicked('clock', [t])).toBe('clock')
     expect(stillPicked('clock', [])).toBeUndefined()
     expect(stillPicked(undefined, [a])).toBeUndefined()
+  })
+
+  it('lets go of a song that fell asleep, and of the time beside it alone', () => {
+    const sleeping: Activity = { id: 'a', kind: 'music', title: 'a', artist: '', color: '#fff', asleep: true }
+    expect(stillPicked('a', [sleeping])).toBeUndefined()
+    expect(stillPicked('clock', [sleeping])).toBeUndefined()
+    expect(stillPicked('clock', [sleeping, t])).toBe('clock')
   })
 })
 

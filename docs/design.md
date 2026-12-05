@@ -13,8 +13,8 @@ This is the design for 1.0. What each release already does is in the [changelog]
 | Compact | Call 144, timer 112 (128 from an hour), music 200 × 34 px* | An activity runs: content on the left and right ends. |
 | Peek | Music 300 × 56 px*, up to 3 s; a finished timer 300 × 56 px*, 6 s; plugging in 200 × 34 px*, 2 s, a device connecting, 3 s, and leaving, 2 s; a low battery 300 × 56 px*, 3 s; the weather 300 × 56 px*, 4 s | Something just happened: timer ended, charger, low battery, a device with a battery connecting, the weather asked in the command bar. A new song swells instead, see [Music](#music). The battery's are in [Battery](#battery), the weather's in [Weather](#weather). |
 | Done | Timer 150 × 34 px* at least | A timer ended and waits for OK. |
-| Expanded | Clock and timer 280 × 120 px*, music 360 × 164 px*, batteries 280 or 360 × 120 px*, 164 tall with a ring grown, panels up to 560 px wide | Click. Closes on Esc or a click elsewhere. Music shows the artwork, title and artist, the progress, and previous, play or pause and next. The batteries open from the command bar or a battery peek, see [Battery](#battery). |
-| Bubble | 34 px circle | A second activity, or the time, 8 px right of the island. A click brings it to the island. |
+| Expanded | Clock and timer 280 × 120 px*, music 360 × 192 px*, batteries 280 or 360 × 120 px*, 164 tall with a ring grown, panels up to 560 px wide | Click. Closes on Esc or a click elsewhere. Music shows the artwork, title and artist, the progress, previous, play or pause and next, then Windows' volume. The batteries open from the command bar or a battery peek, see [Battery](#battery). |
+| Bubble | 34 px circle | A second activity, or the time, 8 px right of the island. A click brings it to the island, or plays a song paused for a minute. |
 | Privacy tag | 20 px circle, card 248 px wide | An app uses the microphone or the camera, or the microphone is muted. 6 px right of everything else; opens into a card under the cursor. |
 | Hidden | — | A game, video or slideshow fills the main screen. Comes back compact. |
 | Tucked | Line 132 × 4 px, caught over 132 × 12 px | Swiped away in any direction, from the tray, while a window is moved, or by itself at rest. See [Tuck](#tuck). |
@@ -28,7 +28,7 @@ The island sits 8 px below the top edge, centered on the chosen screen. Sizes ar
 
 When several things happen at once, the highest one takes the island, the next one the bubble, and the rest wait. Between equals, what is already shown keeps its place. A click on the bubble swaps it with the island, except over a call.
 
-The time is last in line: it has the island when nothing runs, and the bubble when one thing does. Picked from the bubble, it keeps the island until the music ends. Otherwise it waits while two or more things run, and comes back when only one is left; a call on the island shows the time anyway.
+The time comes after everything that runs: it has the island when nothing runs, and the bubble when one thing does. Picked from the bubble, it keeps the island until the music ends. Otherwise it waits while two or more things run, and comes back when only one is left; a call on the island shows the time anyway.
 
 1. Call
 2. Timer that ended
@@ -36,6 +36,7 @@ The time is last in line: it has the island when nothing runs, and the bubble wh
 4. Music
 5. Other timers, running or paused, soonest end first
 6. Time or weather
+7. A song paused for a minute, which no longer runs
 
 What was picked from the bubble comes right after a timer that ended. Timers go by their end rather than by what is shown, so the island always holds the next one to ring.
 
@@ -44,11 +45,12 @@ The weather asked in the bar shows over all of it for 4 s, as the bar's answers 
 ## Music
 
 - Any player that Windows' media controls can see: Spotify, browsers, VLC and the rest. Two players at once take the island and the bubble.
-- A player shows once it plays. Paused, it stays a minute, then the time comes back; playing again brings it back. With its panel open, the minute counts from when the panel closes. A player that disappears for a moment between two songs is held for 2.5 s, so the island doesn't blink.
+- A player shows once it plays. Paused, it stays a minute, then the time comes back and the song moves to the bubble: its artwork dimmed under a play glyph, or the glyph alone. A click on the bubble plays it, and playing, it takes the island back. It leaves the bubble when its player goes. With its panel open, the minute counts from when the panel closes. A player that disappears for a moment between two songs is held for 2.5 s, so the island doesn't blink.
 - A new song swells the island, unless Windows says you're busy. The title and artist are in the panel.
 - The progress bar and the times are worked out from the last position Windows gave, so nothing is sent while a song plays. A live stream without a length has no bar.
 - The bar can be dragged, in players that allow it. It thickens under the cursor, as on the iPhone, and stays where it is dropped until the player answers, 3 s at most. A drag that starts on the island keeps the cursor until the button is up, even past the island's edge.
 - A drag on the bar ends without a seek if the panel closes or another song takes it.
+- Under the controls, a second bar sets Windows' volume, the default output device's, drawn and moved as the progress bar, between a quiet and a loud speaker. It follows the volume changed elsewhere and the default device while the panel is open, and listens to nothing once it closes. The arrows move it by 2 %, Page Up and Page Down by 10 %. When Windows' volume can't be read, the bar isn't there.
 - A new song swells the island when it is on the island, and the bubble when it is in the bubble.
 - The artwork reaches the island as data, never as a file. Its main color is read from a 16 px copy, and lightened until it shows on black.
 
@@ -242,7 +244,7 @@ The island tucks into a line under the top edge, out of the way of tabs and titl
 |---|---|
 | Line | 132 × 4 px, centred, flush with the top edge, whatever it tucked from. Square on top, 2 px radius below. Its bottom row is white at 20 % over the black, which sets it apart from a dark title bar. No shadow. |
 | Hit area | 132 × 12 px from the top edge, while tucked only. Everything else lets the cursor through. |
-| Tuck | A swipe, in any direction. Rest the cursor on the island for the Windows hover time, then scroll or swipe the touchpad: `deltaX` or `deltaY` summed over 200 ms past ±40. One wheel notch does it; a scroll before the rest does nothing. Or press the island and drag it out of an 8 px square: it follows with resistance, up to 24 px, and tucks from that side on release; released back inside, it springs back to its place, and a press that stays inside is a click. The open panel tucks the same way, from anywhere on it but the progress bar, where a drag seeks; its buttons still take a click. A left click on the tray icon, or its menu's "Tuck the island", does it too. |
+| Tuck | A swipe, in any direction. Rest the cursor on the island for the Windows hover time, then scroll or swipe the touchpad: `deltaX` or `deltaY` summed over 200 ms past ±40. One wheel notch does it; a scroll before the rest does nothing. Or press the island and drag it out of an 8 px square: it follows with resistance, up to 24 px, and tucks from that side on release; released back inside, it springs back to its place, and a press that stays inside is a click. The open panel tucks the same way, from anywhere on it but the progress bar, where a drag seeks, and the volume bar; its buttons still take a click. A left click on the tray icon, or its menu's "Tuck the island", does it too. |
 | Come back | Rest on the line for the hover time, click it, scroll down on it (+40 within 200 ms), or press on it and pull 12 px down. A left click on the tray icon or its menu's "Bring the island back", the command bar's shortcut (the bar opens from the line) and a kind that stays, below, as it arrives. It comes back to what it would show then, never to the hover view. |
 | Window moves | While a window is moved or resized, once the cursor has gone past Windows' drag distance, the island tucks so Snap layouts has the top. It comes back when the move ends, unless it was tucked already. |
 
@@ -261,7 +263,8 @@ What the island and its bubble show decides whether it stays or tucks itself aft
 | A timer's end peek or done pill | Stays, and brings it back |
 | Low battery, the PC's or a device's | Stays, and brings it back |
 | Plugging in, or a device connecting | Comes out for its peek, then tucks again, unless you did something meanwhile. Not while a window is moved. |
-| Music, playing or paused | Stays, and brings it back |
+| Music, playing or paused for less than a minute | Stays, and brings it back |
+| A song paused for a minute, in the bubble | Tucks itself, as the time does. Playing again brings it back. |
 | Running timer | Tucks itself. Its end brings it back. |
 | Time alone | Tucks itself |
 

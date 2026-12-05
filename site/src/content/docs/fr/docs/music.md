@@ -15,13 +15,14 @@ Quand la musique joue, l'île affiche la pochette et un égaliseur de sa couleur
 
 - **Cliquez sur l'île** pour le titre, l'artiste et la progression, avec précédent, lecture ou pause, et suivant.
 - **Faites glisser la barre de progression** pour vous déplacer dans le morceau, dans les lecteurs qui le permettent.
+- **Faites glisser la barre du volume** sous les commandes pour régler le volume de Windows. Les flèches la déplacent de 2 %, Page précédente et Page suivante de 10 %.
 - **Appuyez sur Échap ou cliquez ailleurs** pour le refermer.
 
 Un nouveau morceau fait gonfler l'île, sauf si Windows indique que vous êtes occupé.
 
 ## Pause
 
-La musique en pause reste une minute, puis l'heure revient. Relancez-la et elle revient. Son panneau ouvert, la minute part quand vous le fermez.
+La musique en pause reste une minute. Puis l'heure revient sur l'île, et le morceau passe dans la bulle, avec le symbole lecture sur sa pochette. Cliquez sur la bulle pour le relancer. Le morceau quitte la bulle quand son app se ferme. Son panneau ouvert, la minute part quand vous le fermez.
 
 ## Limites
 

@@ -211,6 +211,7 @@ const KEYS: Record<string, string> = {
   t: 'timer',
   d: 'done',
   m: 'music',
+  M: 'sleep',
   v: 'video',
   p: 'peek',
   n: 'track',
@@ -244,8 +245,8 @@ const KEYS: Record<string, string> = {
 /**
  * Dev only, in the browser. Each transition has a key and a name for `window.__sumiDemo.trigger(name)`:
  * C call, T timer, D a timer that ends in 3 s, L a timer with a name, G one over an hour, Z pause or resume the
- * timer that ends first, M music, V a second player (a second activity splits the
- * bubble off, ending it merges it back; a click on the bubble swaps the two), P peek the song, N next song, H hover, E open or close, A alert, F fullscreen,
+ * timer that ends first, M music, Shift+M puts it to sleep in the bubble or wakes it ('sleep'), V a second player
+ * (a second activity splits the bubble off, ending it merges it back; a click on the bubble swaps the two), P peek the song, N next song, H hover, E open or close, A alert, F fullscreen,
  * comma press and period cancel the press (E releases it into the panel). B or Ctrl+Alt+Space opens the command
  * bar ('bar'; the Claude app takes Ctrl+Alt+Space when it runs), and I takes the Claude app away or brings it back ('claude'). Enter in the bar opens
  * nothing: the island only plays its answer. A framing page types in the bar with `type:<text>`, presses Enter with
@@ -317,6 +318,9 @@ export function demo(island: {
       island.activities = island.activities.map((a) =>
         a.kind === 'music' ? { ...a, ...SONGS[a.title === SONGS[0].title ? 1 : 0] } : a,
       )
+    },
+    sleep: () => {
+      island.activities = island.activities.map((a) => (a.kind === 'music' ? { ...a, asleep: !a.asleep } : a))
     },
     pause: () => {
       const t = Date.now()
