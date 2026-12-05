@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: Pick the language, what tucks itself, the shortcuts and the colour format. Each choice applies at once.
+description: Pick the language, what tucks itself, the timer's chime, the battery warning and the shortcuts. Each choice applies at once.
 ---
 
 Right-click Sumi's icon by the clock and pick **Settings**, or type `sumi settings` in the command bar. Each change applies at once. There is no Save button.
@@ -15,6 +15,9 @@ Right-click Sumi's icon by the clock and pick **Settings**, or type `sumi settin
 For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. What stays brings the island back as it starts. See [Tuck](../tuck/).
 
 A call, the microphone or camera dot and a timer that rings always stay visible.
+
+- **Chime when a timer ends**: on by default. Off, a timer that ends still peeks, without a sound. See [Timers](../timers/).
+- **Low battery warning**: at 20 %, 15 % or 10 %, for the PC and Bluetooth devices. 20 % by default. See [Battery](../battery/).
 
 ## Command bar
 
@@ -39,4 +42,4 @@ Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github
 
 ## Limits
 
-- The island stays black, on the main screen. Choosing the screen and a white island come later.
+- The island stays on the main screen. Choosing the screen comes in 0.11.

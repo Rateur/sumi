@@ -1,6 +1,6 @@
 ---
 title: Réglages
-description: Choisissez la langue, ce qui se range seul, les raccourcis et le format des couleurs. Chaque choix s'applique tout de suite.
+description: Choisissez la langue, ce qui se range seul, le carillon du minuteur, l'alerte de batterie et les raccourcis. Chaque choix s'applique tout de suite.
 ---
 
 Faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Réglages**, ou tapez `réglages de Sumi` dans la barre de commande. Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
@@ -15,6 +15,9 @@ Faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **R
 Pour la musique, un minuteur en cours et l'heure, choisissez **Reste visible** ou **Se range seule**. Ce qui se range seul part dans le trait après 10 secondes au repos. Ce qui reste visible fait revenir l'île à son arrivée. Voir [Ranger l'île](../tuck/).
 
 Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent toujours visibles.
+
+- **Carillon à la fin d'un minuteur** : activé par défaut. Désactivé, un minuteur qui se termine s'affiche quand même, sans son. Voir [Minuteurs](../timers/).
+- **Alerte de batterie faible** : à 20 %, 15 % ou 10 %, pour le PC et les appareils Bluetooth. 20 % par défaut. Voir [Batterie](../battery/).
 
 ## Barre de commande
 
@@ -39,4 +42,4 @@ Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APP
 
 ## Limites
 
-- L'île reste noire, sur l'écran principal. Le choix de l'écran et une île blanche viendront plus tard.
+- L'île reste sur l'écran principal. Le choix de l'écran arrive en 0.11.

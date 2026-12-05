@@ -21,10 +21,10 @@ Some devices give Windows no level: Sumi reads several of them itself, from JBL 
 ## Peeks
 
 - **Plug in**: a white bolt draws itself, then the level and a small green battery, for 2 seconds. Tucked, the island comes out for it and tucks again after, unless you used it meanwhile. In a game or during a call, nothing shows.
-- **At 20 %**: a red battery, the level, and the time left when Windows knows it, otherwise "Low battery", for 3 seconds. Once per discharge. During a game, a call or while Windows says you're busy, it waits, and shows once the island is back if you're still on battery. It brings a tucked island back.
-- **A headset, a speaker or a controller connects**: what it is, its level and a ring, for 3 seconds, out of the line and back as for plugging in. Red at 20 % or less, and that's its low warning. If Windows gives no level for it, its name instead. The same device doesn't peek again within 2 minutes.
+- **At 20 %**, or the 15 % or 10 % you pick in [Settings](../settings/): a red battery, the level, and the time left when Windows knows it, otherwise "Low battery", for 3 seconds. Once per discharge. During a game, a call or while Windows says you're busy, it waits, and shows once the island is back if you're still on battery. It brings a tucked island back.
+- **A headset, a speaker or a controller connects**: what it is, its level and a ring, for 3 seconds, out of the line and back as for plugging in. Red at 20 % or less, and at the level of the warning or less, that's its low warning. If Windows gives no level for it, its name instead. The same device doesn't peek again within 2 minutes.
 - **A headset, a speaker or a controller disconnects**: its glyph, dimmed, and "Disconnected", for 2 seconds, out of the line and back as when it connects. Back within 2 minutes, it says nothing, so a device out of range for a moment doesn't flash. Nothing as the PC goes to sleep or wakes, nor when Sumi quits.
-- **A device at 20 %**: a red ring, its level and its name. A mouse or a keyboard peeks only then: they reconnect each time they wake.
+- **A device at 20 %**, or the level you pick: a red ring, its level and its name. A mouse or a keyboard peeks only then: they reconnect each time they wake.
 
 Nothing shows when you unplug, when the battery is full, or in energy saver.
 
@@ -67,7 +67,7 @@ Type `battery`, or just `bat`, or `battery level`, or in French `batterie`, `aut
 - Phones and computers are left out: they show their own battery.
 - Windows doesn't say whether a Bluetooth device is charging: only the PC gets the bolt.
 - "Full in" shows after 2 minutes on mains, rounded up to 10 minutes. Before that, or if Windows gives no charge rate, the panel says "Plugged in".
-- The warning comes at 20 %. Settings, in 0.10, will let you choose.
+- The warning comes at 20 %, 15 % or 10 %, as you pick it in [Settings](../settings/). Not above 20 %: a ring turns red there.
 
 ## Privacy
 

@@ -21,10 +21,10 @@ Certains appareils ne donnent aucun niveau à Windows : Sumi en lit plusieurs lu
 ## Coups d'œil
 
 - **Vous branchez le chargeur** : un éclair blanc se dessine, puis le niveau et une petite batterie verte, pendant 2 secondes. Rangée, l'île sort pour lui et se range de nouveau après, sauf si vous vous en êtes servi entre-temps. En jeu ou pendant un appel, rien ne s'affiche.
-- **À 20 %** : une batterie rouge, le niveau, et le temps restant quand Windows le connaît, sinon « Batterie faible », pendant 3 secondes. Une fois par décharge. Pendant un jeu, un appel ou quand Windows vous dit occupé, elle attend, et s'affiche dès que l'île revient si vous êtes toujours sur batterie. Elle fait revenir l'île rangée.
-- **Un casque, une enceinte ou une manette se connecte** : ce que c'est, son niveau et un anneau, pendant 3 secondes, en sortant de la ligne puis en y revenant comme pour le chargeur. En rouge à 20 % ou moins, et cela vaut alerte de batterie faible. Si Windows ne donne pas son niveau, son nom à la place. Le même appareil ne s'affiche pas de nouveau avant 2 minutes.
+- **À 20 %**, ou aux 15 % ou 10 % choisis dans les [réglages](../settings/) : une batterie rouge, le niveau, et le temps restant quand Windows le connaît, sinon « Batterie faible », pendant 3 secondes. Une fois par décharge. Pendant un jeu, un appel ou quand Windows vous dit occupé, elle attend, et s'affiche dès que l'île revient si vous êtes toujours sur batterie. Elle fait revenir l'île rangée.
+- **Un casque, une enceinte ou une manette se connecte** : ce que c'est, son niveau et un anneau, pendant 3 secondes, en sortant de la ligne puis en y revenant comme pour le chargeur. En rouge à 20 % ou moins, et au niveau de l'alerte ou moins, cela vaut alerte de batterie faible. Si Windows ne donne pas son niveau, son nom à la place. Le même appareil ne s'affiche pas de nouveau avant 2 minutes.
 - **Un casque, une enceinte ou une manette se déconnecte** : son pictogramme, estompé, et « Déconnecté », pendant 2 secondes, en sortant de la ligne puis en y revenant comme à la connexion. Revenu dans les 2 minutes, il ne dit rien : un appareil hors de portée un instant ne clignote pas. Rien quand le PC se met en veille ou se réveille, ni quand Sumi se ferme.
-- **Un appareil à 20 %** : un anneau rouge, son niveau et son nom. Une souris ou un clavier ne s'affiche qu'alors : ils se reconnectent à chaque réveil.
+- **Un appareil à 20 %**, ou au niveau choisi : un anneau rouge, son niveau et son nom. Une souris ou un clavier ne s'affiche qu'alors : ils se reconnectent à chaque réveil.
 
 Rien ne s'affiche quand vous débranchez, quand la batterie est pleine, ni en mode économie d'énergie.
 
@@ -67,7 +67,7 @@ Tapez `batterie`, ou juste `bat`, `autonomie` ou `niveau de batterie`, ou en ang
 - Les téléphones et les ordinateurs sont laissés de côté : ils affichent leur propre batterie.
 - Windows ne dit pas si un appareil Bluetooth charge : seul le PC a l'éclair.
 - « Plein dans » s'affiche après 2 minutes sur secteur, arrondi aux 10 minutes supérieures. Avant, ou si Windows ne donne pas de vitesse de charge, le panneau dit « Sur secteur ».
-- L'alerte arrive à 20 %. Les réglages, en 0.10, vous laisseront choisir.
+- L'alerte arrive à 20 %, 15 % ou 10 %, selon votre choix dans les [réglages](../settings/). Pas au-dessus de 20 % : c'est là qu'un anneau passe au rouge.
 
 ## Confidentialité
 
