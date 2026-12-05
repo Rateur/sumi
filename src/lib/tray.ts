@@ -15,6 +15,7 @@ export interface Tray {
   pause: string
   clear: string
   forget: string
+  settings: string
   quit: string
 }
 
@@ -26,6 +27,7 @@ export const TRAY = {
     pause: "Mettre en pause l'historique du presse-papiers",
     clear: "Effacer l'historique du presse-papiers",
     forget: 'Oublier la météo',
+    settings: 'Réglages',
     quit: 'Quitter Sumi',
     mic: 'micro :',
     camera: 'caméra :',
@@ -36,6 +38,7 @@ export const TRAY = {
     pause: 'Pause clipboard history',
     clear: 'Clear clipboard history',
     forget: 'Forget the weather',
+    settings: 'Settings',
     quit: 'Quit Sumi',
     mic: 'microphone:',
     camera: 'camera:',

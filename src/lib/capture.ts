@@ -3,6 +3,7 @@
  * (src-tauri/src/capture.rs). The island shows the HEX under the loupe as it moves, then what was copied for 3 s.
  */
 
+import { written, type Format } from './clipboard'
 import type { Lang } from './intent'
 
 /** How a capture ended, as Rust says (`Captured` in capture.rs). */
@@ -78,18 +79,21 @@ export const CAPTURE_WORDS = {
 
 /**
  * What the island shows after a capture, for 3 s: its parts, with « · » between them, and what a screen reader hears.
- * `bead` is the colour the ink bead drops with, `null` for a black one, or `false` for none, as nothing was copied.
- * Nothing for Esc: the island goes back to what it showed.
+ * A colour shows as it was copied, in the settings' `format`. `bead` is the colour the ink bead drops with, `null` for
+ * a black one, or `false` for none, as nothing was copied. Nothing for Esc: the island goes back to what it showed.
  */
 export function result(
   captured: Captured,
   lang: Lang,
+  format: Format = 'hex',
 ): { parts: string[]; spoken: string; bead: string | null | false } | undefined {
   const words = CAPTURE_WORDS[lang]
   const nothing = (text: string) => ({ parts: [text], spoken: `${text}.`, bead: false as const })
   switch (captured.kind) {
-    case 'colour':
-      return { parts: [captured.hex, words.colour], spoken: words.said.colour(captured.hex), bead: captured.hex }
+    case 'colour': {
+      const colour = written(captured.hex, format)
+      return { parts: [colour, words.colour], spoken: words.said.colour(colour), bead: captured.hex }
+    }
     case 'text':
       return { parts: [words.text, words.words(captured.words)], spoken: words.said.text(captured.words), bead: null }
     case 'link':

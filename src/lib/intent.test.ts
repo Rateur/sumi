@@ -507,6 +507,23 @@ describe('natural phrasing', () => {
     },
   )
 
+  it.each(['réglages de Sumi', 'Reglages sumi', 'paramètres sumi', 'sumi settings', 'Settings Sumi', 'réglages de sumi stp'])(
+    "opens Sumi's settings on %s",
+    (line) => {
+      expect(choices(line, options)[0]).toEqual({ kind: 'settings', label: 'Réglages' })
+      expect(choices(line, { ...options, lang: 'en' })[0]).toEqual({ kind: 'settings', label: 'Settings' })
+    },
+  )
+
+  it("leaves Windows' own Settings app to its name, and a question about Sumi a question", () => {
+    for (const line of ['paramètres', 'réglages', 'settings', 'ouvre les paramètres']) {
+      expect(choices(line, options)[0], line).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+    }
+    for (const line of ['sumi claude', 'réglages écran', 'comment régler sumi']) {
+      expect(choices(line, options)[0].kind, line).toBe('ask')
+    }
+  })
+
   it("keeps a screenshot a question, and an app 'cap' also starts one Tab away", () => {
     for (const line of ["capture d'écran", 'capture the flag', 'pipette graduée', 'color picker chrome']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')

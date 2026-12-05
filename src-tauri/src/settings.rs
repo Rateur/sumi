@@ -1,0 +1,412 @@
+//! Sumi's settings: one plain JSON file in the app's data folder, with no secret in it. It is read once at start,
+//! and a damaged or unknown value falls back to its default rather than stop Sumi. The settings window
+//! (src/Settings.svelte) changes it, and each change applies at once: the shortcuts here, the rest in the island,
+//! which hears settings://changed. The window opens from the tray's menu and the command bar.
+
+use std::io::Read;
+use std::path::Path;
+use std::sync::Mutex;
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+
+use crate::{apps, bar, clipboard, startup, weather};
+
+/// The file, in the app's data folder, and the next one written beside it before it takes its place.
+const FILE: &str = "settings.json";
+const NEXT: &str = "settings.json.tmp";
+/// Far more than the file ever holds: a bigger one is read as damaged.
+const FILE_BYTES: u64 = 16 * 1024;
+
+const CODE: &str = "https://github.com/Rateur/sumi";
+const BUG: &str = "https://github.com/Rateur/sumi/issues/new?template=bug_report.yml";
+
+/// The island's language: Windows' own, or one picked.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    System,
+    En,
+    Fr,
+}
+
+/// Whether a kind keeps the island out at rest, or lets it tuck itself into the line.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Rest {
+    Stays,
+    Tucks,
+}
+
+/// What each kind does at rest, as `AUTO` in src/lib/tuck.ts has it by default.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(default)]
+pub struct Tuck {
+    music: Rest,
+    timer: Rest,
+    time: Rest,
+}
+
+impl Default for Tuck {
+    fn default() -> Self {
+        Tuck {
+            music: Rest::Stays,
+            timer: Rest::Tucks,
+            time: Rest::Tucks,
+        }
+    }
+}
+
+/// The shortcut picked for each, as `Win+Alt+S`, or none for the first free one of its defaults (bar.rs).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(default)]
+pub struct Shortcuts {
+    pub bar: Option<String>,
+    pub clipboard: Option<String>,
+    pub capture: Option<String>,
+}
+
+impl Shortcuts {
+    /// In bar.rs's order: the command bar, the clipboard history, the capture.
+    pub fn each(&self) -> [Option<&str>; 3] {
+        [&self.bar, &self.clipboard, &self.capture].map(Option::as_deref)
+    }
+
+    fn each_mut(&mut self) -> [&mut Option<String>; 3] {
+        [&mut self.bar, &mut self.clipboard, &mut self.capture]
+    }
+}
+
+/// The format a colour clicked in a capture is copied in.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Colour {
+    #[default]
+    Hex,
+    Rgb,
+    Hsl,
+}
+
+/// What the file holds. Mirrored as `Settings` in src/lib/settings.ts. Start with Windows isn't in it: the `Run` key
+/// is its truth, since Task Manager can turn it off (startup.rs).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(default)]
+pub struct Settings {
+    pub language: Language,
+    pub tuck: Tuck,
+    pub shortcuts: Shortcuts,
+    pub colour: Colour,
+}
+
+impl Settings {
+    /// The settings in `text`, or the defaults when it isn't Sumi's JSON.
+    fn parse(text: &[u8]) -> Self {
+        serde_json::from_slice(text)
+            .map(Settings::checked)
+            .unwrap_or_default()
+    }
+
+    /// A shortcut that doesn't read as one goes back to its default alone.
+    fn checked(mut self) -> Self {
+        for shortcut in self.shortcuts.each_mut() {
+            if shortcut
+                .as_deref()
+                .is_some_and(|label| bar::parse(label).is_none())
+            {
+                *shortcut = None;
+            }
+        }
+        self
+    }
+
+    /// The kept settings, and whether there were none: Sumi's first start since it has settings.
+    fn load(dir: &Path) -> (Self, bool) {
+        let file = match std::fs::File::open(dir.join(FILE)) {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (Self::default(), true),
+            Err(_) => return (Self::default(), false),
+        };
+        let mut text = Vec::new();
+        // A file cut at the limit no longer reads as JSON, and so gives the defaults.
+        if file.take(FILE_BYTES).read_to_end(&mut text).is_err() {
+            return (Self::default(), false);
+        }
+        (Self::parse(&text), false)
+    }
+
+    fn save(&self, dir: &Path) -> std::io::Result<()> {
+        let text = serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?;
+        clipboard::replace(dir, FILE, NEXT, &text)
+    }
+}
+
+/// The settings in force.
+pub struct Kept(Mutex<Settings>);
+
+/// Reads the settings and manages them. On the first start, Sumi starts with Windows from then on, and the file is
+/// written so the next start isn't the first.
+pub fn start(app: &AppHandle) {
+    let dir = app.path().app_data_dir();
+    let (settings, first) = dir
+        .as_deref()
+        .map_or((Settings::default(), false), Settings::load);
+    startup::at_start(app, first);
+    if first && let Ok(dir) = dir {
+        let _ = settings.save(&dir);
+    }
+    app.manage(Kept(Mutex::new(settings)));
+}
+
+/// The settings in force, or the defaults before setup has read them.
+pub fn get(app: &AppHandle) -> Settings {
+    app.try_state::<Kept>()
+        .and_then(|kept| kept.0.lock().ok().map(|settings| settings.clone()))
+        .unwrap_or_default()
+}
+
+/// What the settings window shows. Mirrored as `View` in src/lib/settings.ts.
+#[derive(Serialize)]
+pub struct View {
+    settings: Settings,
+    /// The shortcut each one got, in bar.rs's order: the one picked, a default, or none.
+    keys: [Option<String>; 3],
+    /// Whether Sumi starts with Windows.
+    startup: bool,
+    /// Whether the clipboard history is on, and whether one is kept.
+    clipboard: (bool, bool),
+    /// Whether the weather's yes is kept.
+    weather: bool,
+    version: &'static str,
+}
+
+fn view(app: &AppHandle) -> View {
+    View {
+        settings: get(app),
+        keys: bar::held(app),
+        startup: startup::is_on(app),
+        clipboard: clipboard::state(app),
+        weather: weather::kept(app),
+        version: env!("CARGO_PKG_VERSION"),
+    }
+}
+
+#[tauri::command]
+pub fn settings_view(app: AppHandle) -> View {
+    view(&app)
+}
+
+/// Keeps `settings`, applies them and tells the island. A shortcut Windows refuses keeps the one it had: the window
+/// sees it didn't take.
+#[tauri::command]
+pub fn settings_set(app: AppHandle, settings: Settings) -> View {
+    let mut settings = settings.checked();
+    let before = get(&app).shortcuts;
+    if settings.shortcuts != before {
+        let took = bar::register(&app, settings.shortcuts.each());
+        if took.contains(&false) {
+            let old = before.each().map(|label| label.map(String::from));
+            for ((shortcut, took), old) in
+                settings.shortcuts.each_mut().into_iter().zip(took).zip(old)
+            {
+                if !took {
+                    *shortcut = old;
+                }
+            }
+            bar::register(&app, settings.shortcuts.each());
+        }
+    }
+    if let Some(kept) = app.try_state::<Kept>()
+        && let Ok(mut current) = kept.0.lock()
+    {
+        *current = settings.clone();
+    }
+    if let Ok(dir) = app.path().app_data_dir() {
+        let _ = settings.save(&dir);
+    }
+    let _ = app.emit("settings://changed", &settings);
+    view(&app)
+}
+
+/// Start with Windows, turned on or off from the window.
+#[tauri::command]
+pub fn settings_startup(app: AppHandle, on: bool) -> View {
+    startup::set(&app, on);
+    view(&app)
+}
+
+/// What the window's buttons do besides a setting.
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Act {
+    /// The clipboard history's pause and clear, and the weather's forget, as in the tray's menu.
+    Pause,
+    Clear,
+    Forget,
+    /// Sumi's code, and a new bug report, on GitHub.
+    Code,
+    Bug,
+}
+
+/// Not async, so on the main thread, as the tray's menu calls the same.
+#[tauri::command]
+pub fn settings_act(app: AppHandle, act: Act) -> View {
+    match act {
+        Act::Pause => clipboard::pause(&app),
+        Act::Clear => clipboard::clear(&app),
+        Act::Forget => weather::forget(&app),
+        // On a thread of its own: a browser can take a moment to answer.
+        Act::Code => drop(std::thread::spawn(|| apps::open(CODE))),
+        Act::Bug => drop(std::thread::spawn(|| apps::open(BUG))),
+    }
+    view(&app)
+}
+
+/// Lets go of Sumi's shortcuts while the window records a new one, so pressing one of them reaches it.
+#[tauri::command]
+pub fn settings_record(app: AppHandle, recording: bool) {
+    if recording {
+        bar::release(&app);
+    } else {
+        bar::register(&app, get(&app).shortcuts.each());
+    }
+}
+
+/// Opens the window from the command bar, which lets the focus go to it, or gives it back if it can't open. Async: a
+/// window built in a command that isn't deadlocks on Windows.
+#[tauri::command]
+pub async fn settings_open(window: WebviewWindow) {
+    bar::let_go(&window);
+    if !open(window.app_handle()) {
+        bar::give_back(&window);
+    }
+}
+
+/// Shows the window, or builds it from tauri.conf.json, where it isn't created at start. Closed, it is gone: nothing
+/// of it stays in memory. False when it can't open.
+pub fn open(app: &AppHandle) -> bool {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.unminimize();
+        return window.set_focus().is_ok();
+    }
+    let Some(config) = app
+        .config()
+        .app
+        .windows
+        .iter()
+        .find(|w| w.label == "settings")
+    else {
+        return false;
+    };
+    let Ok(window) = WebviewWindowBuilder::from_config(app, config).and_then(|b| b.build()) else {
+        return false;
+    };
+    // Closed while it recorded a shortcut, the shortcuts come back.
+    let app = app.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            bar::register(&app, get(&app).shortcuts.each());
+        }
+    });
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex"}"#;
+
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    }
+
+    #[test]
+    fn defaults_speak_the_page_shape() {
+        // The same text is in src/lib/settings.test.ts.
+        assert_eq!(
+            serde_json::to_string(&Settings::default()).ok().as_deref(),
+            Some(DEFAULTS)
+        );
+        assert_eq!(Settings::parse(DEFAULTS.as_bytes()), Settings::default());
+    }
+
+    #[test]
+    fn reads_what_the_window_wrote() {
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl"}"#;
+        let settings = Settings::parse(text.as_bytes());
+        assert_eq!(settings.language, Language::Fr);
+        assert_eq!(settings.tuck.music, Rest::Tucks);
+        assert_eq!(
+            settings.shortcuts.each(),
+            [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X")]
+        );
+        assert_eq!(settings.colour, Colour::Hsl);
+        assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
+    }
+
+    #[test]
+    fn a_damaged_file_gives_the_defaults() {
+        for text in [
+            "",
+            "not json",
+            "[]",
+            "null",
+            r#"{"language":"de"}"#,
+            r#"{"colour":42}"#,
+            "{\"language\":\"fr\"",
+        ] {
+            assert_eq!(
+                Settings::parse(text.as_bytes()),
+                Settings::default(),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_missing_value_takes_its_default_and_an_unknown_one_is_ignored() {
+        let settings =
+            Settings::parse(br#"{"language":"en","tuck":{"music":"tucks"},"theme":"light"}"#);
+        assert_eq!(settings.language, Language::En);
+        assert_eq!(
+            settings.tuck,
+            Tuck {
+                music: Rest::Tucks,
+                ..Tuck::default()
+            }
+        );
+        assert_eq!(settings.colour, Colour::Hex);
+    }
+
+    #[test]
+    fn a_shortcut_that_isnt_one_goes_back_to_its_default() {
+        let settings = Settings::parse(
+            br#"{"shortcuts":{"bar":"S","clipboard":"Shift+V","capture":"Win+Alt+C"}}"#,
+        );
+        assert_eq!(settings.shortcuts.each(), [None, None, Some("Win+Alt+C")]);
+    }
+
+    #[test]
+    fn the_first_start_is_the_one_without_a_file() {
+        let dir = folder("first");
+        assert_eq!(Settings::load(&dir), (Settings::default(), true));
+        let settings = Settings {
+            language: Language::Fr,
+            ..Settings::default()
+        };
+        settings.save(&dir).expect("the temp folder is writable");
+        assert_eq!(Settings::load(&dir), (settings, false));
+        assert!(!dir.join(NEXT).exists());
+        // A damaged file isn't a first start: Start with Windows is left as the user set it.
+        std::fs::write(dir.join(FILE), "{").expect("the temp folder is writable");
+        assert_eq!(Settings::load(&dir), (Settings::default(), false));
+        // Nor is a huge one, read only up to the limit.
+        std::fs::write(dir.join(FILE), vec![b' '; FILE_BYTES as usize * 2])
+            .expect("the temp folder is writable");
+        assert_eq!(Settings::load(&dir), (Settings::default(), false));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

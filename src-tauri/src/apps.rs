@@ -223,6 +223,11 @@ pub async fn open_meteo(window: WebviewWindow) -> bool {
     hand_off(&window, || os::open(OPEN_METEO)).await
 }
 
+/// Opens one of Sumi's own pages, from the settings window: it needs no focus handed back.
+pub fn open(url: &str) -> bool {
+    os::open(url)
+}
+
 /// Opens a link or a `mailto:` that `clipboard.rs` checked, in the app Windows picks for it.
 pub async fn open_checked(window: &WebviewWindow, target: String) -> bool {
     hand_off(window, move || os::open(&target)).await

@@ -4,6 +4,7 @@ import { MERGE, TUCK, TUCK_AFTER, TUCK_AFTER_CLICK } from './motion'
 import { TOP } from './shapes'
 import { Spring } from './spring'
 import {
+  AUTO,
   DRAINS,
   drag,
   kinds,
@@ -74,6 +75,43 @@ describe('tucksAfter', () => {
   it('never tucks what stays, click or not', () => {
     expect(tucksAfter(['music'], true)).toBeUndefined()
     expect(tucksAfter(['done'], true)).toBeUndefined()
+  })
+})
+
+describe('the settings', () => {
+  const picked = (music: 'stays' | 'tucks', timer: 'stays' | 'tucks', time: 'stays' | 'tucks') => ({
+    ...AUTO,
+    music,
+    timer,
+    time,
+  })
+
+  it('let the music tuck itself, and keep it tucked as a song starts', () => {
+    const policy = picked('tucks', 'tucks', 'tucks')
+    expect(tucksItself(['music', 'time'], policy)).toBe(true)
+    expect(tucksAfter(['music'], false, policy)).toBe(TUCK_AFTER)
+    expect(wakes([], [song], 'shown', 0, policy)).toBe(false)
+  })
+
+  it('keep the time or a running timer out, and a new timer brings the island back', () => {
+    const policy = picked('stays', 'stays', 'stays')
+    expect(tucksItself(['time'], policy)).toBe(false)
+    expect(tucksAfter(['timer'], true, policy)).toBeUndefined()
+    expect(wakes([], [timer], 'shown', 0, policy)).toBe(true)
+  })
+
+  it('need everything shown to tuck', () => {
+    const policy = picked('stays', 'tucks', 'tucks')
+    expect(tucksItself(['timer', 'time'], policy)).toBe(true)
+    expect(tucksItself(['music', 'time'], policy)).toBe(false)
+  })
+
+  it('never let a call, the dot, the bar or a timer that rings tuck', () => {
+    const policy = picked('tucks', 'tucks', 'tucks')
+    for (const kind of ['call', 'privacy', 'bar', 'capture', 'welcome', 'peek', 'done'] as const) {
+      expect(tucksItself(['time', kind], policy)).toBe(false)
+    }
+    expect(wakes(marks([timer], 59_000), [timer], 'shown', 60_000, policy)).toBe(true)
   })
 })
 

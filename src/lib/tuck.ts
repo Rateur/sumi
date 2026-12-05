@@ -23,11 +23,14 @@ export type Direction = 'up' | 'down' | 'left' | 'right'
 /** What the island can show, as far as tucking goes. */
 export type Kind = 'privacy' | 'call' | 'bar' | 'capture' | 'welcome' | 'peek' | 'done' | 'music' | 'timer' | 'time'
 
+/** For each kind, whether the island stays or tucks itself after `TUCK_AFTER` at rest. */
+export type Policy = Record<Kind, 'stays' | 'tucks'>
+
 /**
- * For each kind, whether the island stays or tucks itself after `TUCK_AFTER` at rest. A kind that stays also brings
- * the island back when it arrives.
+ * Each kind's rest by default. A kind that stays also brings the island back when it arrives. The settings pick it
+ * for the music, a running timer and the time (src/lib/settings.ts); the others always stay.
  */
-export const AUTO: Record<Kind, 'stays' | 'tucks'> = {
+export const AUTO: Policy = {
   privacy: 'stays',
   call: 'stays',
   bar: 'stays',
@@ -77,12 +80,13 @@ export function kinds(
 }
 
 /** The island tucks itself only when everything it shows tucks. */
-export const tucksItself = (shown: readonly Kind[]): boolean => shown.every((kind) => AUTO[kind] === 'tucks')
+export const tucksItself = (shown: readonly Kind[], policy = AUTO): boolean =>
+  shown.every((kind) => policy[kind] === 'tucks')
 
 /** How long the island waits at rest before it tucks itself, sooner after a click elsewhere. Never for a kind that
  * stays. */
-export function tucksAfter(shown: readonly Kind[], clicked: boolean): number | undefined {
-  if (!tucksItself(shown)) return
+export function tucksAfter(shown: readonly Kind[], clicked: boolean, policy = AUTO): number | undefined {
+  if (!tucksItself(shown, policy)) return
   return clicked ? TUCK_AFTER_CLICK : TUCK_AFTER
 }
 
@@ -101,10 +105,11 @@ export function wakes(
   activities: readonly Activity[],
   presence: Presence,
   at: number,
+  policy = AUTO,
 ): boolean {
   const now = marks(activities, at)
   return activities.some(
-    (a, i) => !seen.includes(now[i]) && AUTO[kindOf(a, at)] === 'stays' && peeks(a, presence, at),
+    (a, i) => !seen.includes(now[i]) && policy[kindOf(a, at)] === 'stays' && peeks(a, presence, at),
   )
 }
 

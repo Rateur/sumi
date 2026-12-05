@@ -1,9 +1,10 @@
 //! The screen capture. `Win+Alt+C`, or « capture » in the command bar, freezes the screen: one BitBlt copies every
 //! monitor into RAM, and a window per monitor shows that copy as it was, with no veil, so clicks reach no app. An ink
-//! loupe, drawn here, follows the cursor over the frozen pixels. A click copies the colour under it as HEX; a box
-//! copies the QR code it holds, or its text through Windows' own OCR. The copy goes on the clipboard, and into the
-//! history while that is on. The island stays out of the frame and out of screen captures while the capture lasts.
-//! The frame never leaves RAM and is freed as the capture ends. Nothing here runs before the shortcut.
+//! loupe, drawn here, follows the cursor over the frozen pixels. A click copies the colour under it in the format the
+//! settings pick, HEX by default; a box copies the QR code it holds, or its text through Windows' own OCR. The copy
+//! goes on the clipboard, and into the history while that is on. The island stays out of the frame and out of screen
+//! captures while the capture lasts. The frame never leaves RAM and is freed as the capture ends. Nothing here runs
+//! before the shortcut.
 
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -11,6 +12,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 
+use crate::settings::Colour;
 use crate::{bar, clipboard};
 
 // The loupe, in CSS px, scaled by the monitor under the cursor. Mirrored in docs/design.md.
@@ -516,6 +518,37 @@ fn hex(pixel: u32) -> String {
     format!("#{:06X}", pixel & 0x00FF_FFFF)
 }
 
+/// A `#RRGGBB` colour as the clipboard history writes it (`formatted` in src/lib/clipboard.ts): `#1E90FF`,
+/// `rgb(30, 144, 255)` or `hsl(210, 100%, 56%)`.
+fn written(hex: &str, format: Colour) -> String {
+    let [b, g, r, _] = u32::from_str_radix(hex.trim_start_matches('#'), 16)
+        .unwrap_or_default()
+        .to_le_bytes();
+    match format {
+        Colour::Hex => hex.to_string(),
+        Colour::Rgb => format!("rgb({r}, {g}, {b})"),
+        Colour::Hsl => {
+            let [red, green, blue] = [r, g, b].map(|c| f64::from(c) / 255.0);
+            let (max, min) = (red.max(green).max(blue), red.min(green).min(blue));
+            let (l, d) = ((max + min) / 2.0, max - min);
+            let (mut h, mut s) = (0.0, 0.0);
+            if d > 0.0 {
+                s = d / (1.0 - (2.0 * l - 1.0).abs());
+                h = if max == red {
+                    ((green - blue) / d) % 6.0
+                } else if max == green {
+                    (blue - red) / d + 2.0
+                } else {
+                    (red - green) / d + 4.0
+                };
+                h = (h * 60.0 + 360.0) % 360.0;
+            }
+            let [h, s, l] = [h.round() % 360.0, (s * 100.0).round(), (l * 100.0).round()];
+            format!("hsl({h}, {s}%, {l}%)")
+        }
+    }
+}
+
 /// The loupe as it is drawn, in physical px on a bitmap of its own.
 struct Lens {
     /// The disc's centre on the bitmap.
@@ -789,9 +822,9 @@ mod os {
     use super::{
         AFTER, CELLS, Capture, Captured, Crop, FADE, FOLLOW, Fade, GROW, Key, Lens, MARCH, MARGIN,
         MERGE, Outline, PAD, Pixels, RADIUS, REDUCED, Read, Spring, TOLERANCE, grown, hex, picked,
-        spanned, squash,
+        spanned, squash, written,
     };
-    use crate::{bar, clipboard, island};
+    use crate::{bar, clipboard, island, settings};
 
     /// Posted to the first frame window by `capture_key`: `wparam` the key, `lparam` 1 when pressed.
     const KEY: u32 = WM_APP;
@@ -1636,10 +1669,12 @@ mod os {
             }
         }
 
-        /// A click: the colour under the loupe, as HEX.
+        /// A click: the colour under the loupe, in the settings' format. The island shows it from the HEX.
         fn pick(&mut self) {
             let hex = self.hex.clone();
-            let captured = if clipboard::keep(self.island.app_handle(), hex.clone()) {
+            let app = self.island.app_handle();
+            let colour = written(&hex, settings::get(app).colour);
+            let captured = if clipboard::keep(app, colour) {
                 Captured::Colour { hex }
             } else {
                 Captured::Failed
@@ -1894,6 +1929,18 @@ mod tests {
         c[4][4] = 0xFF1E_90FF;
         assert_eq!(picked(&c, false), (4, 4));
         assert_eq!(hex(c[4][4]), "#1E90FF");
+    }
+
+    #[test]
+    fn writes_a_colour_as_the_clipboard_history_does() {
+        assert_eq!(written("#1E90FF", Colour::Hex), "#1E90FF");
+        assert_eq!(written("#1E90FF", Colour::Rgb), "rgb(30, 144, 255)");
+        assert_eq!(written("#1E90FF", Colour::Hsl), "hsl(210, 100%, 56%)");
+        // Grey has no hue, and a red just under 360° rounds to 0.
+        assert_eq!(written("#808080", Colour::Hsl), "hsl(0, 0%, 50%)");
+        assert_eq!(written("#FF0001", Colour::Hsl), "hsl(0, 100%, 50%)");
+        assert_eq!(written("#000000", Colour::Hsl), "hsl(0, 0%, 0%)");
+        assert_eq!(written("#FFFFFF", Colour::Hsl), "hsl(0, 0%, 100%)");
     }
 
     #[test]

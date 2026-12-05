@@ -121,13 +121,16 @@ pub fn forget(app: &AppHandle) {
     menu(app);
 }
 
-/// The tray offers the forget while a yes is kept. Called on the main thread: setup, a command, the menu.
-pub fn menu(app: &AppHandle) {
-    let kept = app
-        .path()
+/// Whether a yes is kept, for which the tray and the settings window offer the forget.
+pub fn kept(app: &AppHandle) -> bool {
+    app.path()
         .app_local_data_dir()
-        .is_ok_and(|dir| dir.join(KEPT).exists());
-    tray::weather(app, kept);
+        .is_ok_and(|dir| dir.join(KEPT).exists())
+}
+
+/// Called on the main thread: setup, a command, the menu.
+pub fn menu(app: &AppHandle) {
+    tray::weather(app, kept(app));
 }
 
 #[cfg(test)]

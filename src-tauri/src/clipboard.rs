@@ -524,14 +524,20 @@ pub fn clear(app: &AppHandle) {
     menu(app);
 }
 
-/// The tray offers the pause while the history is on, and the clear while one is kept.
-fn menu(app: &AppHandle) {
+/// Whether the history is on, and whether one is kept: the tray and the settings window offer the pause and the
+/// clear by them.
+pub fn state(app: &AppHandle) -> (bool, bool) {
     let on = app.state::<Clipboard>().on.load(Ordering::SeqCst);
     let kept = on
         || app
             .path()
             .app_local_data_dir()
             .is_ok_and(|dir| dir.join(KEPT).exists());
+    (on, kept)
+}
+
+fn menu(app: &AppHandle) {
+    let (on, kept) = state(app);
     tray::clipboard(app, on, kept);
 }
 

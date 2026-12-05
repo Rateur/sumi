@@ -135,7 +135,9 @@
     type Sky,
   } from './lib/weather'
   import { WORDS, announce, keysOf } from './lib/welcome'
+  import { langFor, type Settings, type View as SettingsView } from './lib/settings'
   import {
+    AUTO,
     DRAINS,
     drag,
     kinds,
@@ -147,6 +149,7 @@
     wakes,
     type Direction,
     type Notch,
+    type Policy,
     type Tucker,
   } from './lib/tuck'
   import { TRAY, badge, tip, type Tray } from './lib/tray'
@@ -163,6 +166,7 @@
     searchKey,
     swatchOf,
     type Action,
+    type Format,
     type Landed,
   } from './lib/clipboard'
   import {
@@ -225,8 +229,11 @@
   let card = $state(false)
   let tagTimer: ReturnType<typeof setTimeout> | undefined
   // The command bar: its line, and the peek it folds into after Enter. Its shortcut, Start's apps and whether Claude's
-  // app is installed come from Rust; the demo brings stand-ins.
-  const lang: Lang = langOf(location.search, navigator.language)
+  // app is installed come from Rust; the demo brings stand-ins. The language, what tucks itself and the format a
+  // captured colour is copied in follow the settings.
+  let lang = $state<Lang>(langOf(location.search, navigator.language))
+  let policy = $state<Policy>(AUTO)
+  let colour = $state<Format>('hex')
   let barOpen = $state(false)
   let line = $state('')
   let launch = $state<ReturnType<typeof markOf> & { text: string; swatch?: string }>()
@@ -1174,6 +1181,10 @@
         consented = false
         here = undefined
       }),
+      listen<Settings>('settings://changed', ({ payload }) => {
+        apply(payload)
+        invoke<string | null>('bar_shortcut').then((keys) => (shortcut = keys ?? undefined))
+      }),
     ]
     return () => stops.forEach((stop) => stop.then((unlisten) => unlisten()))
   })
@@ -1284,6 +1295,14 @@
 
   const ask = <T>(command: string, fallback: T) =>
     tauri ? invoke<T>(command).catch(() => fallback) : Promise.resolve(fallback)
+
+  // The settings window's choices, read at launch and as they change.
+  function apply(settings: Settings) {
+    lang = langFor(settings.language, location.search, navigator.language)
+    policy = { ...AUTO, ...settings.tuck }
+    colour = settings.colour
+  }
+  ask<SettingsView | null>('settings_view', null).then((view) => view && apply(view.settings))
   Promise.all([
     ask<Presence>('island_presence', 'shown'),
     ask('welcome_pending', false),
@@ -1903,7 +1922,7 @@
     const [list, at, tag, off] = [[...activities, ...music], now.getTime(), tagged(privacy), hidden]
     untrack(() => {
       if (!away() || off) return
-      if (tag || wakes(seen, list, presence, at)) untuck()
+      if (tag || wakes(seen, list, presence, at, policy)) untuck()
       else seen = marks(list, at)
     })
   })
@@ -1928,7 +1947,7 @@
       now.getTime(),
     ),
   )
-  const resting = $derived(atRest ? tucksAfter(showsNow, false) : undefined)
+  const resting = $derived(atRest ? tucksAfter(showsNow, false, policy) : undefined)
   let waiting: ReturnType<typeof setTimeout> | undefined
   $effect(() => {
     const wait = resting
@@ -1941,7 +1960,7 @@
   // panel's closing has reached the wait above.
   function elsewhere() {
     flushed().then(() => {
-      const wait = atRest ? tucksAfter(showsNow, true) : undefined
+      const wait = atRest ? tucksAfter(showsNow, true, policy) : undefined
       if (wait === undefined) return
       clearTimeout(waiting)
       waiting = setTimeout(() => tuckIn('auto'), wait)
@@ -1960,8 +1979,8 @@
   const trayTip = $derived(tip(privacy, music, keys, lang))
   const trayTuck = $derived(TRAY[lang][away() ? 'back' : 'tuck'])
   $effect(() => {
-    const { pause, clear, forget, quit } = TRAY[lang]
-    const tray: Tray = { badge: trayBadge, tip: trayTip, tuck: trayTuck, pause, clear, forget, quit }
+    const { pause, clear, forget, settings, quit } = TRAY[lang]
+    const tray: Tray = { badge: trayBadge, tip: trayTip, tuck: trayTuck, pause, clear, forget, settings, quit }
     if (tauri) invoke('set_tray', { tray }).catch(console.error)
   })
 
@@ -2054,8 +2073,8 @@
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
     if (choice.kind === 'capture') return startCapture()
-    // An app or a site takes the focus; the batteries panel keeps it for the arrows.
-    closeBar(choice.kind !== 'app' && choice.kind !== 'ask' && choice.kind !== 'battery')
+    // An app, a site or the settings window takes the focus; the batteries panel keeps it for the arrows.
+    closeBar(choice.kind !== 'app' && choice.kind !== 'ask' && choice.kind !== 'settings' && choice.kind !== 'battery')
     const t = Date.now()
     if (choice.kind === 'timer') {
       swell = true
@@ -2065,7 +2084,10 @@
     else if (choice.kind === 'resume') edit(choice.id, (a) => resume(a, t))
     else if (choice.kind === 'stop') dismiss(choice.id)
     else if (choice.kind === 'battery') openBatteries(true)
-    else if (choice.kind === 'clock') {
+    else if (choice.kind === 'settings') {
+      show({ text: choice.label, ...markOf(choice) }, 1200)
+      if (tauri) invoke('settings_open').catch(console.error)
+    } else if (choice.kind === 'clock') {
       telling = true
       clearTimeout(launchTimer)
       launchTimer = setTimeout(() => (telling = false), 2500)
@@ -2362,7 +2384,7 @@
 
   // The result holds 3 s, then the island goes back to what it showed, the bead back into it. Esc goes back at once.
   async function land(captured: Captured) {
-    const next = copied(captured, lang)
+    const next = copied(captured, lang, colour)
     if (!next) {
       captureView = undefined
       spoken = ''

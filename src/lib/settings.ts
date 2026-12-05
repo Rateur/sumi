@@ -1,0 +1,57 @@
+/**
+ * The settings, without the DOM: what the file holds (src-tauri/src/settings.rs) and what the settings window shows.
+ * The island takes the few it needs from here. The window's own words and logic are in settings.window.ts, so the
+ * island never loads them.
+ */
+
+import type { Format } from './clipboard'
+import { langOf, type Lang } from './intent'
+import { AUTO } from './tuck'
+
+export type Language = 'system' | 'en' | 'fr'
+export type Rest = 'stays' | 'tucks'
+
+/** The kinds whose rest the settings pick. The others always stay, as AUTO in tuck.ts has them. */
+export const CHOSEN = ['music', 'timer', 'time'] as const
+export type Chosen = (typeof CHOSEN)[number]
+
+/** Sumi's three shortcuts, in Rust's order (src-tauri/src/bar.rs). */
+export const SHORTCUTS = ['bar', 'clipboard', 'capture'] as const
+export type Which = (typeof SHORTCUTS)[number]
+
+/** What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults. */
+export interface Settings {
+  language: Language
+  tuck: Record<Chosen, Rest>
+  shortcuts: Record<Which, string | null>
+  colour: Format
+}
+
+export const DEFAULTS: Settings = {
+  language: 'system',
+  tuck: { music: AUTO.music, timer: AUTO.timer, time: AUTO.time },
+  shortcuts: { bar: null, clipboard: null, capture: null },
+  colour: 'hex',
+}
+
+/**
+ * What the window shows (`View` in settings.rs): the settings, the shortcut each one got in `SHORTCUTS`' order,
+ * whether Sumi starts with Windows, whether the clipboard history is on and whether one is kept, and whether the
+ * weather's yes is kept.
+ */
+export interface View {
+  settings: Settings
+  keys: (string | null)[]
+  startup: boolean
+  clipboard: [boolean, boolean]
+  weather: boolean
+  version: string
+}
+
+/** The island's language: the one picked, or else the browser's, which `?lang=` overrides as the site's frames do. */
+export function langFor(language: Language, search: string, system: string): Lang {
+  return language === 'system' ? langOf(search, system) : language
+}
+
+/** Two sliders on 16 units: the General page, and the command bar's chip that opens the window. */
+export const SLIDERS = 'M3 4.5h10M3 11.5h10M6 2.5v4M10 9.5v4'

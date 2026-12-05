@@ -51,6 +51,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'clipboard' }
   // The screen capture, which the bar folds into: « Capture ».
   | { kind: 'capture' }
+  // Sumi's settings window: « Réglages ».
+  | { kind: 'settings' }
   // `peek` is what the island shows after Enter: 'Claude', or 'Claude · navigateur' when it opens on the web.
   | { kind: 'ask'; to: Target; question: string; web: boolean; peek: string }
 )
@@ -95,6 +97,7 @@ const WORDS = {
     timer: 'Minuteur',
     clipboard: 'Presse-papiers',
     capture: 'Capture',
+    settings: 'Réglages',
     none: (q: string) => `Aucune app « ${q} »`,
     time: (t: string) => `Il est ${t}`,
     pause: ['Pause', 'Mettre en pause'],
@@ -109,6 +112,7 @@ const WORDS = {
     timer: 'Timer',
     clipboard: 'Clipboard',
     capture: 'Capture',
+    settings: 'Settings',
     none: (q: string) => `No app "${q}"`,
     time: (t: string) => `It's ${t}`,
     pause: ['Pause', 'Pause the timer'],
@@ -858,6 +862,12 @@ const CLIPBOARD =
 // 'capture d'écran' stays a question.
 const CAPTURE = /^(?:capture|capturer|pipette|eyedropper|colou?r picker)$/
 
+// --- Sumi's settings ---
+
+// Whole lines only, as for the battery, and always with Sumi's name: « réglages de Sumi », 'sumi settings'. 'settings',
+// « paramètres » and « réglages » alone are Windows' own app.
+const SETTINGS = /^(?:(?:reglages|parametres|settings)(?: de)? sumi|sumi (?:settings|reglages|parametres))$/
+
 // --- The weather ---
 
 // Whole lines only, as for the battery: 'météo', 'météo à Lyon', 'weather in Paris tomorrow', 'météo demain'. A city
@@ -1093,11 +1103,14 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     const battery = (): Choice<A> => ({ kind: 'battery', label: answer(options.battery, lang) })
     const clipboard = (): Choice<A> => ({ kind: 'clipboard', label: WORDS[lang].clipboard })
     const capture = (): Choice<A> => ({ kind: 'capture', label: WORDS[lang].capture })
+    const settings = (): Choice<A> => ({ kind: 'settings', label: WORDS[lang].settings })
     if (TIME.test(text) || TIME.test(cut)) return [time(), typed]
     if (DATE.test(text) || DATE.test(cut)) return [date(), typed]
     if (BATTERY.test(text) || BATTERY.test(cut)) return [battery(), typed]
     if (CLIPBOARD.test(text) || CLIPBOARD.test(cut)) return [clipboard(), typed]
     if (CAPTURE.test(text) || CAPTURE.test(cut)) return [capture(), typed]
+    // Read before the politeness goes too, as 'sumi' opens a line as 'hey' does.
+    if (SETTINGS.test(whole.text) || SETTINGS.test(text)) return [settings(), typed]
     // One of the bar's own words on its way comes first; an app the word also starts is one Tab away.
     const asked = own(text, read.raw)
     if (asked) {

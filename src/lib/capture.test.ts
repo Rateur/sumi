@@ -11,6 +11,15 @@ describe('result', () => {
     expect(result({ kind: 'colour', hex: '#1E90FF' }, 'en')?.parts).toEqual(['#1E90FF', 'Colour copied'])
   })
 
+  it('shows the colour in the format the settings copied it in, with the bead in its HEX', () => {
+    expect(result({ kind: 'colour', hex: '#1E90FF' }, 'en', 'rgb')).toEqual({
+      parts: ['rgb(30, 144, 255)', 'Colour copied'],
+      spoken: 'Colour rgb(30, 144, 255) copied.',
+      bead: '#1E90FF',
+    })
+    expect(result({ kind: 'colour', hex: '#1E90FF' }, 'fr', 'hsl')?.parts).toEqual(['hsl(210, 100%, 56%)', 'Couleur copiée'])
+  })
+
   it('counts the words of the text copied, one word without an s, with a black bead', () => {
     expect(result({ kind: 'text', words: 42 }, 'fr')).toEqual({
       parts: ['Texte copié', '42 mots'],

@@ -1,105 +1,133 @@
-//! The command bar's shortcuts, the screen capture's, and focus. The island never takes focus, except while the bar
-//! is open or a capture runs: a shortcut lets Sumi come to the front, and the window it came from gets focus back on
-//! Esc or when the bar closes.
+//! The command bar's shortcuts, the clipboard history's and the screen capture's, as the settings pick them, and
+//! focus. The island never takes focus, except while the bar is open or a capture runs: a shortcut lets Sumi come to
+//! the front, and the window it came from gets focus back on Esc or when the bar closes.
 
-use std::sync::OnceLock;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow, Wry};
+use tauri_plugin_global_shortcut::{GlobalShortcut, Modifiers, Shortcut, ShortcutState};
 
-/// Tried in order, and the first one Windows gives Sumi is kept. Ctrl+Alt+S would take a letter from keyboards that
-/// type one with AltGr+S, and Ctrl+Shift+S is Save As.
-const SHORTCUTS: [(&str, Modifiers, Code); 2] = [
-    (
-        "Win+Alt+S",
-        Modifiers::SUPER.union(Modifiers::ALT),
-        Code::KeyS,
-    ),
-    (
-        "Alt+Shift+S",
-        Modifiers::ALT.union(Modifiers::SHIFT),
-        Code::KeyS,
-    ),
+/// Sumi's three shortcuts, in this order everywhere: the command bar's, the clipboard history's, which opens the bar
+/// on its list, and the screen capture's. Each press tells the page to open or close its own.
+const EVENTS: [&str; 3] = ["bar://toggle", "clipboard://toggle", "capture://toggle"];
+
+/// Each one's defaults, tried in order when the settings pick none, and the first one Windows gives Sumi is kept.
+/// Ctrl+Alt+S would take a letter from keyboards that type one with AltGr+S, and Ctrl+Shift+S is Save As. Win+V is
+/// Windows' own clipboard history, and Win+Shift+C PowerToys' colour picker.
+const DEFAULTS: [[&str; 2]; 3] = [
+    ["Win+Alt+S", "Alt+Shift+S"],
+    ["Win+Alt+V", "Alt+Shift+V"],
+    ["Win+Alt+C", "Alt+Shift+C"],
 ];
 
-/// The clipboard history's, which opens the bar on its list, tried the same way. Win+V is Windows' own history.
-const CLIPBOARD: [(&str, Modifiers, Code); 2] = [
-    (
-        "Win+Alt+V",
-        Modifiers::SUPER.union(Modifiers::ALT),
-        Code::KeyV,
-    ),
-    (
-        "Alt+Shift+V",
-        Modifiers::ALT.union(Modifiers::SHIFT),
-        Code::KeyV,
-    ),
-];
-
-/// The screen capture's, tried the same way. Win+Shift+C is PowerToys' colour picker.
-const CAPTURE: [(&str, Modifiers, Code); 2] = [
-    (
-        "Win+Alt+C",
-        Modifiers::SUPER.union(Modifiers::ALT),
-        Code::KeyC,
-    ),
-    (
-        "Alt+Shift+C",
-        Modifiers::ALT.union(Modifiers::SHIFT),
-        Code::KeyC,
-    ),
-];
+/// A label longer than any shortcut Sumi writes isn't one.
+const LABEL_BYTES: usize = 32;
 
 #[derive(Default)]
 pub struct Bar {
-    /// The shortcut Sumi got, which every hint shows. Empty when other apps hold them all.
-    shortcut: OnceLock<&'static str>,
+    /// The shortcut each of the three got and its label, which every hint shows. None when other apps hold them all.
+    held: Mutex<[Option<(String, Shortcut)>; 3]>,
     /// The window that had focus when the bar opened.
     previous: AtomicUsize,
     focusable: AtomicBool,
 }
 
-/// Registers the first free shortcut of each list. Each press tells the page to open or close the bar, its clipboard
-/// history or the screen capture; while the island is hidden in fullscreen, the page ignores it. If Windows' hotkeys
-/// can't be set up at all, the bar has no shortcut.
-pub fn register(app: &AppHandle) {
+/// A shortcut as Sumi writes it, `Win+Alt+S`: any of Win, Ctrl, Alt and Shift, then a key. It needs Win, Ctrl or Alt,
+/// so typing never sets one off.
+pub fn parse(label: &str) -> Option<Shortcut> {
+    if label.len() > LABEL_BYTES {
+        return None;
+    }
+    let plugin: Vec<&str> = label
+        .split('+')
+        .map(|key| if key == "Win" { "Super" } else { key })
+        .collect();
+    let shortcut: Shortcut = plugin.join("+").parse().ok()?;
+    shortcut
+        .mods
+        .intersects(Modifiers::SUPER | Modifiers::CONTROL | Modifiers::ALT)
+        .then_some(shortcut)
+}
+
+/// Hears Windows' hotkeys, then takes the shortcuts the settings pick. If they can't be set up at all, nothing has
+/// a shortcut. While the island is hidden in fullscreen, the page ignores a press.
+pub fn setup(app: &AppHandle, chosen: [Option<&str>; 3]) {
     let plugin = app.plugin(
         tauri_plugin_global_shortcut::Builder::new()
             .with_handler(|app, shortcut, event| {
-                if event.state == ShortcutState::Pressed {
-                    let event = match shortcut.key {
-                        Code::KeyV => "clipboard://toggle",
-                        Code::KeyC => "capture://toggle",
-                        _ => "bar://toggle",
-                    };
-                    let _ = app.emit(event, ());
+                if event.state != ShortcutState::Pressed {
+                    return;
+                }
+                let which = app.state::<Bar>().held.lock().ok().and_then(|held| {
+                    held.iter()
+                        .position(|h| h.as_ref().is_some_and(|(_, s)| s == shortcut))
+                });
+                if let Some(which) = which {
+                    let _ = app.emit(EVENTS[which], ());
                 }
             })
             .build(),
     );
-    if plugin.is_err() {
-        return;
+    if plugin.is_ok() {
+        register(app, chosen);
     }
-    // The plugin reports every refusal as text, so any refusal moves on: that combination isn't Sumi's to take.
-    let free = |list: &'static [(&'static str, Modifiers, Code)]| {
-        list.iter().find(|(_, modifiers, key)| {
-            app.global_shortcut()
-                .register(Shortcut::new(Some(*modifiers), *key))
-                .is_ok()
-        })
+}
+
+/// Takes each one's shortcut again: the one `chosen` in the settings, or else the first free one of its defaults.
+/// Returns, for each, whether the chosen one took; true when none was chosen.
+pub fn register(app: &AppHandle, chosen: [Option<&str>; 3]) -> [bool; 3] {
+    let mut took = [true; 3];
+    let Some(plugin) = app.try_state::<GlobalShortcut<Wry>>() else {
+        return took;
     };
-    if let Some((label, ..)) = free(&SHORTCUTS) {
-        let _ = app.state::<Bar>().shortcut.set(label);
+    let _ = plugin.unregister_all();
+    // The plugin reports every refusal as text, so any refusal moves on: that combination isn't Sumi's to take.
+    let free = |label: &str| {
+        parse(label)
+            .filter(|shortcut| plugin.register(*shortcut).is_ok())
+            .map(|shortcut| (label.to_string(), shortcut))
+    };
+    let mut held: [Option<(String, Shortcut)>; 3] = Default::default();
+    for (i, slot) in held.iter_mut().enumerate() {
+        if let Some(label) = chosen[i] {
+            *slot = free(label);
+            took[i] = slot.is_some();
+        }
+        if slot.is_none() {
+            *slot = DEFAULTS[i].into_iter().find_map(free);
+        }
     }
-    free(&CLIPBOARD);
-    free(&CAPTURE);
+    if let Ok(mut current) = app.state::<Bar>().held.lock() {
+        *current = held;
+    }
+    took
+}
+
+/// Lets go of every shortcut, while the settings window records a new one.
+pub fn release(app: &AppHandle) {
+    if let Some(plugin) = app.try_state::<GlobalShortcut<Wry>>() {
+        let _ = plugin.unregister_all();
+    }
+    if let Ok(mut held) = app.state::<Bar>().held.lock() {
+        *held = Default::default();
+    }
+}
+
+/// The label of each one's shortcut, as `Win+Alt+S`, or none.
+pub fn held(app: &AppHandle) -> [Option<String>; 3] {
+    app.state::<Bar>()
+        .held
+        .lock()
+        .map(|held| held.clone().map(|h| h.map(|(label, _)| label)))
+        .unwrap_or_default()
 }
 
 /// The shortcut that opens the bar, as `Win+Alt+S`, or nothing.
 #[tauri::command]
-pub fn bar_shortcut(bar: State<'_, Bar>) -> Option<&'static str> {
-    bar.shortcut.get().copied()
+pub fn bar_shortcut(app: AppHandle) -> Option<String> {
+    let [bar, ..] = held(&app);
+    bar
 }
 
 /// Takes focus as the bar opens, and gives it back as it closes.
@@ -199,3 +227,42 @@ fn allow_any_to_the_front() {
 
 #[cfg(not(windows))]
 fn allow_any_to_the_front() {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri_plugin_global_shortcut::Code;
+
+    #[test]
+    fn reads_sumis_labels() {
+        let shortcut = parse("Win+Alt+S").expect("a shortcut");
+        assert_eq!(shortcut.mods, Modifiers::SUPER | Modifiers::ALT);
+        assert_eq!(shortcut.key, Code::KeyS);
+        assert_eq!(parse("Ctrl+Shift+1").map(|s| s.key), Some(Code::Digit1));
+        assert_eq!(parse("Alt+F9").map(|s| s.key), Some(Code::F9));
+        assert_eq!(parse("Ctrl+Alt+Space").map(|s| s.key), Some(Code::Space));
+    }
+
+    #[test]
+    fn every_default_is_one() {
+        for label in DEFAULTS.iter().flatten() {
+            assert!(parse(label).is_some(), "{label}");
+        }
+    }
+
+    #[test]
+    fn needs_win_ctrl_or_alt_and_one_key() {
+        for label in [
+            "S",
+            "Shift+S",
+            "Win+Alt",
+            "Win+Alt+S+D",
+            "",
+            "win+alt+s",
+            "Win+Alt+Nope",
+            &"A".repeat(40),
+        ] {
+            assert!(parse(label).is_none(), "{label}");
+        }
+    }
+}

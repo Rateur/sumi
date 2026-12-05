@@ -2,6 +2,7 @@
   import { CAPTURE_GLYPHS } from './lib/capture'
   import { GLYPHS } from './lib/clipboard'
   import { ASSISTANTS, type App, type Choice, type Lang, type Target } from './lib/intent'
+  import { SLIDERS } from './lib/settings'
   import { DRAWINGS, type Glyph } from './lib/weather'
 
   /** An app from the list, with the color of the monogram that stands in until its icon loads. Start's apps have
@@ -20,7 +21,7 @@
 
   /**
    * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a cloud for the weather, the
-   * clipboard, the capture's loupe, or the timer's amber ring. `drawing` is a path on 16 units.
+   * clipboard, the capture's loupe, the settings' sliders, or the timer's amber ring. `drawing` is a path on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -35,6 +36,7 @@
     if (choice.kind === 'weather') return { glyph: 'cloud' }
     if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
     if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
+    if (choice.kind === 'settings') return { drawing: SLIDERS }
     return {}
   }
 </script>

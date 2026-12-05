@@ -28,6 +28,23 @@
         "focus": false,
         "focusable": false,
         "dragDropEnabled": false
+      },
+      {
+        "label": "settings",
+        "create": false,
+        "url": "settings.html",
+        "title": "Sumi",
+        "width": 880,
+        "height": 600,
+        "minWidth": 720,
+        "minHeight": 520,
+        "center": true,
+        "maximizable": false,
+        "decorations": false,
+        "shadow": true,
+        "transparent": true,
+        "windowEffects": { "effects": ["mica"] },
+        "dragDropEnabled": false
       }
     ],
     "security": {
@@ -38,6 +55,11 @@
     "active": true,
     "publisher": "Rateur",
     "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
