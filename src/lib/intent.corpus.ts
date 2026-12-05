@@ -1,9 +1,9 @@
 /**
  * Lines as people type them in the command bar, typos, missing accents and politeness included, each with the one
  * chip it must give: [line, language, kind, target]. The target is the app's name, the timer's length in ms, 'time'
- * or 'date', '' for the battery, the city as typed or '' for the weather, or where a question goes; a question
- * without one goes to the default assistant, Claude. More than half are questions that must stay questions: acting
- * wrongly costs more than not acting. Add every bug report as a row.
+ * or 'date', '' for the battery and Sumi's settings, the city as typed or '' for the weather, or where a question
+ * goes; a question without one goes to the default assistant, Claude. More than half are questions that must stay
+ * questions: acting wrongly costs more than not acting. Add every bug report as a row.
  */
 
 import type { Choice } from './intent'
@@ -153,13 +153,13 @@ export const corpus: Row[] = [
   ['lance discord svp', 'fr', 'app', 'Discord'],
   ['vous pouvez ouvrir teams', 'fr', 'app', 'Microsoft Teams'],
   ['discord', 'fr', 'app', 'Discord'],
-  ['paramètres', 'fr', 'app', 'Paramètres'],
-  ['réglages', 'fr', 'app', 'Paramètres'],
+  ['paramètres', 'fr', 'settings', ''],
+  ['réglages', 'fr', 'settings', ''],
   ['calculatrice', 'fr', 'app', 'Calculatrice'],
   ['explorateur', 'fr', 'app', 'Explorateur de fichiers'],
   ['mes fichiers', 'fr', 'app', 'Explorateur de fichiers'],
   ['bloc-notes', 'fr', 'app', 'Bloc-notes'],
-  ['parametre', 'fr', 'app', 'Paramètres'],
+  ['parametre', 'fr', 'settings', ''],
   ['ouvre les réglages', 'fr', 'app', 'Paramètres'],
   ['ouvre l’appli whatsapp', 'fr', 'app', 'WhatsApp'],
   ['jveux ouvrir discord', 'fr', 'app', 'Discord'],
@@ -605,7 +605,7 @@ export const corpus: Row[] = [
   ['open vscode', 'en', 'app', 'Visual Studio Code'],
   ['visual studio code', 'en', 'app', 'Visual Studio Code'],
   ['steam', 'en', 'app', 'Steam'],
-  ['settings', 'en', 'app', 'Paramètres'],
+  ['settings', 'en', 'settings', ''],
   ['explorer', 'en', 'app', 'Explorateur de fichiers'],
   ['file explorer', 'en', 'app', 'Explorateur de fichiers'],
   ['calculator', 'en', 'app', 'Calculatrice'],

@@ -14,13 +14,17 @@ describe('keysOf', () => {
 })
 
 describe('announce', () => {
-  it('spells the shortcut out', () => {
-    expect(announce('Win+Alt+S', 'fr')).toBe('Bienvenue dans Sumi. Ouvrez la barre de commande avec Windows + Alt + S.')
-    expect(announce('Alt+Shift+S', 'en')).toBe('Welcome to Sumi. Open the command bar with Alt + Shift + S.')
+  it('spells the shortcut out, then says what a right-click does', () => {
+    expect(announce('Win+Alt+S', 'fr')).toBe(
+      "Bienvenue dans Sumi. Ouvrez la barre de commande avec Windows + Alt + S. Clic droit sur l'île pour les réglages.",
+    )
+    expect(announce('Alt+Shift+S', 'en')).toBe(
+      'Welcome to Sumi. Open the command bar with Alt + Shift + S. Right-click the island for its settings.',
+    )
   })
 
-  it('only welcomes without a shortcut', () => {
-    expect(announce(undefined, 'fr')).toBe('Bienvenue dans Sumi.')
-    expect(announce(undefined, 'en')).toBe('Welcome to Sumi.')
+  it('says only the right-click without a shortcut', () => {
+    expect(announce(undefined, 'fr')).toBe("Bienvenue dans Sumi. Clic droit sur l'île pour les réglages.")
+    expect(announce(undefined, 'en')).toBe('Welcome to Sumi. Right-click the island for its settings.')
   })
 })

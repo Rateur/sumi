@@ -1,6 +1,7 @@
 //! The command bar's shortcuts, the clipboard history's and the screen capture's, as the settings pick them, and
-//! focus. The island never takes focus, except while the bar is open or a capture runs: a shortcut lets Sumi come to
-//! the front, and the window it came from gets focus back on Esc or when the bar closes.
+//! focus. The island never takes focus, except while the bar or its right-click menu is open or a capture runs: a
+//! shortcut or a click lets Sumi come to the front, and the window it came from gets focus back on Esc or when the
+//! bar closes.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

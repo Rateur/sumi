@@ -51,7 +51,7 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'clipboard' }
   // The screen capture, which the bar folds into: « Capture ».
   | { kind: 'capture' }
-  // Sumi's settings window: « Réglages ».
+  // Sumi's settings window: « Réglages de Sumi ».
   | { kind: 'settings' }
   // `peek` is what the island shows after Enter: 'Claude', or 'Claude · navigateur' when it opens on the web.
   | { kind: 'ask'; to: Target; question: string; web: boolean; peek: string }
@@ -97,7 +97,7 @@ const WORDS = {
     timer: 'Minuteur',
     clipboard: 'Presse-papiers',
     capture: 'Capture',
-    settings: 'Réglages',
+    settings: 'Réglages de Sumi',
     none: (q: string) => `Aucune app « ${q} »`,
     time: (t: string) => `Il est ${t}`,
     pause: ['Pause', 'Mettre en pause'],
@@ -112,7 +112,7 @@ const WORDS = {
     timer: 'Timer',
     clipboard: 'Clipboard',
     capture: 'Capture',
-    settings: 'Settings',
+    settings: 'Sumi settings',
     none: (q: string) => `No app "${q}"`,
     time: (t: string) => `It's ${t}`,
     pause: ['Pause', 'Pause the timer'],
@@ -864,9 +864,9 @@ const CAPTURE = /^(?:capture|capturer|pipette|eyedropper|colou?r picker)$/
 
 // --- Sumi's settings ---
 
-// Whole lines only, as for the battery, and always with Sumi's name: « réglages de Sumi », 'sumi settings'. 'settings',
-// « paramètres » and « réglages » alone are Windows' own app.
-const SETTINGS = /^(?:(?:reglages|parametres|settings)(?: de)? sumi|sumi (?:settings|reglages|parametres))$/
+// Whole lines only, as for the battery: « réglages », « paramètres de Sumi », 'sumi settings'. Windows' own app,
+// called by these words too, is one Tab away.
+const SETTINGS = /^(?:(?:reglages?|parametres?|settings?)(?:(?: de)? sumi)?|sumi (?:settings|reglages|parametres))$/
 
 // --- The weather ---
 
@@ -982,7 +982,7 @@ const BARE = [...OPEN, ...SETS, ...KEYWORDS, ...ORDER, 'gpt', 'google', 'affiche
   .concat(['summarize', 'summarise', 'write', 'help', 'give', 'could', 'would', 'should', 'please'])
   .concat(['batterie', 'battery', 'autonomie', 'niveau', 'meteo', 'weather'])
   .concat(['presse', 'presse-papiers', 'historique', 'copies', 'clipboard', 'capture', 'capturer', 'pipette'])
-  .concat(['eyedropper'])
+  .concat(['eyedropper', 'reglages', 'parametres', 'settings'])
 // The first group opens what it names, or says no app aloud. 'montre', 'show' or 'run' takes an exact name: without
 // one it is just a question, so 'show the ti' is no Time Doctor. "m'ouvrir" and 'mouvrir' are 'open for me', and
 // 'open up', 'fire up' and 'boot up' a verb with its particle. 'show me' is 'montre-moi'. A trailing 'now' or 'ok'
@@ -1089,6 +1089,13 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       if (named) tied.push(named)
       return [sky(city, day), typed]
     }
+    // Sumi's settings come before Windows' Settings app, which Tab still reaches. Read before the politeness goes too,
+    // as 'sumi' opens a line as 'hey' does.
+    if (SETTINGS.test(whole.text) || SETTINGS.test(text)) {
+      const windows = exactly(index, text)
+      if (windows) tied.push(windows)
+      return [{ kind: 'settings', label: WORDS[lang].settings }, typed]
+    }
     if (named) return [open(named), typed]
     if (NEGATION.test(text)) return [ask(order[0], typed, claudeApp, lang), typed]
     // A tail still being typed holds what the line says without it: 'quelle heure st' and 'ouvre discord st' on
@@ -1103,14 +1110,11 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     const battery = (): Choice<A> => ({ kind: 'battery', label: answer(options.battery, lang) })
     const clipboard = (): Choice<A> => ({ kind: 'clipboard', label: WORDS[lang].clipboard })
     const capture = (): Choice<A> => ({ kind: 'capture', label: WORDS[lang].capture })
-    const settings = (): Choice<A> => ({ kind: 'settings', label: WORDS[lang].settings })
     if (TIME.test(text) || TIME.test(cut)) return [time(), typed]
     if (DATE.test(text) || DATE.test(cut)) return [date(), typed]
     if (BATTERY.test(text) || BATTERY.test(cut)) return [battery(), typed]
     if (CLIPBOARD.test(text) || CLIPBOARD.test(cut)) return [clipboard(), typed]
     if (CAPTURE.test(text) || CAPTURE.test(cut)) return [capture(), typed]
-    // Read before the politeness goes too, as 'sumi' opens a line as 'hey' does.
-    if (SETTINGS.test(whole.text) || SETTINGS.test(text)) return [settings(), typed]
     // One of the bar's own words on its way comes first; an app the word also starts is one Tab away.
     const asked = own(text, read.raw)
     if (asked) {

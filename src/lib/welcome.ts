@@ -8,6 +8,7 @@ export const WORDS = {
     shift: 'Maj',
     welcome: 'Bienvenue dans Sumi.',
     open: 'Ouvrez la barre de commande avec',
+    menu: "Clic droit sur l'île pour les réglages.",
   },
   en: {
     hello: 'Hello',
@@ -15,6 +16,7 @@ export const WORDS = {
     shift: 'Shift',
     welcome: 'Welcome to Sumi.',
     open: 'Open the command bar with',
+    menu: 'Right-click the island for its settings.',
   },
 } satisfies Record<Lang, Record<string, string>>
 
@@ -23,8 +25,9 @@ export function keysOf(shortcut: string | undefined, lang: Lang): string[] | und
   return shortcut?.split('+').map((key) => (key === 'Shift' ? WORDS[lang].shift : key))
 }
 
-/** The sentence a screen reader hears once: the welcome, and the shortcut spelled out. */
+/** What a screen reader hears once: the welcome, the shortcut spelled out, and the right-click. */
 export function announce(shortcut: string | undefined, lang: Lang): string {
+  const words = WORDS[lang]
   const keys = keysOf(shortcut, lang)?.map((key) => (key === 'Win' ? 'Windows' : key))
-  return keys ? `${WORDS[lang].welcome} ${WORDS[lang].open} ${keys.join(' + ')}.` : WORDS[lang].welcome
+  return [words.welcome, keys && `${words.open} ${keys.join(' + ')}.`, words.menu].filter(Boolean).join(' ')
 }

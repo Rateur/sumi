@@ -1,8 +1,8 @@
 //! The tray icon: Sumi's logo, with the microphone or camera dot or the music in its corner as the island has them,
 //! a tooltip that says what's going on, and the menu. The page decides all of it as it changes, in its language. A
-//! left click tucks the island or brings it back; a right click opens the menu, which pauses or clears the clipboard
-//! history while there is one, forgets the weather's yes while one is kept, and opens the settings. Icons are drawn
-//! here, at the size the taskbar shows them, so they stay sharp at every scale.
+//! left click tucks the island or brings it back; a right click, on the icon or on the island, opens the menu, which
+//! opens the settings first, pauses or clears the clipboard history while there is one, and forgets the weather's yes
+//! while one is kept. Icons are drawn here, at the size the taskbar shows them, so they stay sharp at every scale.
 
 use std::sync::Mutex;
 
@@ -10,9 +10,9 @@ use serde::Deserialize;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, Emitter, Manager, WindowEvent, Wry};
+use tauri::{App, AppHandle, Emitter, Manager, WebviewWindow, WindowEvent, Wry};
 
-use crate::{clipboard, settings, weather};
+use crate::{bar, clipboard, settings, weather};
 
 /// The logo's tile and mark, as in the app's icon and the site's favicon.
 const INK: [u8; 3] = [0x0B, 0x0B, 0x0F];
@@ -74,7 +74,7 @@ pub fn build(app: &App, tip: String) -> tauri::Result<()> {
     let size = side(scale(app.handle()));
     // The clipboard history's items come in once clipboard::watch has read whether it is on, the weather's once
     // weather::menu has looked for its yes.
-    let menu = Menu::with_items(app, &[&tuck, &settings, &quit])?;
+    let menu = Menu::with_items(app, &[&settings, &tuck, &quit])?;
     let icon = TrayIconBuilder::new()
         .icon(image(Badge::Plain, size))
         .tooltip(tip)
@@ -143,7 +143,20 @@ pub fn set_tray(app: AppHandle, tray: Tray) {
     }
 }
 
-/// Puts the clipboard history's items just after the tuck: the pause while it is `on`, the clear while one is `kept`.
+/// Opens the tray icon's menu at the cursor, for a right-click on the island. A menu needs its window in front, so the
+/// island takes the focus as the bar does, and gives it back once the menu closes. Async, so the menu's own loop runs
+/// on the main thread after the page's call rather than inside it.
+#[tauri::command]
+pub async fn tray_menu(window: WebviewWindow) {
+    if let Some(parts) = window.try_state::<Parts>() {
+        bar::take(&window);
+        let _ = window.popup_menu(&parts.menu);
+        bar::give_back(&window);
+    }
+}
+
+/// Puts the clipboard history's items just after the settings and the tuck: the pause while it is `on`, the clear
+/// while one is `kept`.
 pub fn clipboard(app: &AppHandle, on: bool, kept: bool) {
     let Some(parts) = app.try_state::<Parts>() else {
         return;
@@ -151,7 +164,7 @@ pub fn clipboard(app: &AppHandle, on: bool, kept: bool) {
     // Removing an item the menu doesn't hold only fails.
     let _ = parts.menu.remove(&parts.pause);
     let _ = parts.menu.remove(&parts.clear);
-    let mut at = 1;
+    let mut at = 2;
     for (show, item) in [(on, &parts.pause), (kept, &parts.clear)] {
         if show {
             let _ = parts.menu.insert(item, at);
@@ -160,9 +173,9 @@ pub fn clipboard(app: &AppHandle, on: bool, kept: bool) {
     }
 }
 
-/// Puts the weather's forget just before the settings and the quit while its yes is `kept`, so after the clipboard
-/// history's items, which go in from the tuck. Called on the main thread only, where the clipboard's changes, sent
-/// from its threads one at a time, can't land between the count and the insert.
+/// Puts the weather's forget just before the quit while its yes is `kept`, so after the clipboard history's items,
+/// which go in after the tuck. Called on the main thread only, where the clipboard's changes, sent from its threads one
+/// at a time, can't land between the count and the insert.
 pub fn weather(app: &AppHandle, kept: bool) {
     let Some(parts) = app.try_state::<Parts>() else {
         return;
@@ -171,7 +184,7 @@ pub fn weather(app: &AppHandle, kept: bool) {
     if kept && let Ok(items) = parts.menu.items() {
         let _ = parts
             .menu
-            .insert(&parts.forget, items.len().saturating_sub(2));
+            .insert(&parts.forget, items.len().saturating_sub(1));
     }
 }
 

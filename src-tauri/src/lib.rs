@@ -108,6 +108,7 @@ pub fn run() {
             settings::settings_open,
             timers::timer_chime,
             tray::set_tray,
+            tray::tray_menu,
             volume::volume,
             weather::weather_kept,
             weather::weather_allow,

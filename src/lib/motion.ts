@@ -90,8 +90,11 @@ export const END_PEEK = 6000
 /** A finished timer chimes every `every` ms, `times` times, then stays silent. */
 export const CHIME = { every: 10_000, times: 6 } as const
 
-/** The first-launch welcome, in ms from the start of the drop. Without a shortcut it folds at `bare`. */
-export const WELCOME = { ink: 140, hello: 700, keys: 1700, fold: 4900, bare: 2300 } as const
+/**
+ * The first-launch welcome, in ms from the start of the drop. Its lines after the greeting, the shortcut when there is
+ * one and the right-click, start at `lines` and hold `each` ms, then it folds.
+ */
+export const WELCOME = { ink: 140, hello: 700, lines: 1700, each: 2400 } as const
 
 /** The bead that hangs under the island like the logo's drop: drawn radius, centre under the pill, goo. */
 export const INK = { r: 15.5, d: 21, goo: 7 } as const

@@ -239,8 +239,8 @@ describe('choices', () => {
 
   it('opens an app by its exact name or an alias, French and English alike', () => {
     expect(top('discord')).toMatchObject({ kind: 'app', label: 'Ouvrir Discord' })
-    expect(top('settings')).toMatchObject({ kind: 'app', label: 'Ouvrir Paramètres' })
-    expect(top('réglages')).toMatchObject({ kind: 'app', label: 'Ouvrir Paramètres' })
+    expect(top('préférences')).toMatchObject({ kind: 'app', label: 'Ouvrir Paramètres' })
+    expect(top('options')).toMatchObject({ kind: 'app', label: 'Ouvrir Paramètres' })
     expect(top('code')).toMatchObject({ kind: 'app', label: 'Ouvrir Visual Studio Code' })
     expect(top('calc')).toMatchObject({ kind: 'app', label: 'Ouvrir Calculatrice' })
     expect(top('explorer')).toMatchObject({ kind: 'app', label: 'Ouvrir Explorateur de fichiers' })
@@ -507,18 +507,33 @@ describe('natural phrasing', () => {
     },
   )
 
-  it.each(['réglages de Sumi', 'Reglages sumi', 'paramètres sumi', 'sumi settings', 'Settings Sumi', 'réglages de sumi stp'])(
-    "opens Sumi's settings on %s",
-    (line) => {
-      expect(choices(line, options)[0]).toEqual({ kind: 'settings', label: 'Réglages' })
-      expect(choices(line, { ...options, lang: 'en' })[0]).toEqual({ kind: 'settings', label: 'Settings' })
-    },
-  )
+  it.each([
+    'réglages',
+    'Reglages',
+    'paramètres',
+    'parametres',
+    'settings',
+    'Settings',
+    'réglages de Sumi',
+    'Reglages sumi',
+    'paramètres sumi',
+    'sumi settings',
+    'Settings Sumi',
+    'réglages de sumi stp',
+  ])("offers Sumi's settings first on %s", (line) => {
+    expect(choices(line, options)[0]).toEqual({ kind: 'settings', label: 'Réglages de Sumi' })
+    expect(choices(line, { ...options, lang: 'en' })[0]).toEqual({ kind: 'settings', label: 'Sumi settings' })
+  })
 
-  it("leaves Windows' own Settings app to its name, and a question about Sumi a question", () => {
-    for (const line of ['paramètres', 'réglages', 'settings', 'ouvre les paramètres']) {
-      expect(choices(line, options)[0], line).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+  it("keeps Windows' Settings app one Tab away and after a verb, and a question about Sumi a question", () => {
+    for (const line of ['réglages', 'reglages', 'paramètres', 'Parametres', 'settings', 'réglages stp']) {
+      expect(labels(line, options).slice(0, 2), line).toEqual(['Réglages de Sumi', 'Ouvrir Paramètres'])
     }
+    const english = { ...options, lang: 'en', apps: [{ name: 'Settings' }] } as const
+    expect(labels('settings', english).slice(0, 2)).toEqual(['Sumi settings', 'Open Settings'])
+    expect(labels('Réglages', english).slice(0, 2)).toEqual(['Sumi settings', 'Open Settings'])
+    expect(top('ouvre les paramètres', options)).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+    expect(top('open the settings', english)).toMatchObject({ kind: 'app', app: { name: 'Settings' } })
     for (const line of ['sumi claude', 'réglages écran', 'comment régler sumi']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')
     }

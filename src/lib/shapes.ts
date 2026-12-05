@@ -18,12 +18,13 @@ export type View =
   | { name: 'compact' | 'peek'; activity: Activity; size?: Size }
   // A battery peek, over whatever has the island for a few seconds: plugging in, a low battery, a device.
   | { name: 'power'; power: Power }
-  // The first-launch welcome: the greeting, then the command bar's shortcut. Its width is measured from its text.
+  // The first-launch welcome: the greeting, the command bar's shortcut, then the right-click. Its width is measured
+  // from its text.
   | Welcome
   // The screen capture's pill: the HEX under the loupe, the box being drawn, then what was copied. Measured too.
   | Capture
 
-export type Welcome = { name: 'welcome'; step: 'hello' | 'keys'; width: number }
+export type Welcome = { name: 'welcome'; step: 'hello' | 'keys' | 'menu'; width: number }
 export type Capture = { name: 'capture'; step: 'pick' | 'box' | 'done'; width: number }
 
 export interface Size {
@@ -53,13 +54,13 @@ const SIZES = {
   launch: { width: 200, height: 34 },
 } satisfies Record<string, Size>
 
-/** The welcome is as tall as a peek. The greeting is at least 200 px wide with 40 px each side, the shortcut row 24. */
+/** The welcome is as tall as a peek. The greeting is at least 200 px wide with 40 px each side, the next lines 24. */
 export const WELCOME_H = 56
 
 /** The capture's pill is never taller: what it points at may be at the top of the screen. */
 export const CAPTURE_H = 34
 
-/** The welcome's width around text this wide. A shortcut row that measured nothing gets 0: no shortcut beat. */
+/** The welcome's width around text this wide. A line that measured nothing gets 0: no beat for it. */
 export function welcomeWidth(step: Welcome['step'], text: number): number {
   if (step === 'hello') return Math.max(200, text + 2 * 40)
   return text && text + 2 * 24

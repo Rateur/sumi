@@ -334,7 +334,7 @@
   const view = $derived(
     resolveView({
       activity: arrangement.island,
-      // No hover view while the welcome plays: a cursor on it holds the shortcut instead.
+      // No hover view while the welcome plays: a cursor on it holds its last line instead.
       hovered: hovered && greeting !== 'playing',
       expanded,
       peeking,
@@ -1291,6 +1291,7 @@
   let beats: ReturnType<typeof setTimeout>[] = []
   let greet: HTMLElement | undefined
   let row = $state<HTMLElement>()
+  let rightClick: HTMLElement | undefined
 
   const ask = <T>(command: string, fallback: T) =>
     tauri ? invoke<T>(command).catch(() => fallback) : Promise.resolve(fallback)
@@ -1348,11 +1349,18 @@
   // A hidden copy's width, as laid out.
   const wide = (node?: HTMLElement) => Math.ceil(node?.getBoundingClientRect().width ?? 0)
 
-  // Drop, bead, greeting, shortcut, then the fold to whatever the island would show (WELCOME). Played later than
-  // the start, the island is already in place: it starts at the bead.
+  // Drop, bead, greeting, shortcut, right-click, then the fold to whatever the island would show (WELCOME). Played
+  // later than the start, the island is already in place: it starts at the bead.
   function play(dropping: boolean) {
     // Measured on the hidden copies before anything moves: a layout mid-animation drops frames.
-    const [hello, shown] = [welcomeWidth('hello', wide(greet)), keys && welcomeWidth('keys', wide(row))]
+    const beat = (step: Welcome['step'], node?: HTMLElement): Welcome => ({
+      name: 'welcome',
+      step,
+      width: welcomeWidth(step, wide(node)),
+    })
+    const hello = beat('hello', greet)
+    // Without a shortcut, the right-click comes in its place.
+    const lines = [beat('keys', row), beat('menu', rightClick)].filter((line) => line.width)
     greeting = 'playing'
     first = arrangement.island?.id
     const t0 = performance.now() - (dropping ? 0 : WELCOME.ink)
@@ -1370,22 +1378,16 @@
     at(WELCOME.hello, () => {
       absorb()
       blank = mark = false
-      welcome = { name: 'welcome', step: 'hello', width: hello }
+      welcome = hello
       spoken = announce(shortcut, lang)
     })
-    if (shown) {
-      at(WELCOME.keys, () => (welcome = { name: 'welcome', step: 'keys', width: shown }))
-      // Seen once the shortcut has shown for a second.
-      at(WELCOME.keys + 1000, save)
-      at(WELCOME.fold, fold)
-    } else
-      at(WELCOME.bare, () => {
-        save()
-        fold()
-      })
+    lines.forEach((line, i) => at(WELCOME.lines + i * WELCOME.each, () => (welcome = line)))
+    // Seen once the first line has shown for a second.
+    at(WELCOME.lines + 1000, save)
+    at(WELCOME.lines + lines.length * WELCOME.each, fold)
   }
 
-  // A cursor resting on the island holds the shortcut: the fold waits until 300 ms after it leaves (point).
+  // A cursor resting on the island holds the last line: the fold waits until 300 ms after it leaves (point).
   function fold() {
     if (pointer) held = true
     else end()
@@ -2071,6 +2073,12 @@
     query = ''
   }
 
+  // The settings window, from the bar or a panel it opened, takes the focus.
+  function openSettings() {
+    closeBar(false)
+    if (tauri) invoke('settings_open').catch(console.error)
+  }
+
   // The monogram of an app whose icon hasn't come yet, as in the privacy card.
   const MONOGRAM = 'rgb(255 255 255 / 0.16)'
 
@@ -2117,7 +2125,7 @@
     else if (choice.kind === 'battery') openBatteries(true)
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
-      if (tauri) invoke('settings_open').catch(console.error)
+      openSettings()
     } else if (choice.kind === 'clock') {
       telling = true
       clearTimeout(launchTimer)
@@ -2734,6 +2742,8 @@
   onblur={() => capturing && captureKey('escape', true)}
   onkeydown={(event) => {
     if (capturing) return steer(event, true)
+    // As in VS Code. The island hears keys only while the bar or a panel opened from it has the focus.
+    if (event.ctrlKey && !event.altKey && event.key === ',' && (barOpen || expanded)) return openSettings()
     if (tauri || event.key !== 'Escape') return
     if (grown) return (grown = undefined)
     expanded = false
@@ -2976,6 +2986,10 @@
   onpointercancel={() => press(false)}
   onpointerenter={() => tauri || point(true)}
   onpointerleave={() => (tauri ? press(false) : point(false))}
+  oncontextmenu={() => {
+    // The tray icon's menu at the cursor, the settings first. Not over the bar, an open panel or the capture.
+    if (tauri && !barOpen && !expanded && !capturing) invoke('tray_menu').catch(console.error)
+  }}
   onclickcapture={(event) => {
     // A swipe's press doesn't also click what it started on as it is released.
     if (!swiped) return
@@ -3337,6 +3351,8 @@
         {#if i}<span class="plus" in:enter|global={{ step: i + 1 }} out:exit|global>+</span>{/if}
         <span class="keycap" in:enter|global={{ step: i + 1 }} out:exit|global>{cap}</span>
       {/each}
+    {:else if parts.welcome === 'menu'}
+      <span class="caption" in:enter out:exit>{WORDS[lang].menu}</span>
     {/if}
     {#if parts.music}
       <span
@@ -3367,6 +3383,7 @@
   {#if topDigits}<span class="countdown measure" bind:clientWidth={digitsWidth}>{topDigits}</span>{/if}
   <!-- The welcome's widths are read here, and the capture's pill's. -->
   <span class="greet" bind:this={greet}>{WORDS[lang].hello}</span>
+  <span class="caption" bind:this={rightClick}>{WORDS[lang].menu}</span>
   <span class="row capture" bind:this={pickRow}>
     <span class="swatch"></span><span class="hex">#000000</span><span class="muted">{CAPTURE_WORDS[lang].drag}</span>
   </span>
@@ -3547,7 +3564,7 @@
     height: 72.25px;
   }
 
-  /* The welcome: the greeting, then the command bar's shortcut as flat keycaps. */
+  /* The welcome: the greeting, the command bar's shortcut as flat keycaps, then the right-click. */
   .greet {
     font-family: 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif;
     font-size: 24px;
@@ -3561,9 +3578,12 @@
   }
 
   .caption {
-    margin-right: 12px;
     color: rgb(255 255 255 / 0.6);
     font-weight: 500;
+  }
+
+  .caption + .keycap {
+    margin-left: 12px;
   }
 
   .keycap {

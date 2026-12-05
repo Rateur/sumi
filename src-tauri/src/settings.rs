@@ -295,8 +295,8 @@ pub fn settings_record(app: AppHandle, recording: bool) {
     }
 }
 
-/// Opens the window from the command bar, which lets the focus go to it, or gives it back if it can't open. Async: a
-/// window built in a command that isn't deadlocks on Windows.
+/// Opens the window from the command bar or `Ctrl+,`, which let the focus go to it, or gives it back if it can't open.
+/// Async: a window built in a command that isn't deadlocks on Windows.
 #[tauri::command]
 pub async fn settings_open(window: WebviewWindow) {
     bar::let_go(&window);
