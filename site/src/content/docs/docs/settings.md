@@ -3,7 +3,14 @@ title: Settings
 description: Pick the language, what tucks itself, the timer's chime, the battery warning and the shortcuts. Each choice applies at once.
 ---
 
-Right-click Sumi's icon by the clock and pick **Settings**, or type `sumi settings` in the command bar. Each change applies at once. There is no Save button.
+Each change applies at once. There is no Save button.
+
+## How to open
+
+- Right-click the island and pick **Settings**.
+- Right-click Sumi's icon by the clock and pick **Settings**.
+- Type `settings` in the command bar and press Enter. Tab moves to Windows' Settings app instead.
+- Press `Ctrl+,` in the command bar, or in a panel you opened from it.
 
 ## General
 

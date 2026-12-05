@@ -4,6 +4,18 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- Right-click the island for the tray icon's menu.
+- Press **Ctrl+,** in the command bar, or in a panel you opened from it, to open the settings.
+- The welcome at first launch shows how to open the settings.
+
+### Changed
+
+- **Settings** comes first in the tray icon's menu.
+- In the command bar, `settings`, `réglages` or `paramètres` opens Sumi's settings. Tab moves to Windows' Settings app.
+- A half-typed `param` or `sett` no longer opens Windows' Settings app. Type the whole word, then press Tab.
+
 ## [0.10.0] - 2026-12-05
 
 A settings window, Windows' volume in the music player, and a paused song that waits in the bubble.

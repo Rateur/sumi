@@ -14,7 +14,7 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **The weather**: `weather in Paris`, `weather Paris tomorrow`, or `weather` alone for the city you last asked for. The first time, the bar asks before anything is sent. See [Weather](../weather/).
 - **The clipboard history**: `clipboard`, `clipboard history`, or in French `presse-papiers` or `historique`. Enter opens the list in the bar, as `Win+Alt+V` does. See [Clipboard history](../clipboard/).
 - **The capture**: `capture`, `eyedropper` or `color picker`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
-- **Sumi's settings**: `sumi settings`. See [Settings](../settings/).
+- **Sumi's settings**: `settings` or `sumi settings`. Tab moves to Windows' Settings app. See [Settings](../settings/).
 - **A question**: anything else goes to Claude. Name an assistant first to pick another: `ask chatgpt …`, `gemini …`, `perplexity …`, or `search …` for the search engine.
 
 A word alone of three letters or more on its way to one of the bar's own words gives its answer: `bat` the batteries, `tim` the time, `dat` the date, `weat` the weather, `clip` the clipboard history, `cap` the capture. An app it also starts comes next on Tab.
@@ -27,6 +27,7 @@ The chip says what Enter will do, before you press it. It never guesses from you
 
 - **Tab** turns it to the next target, **Shift+Tab** to the previous one: the first guess, the apps that tied, Claude, ChatGPT, Gemini, Perplexity, then the search engine. So `notes` opens Notes, and one Tab asks Claude about notes instead.
 - **Esc** closes the bar and gives the focus back to the window you were in. A click elsewhere or switching apps closes it too.
+- **Ctrl+,** closes the bar and opens Sumi's settings.
 
 ## Where your question goes
 

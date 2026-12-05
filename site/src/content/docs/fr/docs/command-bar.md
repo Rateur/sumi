@@ -14,7 +14,7 @@ Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille
 - **La météo** : `météo à Lyon`, `météo Lyon demain`, ou `météo` seul pour la dernière ville demandée. La première fois, la barre demande avant que rien ne soit envoyé. Voir [Météo](../weather/).
 - **L'historique du presse-papiers** : `presse-papiers`, `presse` ou `historique`. Entrée ouvre la liste dans la barre, comme `Win+Alt+V`. Voir [Historique du presse-papiers](../clipboard/).
 - **La capture** : `capture`, `capturer` ou `pipette`. Entrée replie la barre en capture, comme `Win+Alt+C`. Voir [Capture](../capture/).
-- **Les réglages de Sumi** : `réglages de Sumi`. Voir [Réglages](../settings/).
+- **Les réglages de Sumi** : `réglages`, `paramètres` ou `réglages de Sumi`. Tab passe à l'app Paramètres de Windows. Voir [Réglages](../settings/).
 - **Une question** : tout le reste va à Claude. Nommez d'abord un assistant pour en choisir un autre : `demande à chatgpt …`, `gemini …`, `perplexity …`, ou `cherche …` pour le moteur de recherche.
 
 Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa réponse : `bat` les batteries, `heu` l'heure, `dat` la date, `mét` la météo, `pres` l'historique du presse-papiers, `cap` la capture. Une app qu'il commence aussi vient ensuite avec Tab.
@@ -27,6 +27,7 @@ La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle ne devine rie
 
 - **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
+- **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
 
 ## Où va votre question
 

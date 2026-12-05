@@ -18,7 +18,7 @@ This is the design for 1.0. What each release already does is in the [changelog]
 | Privacy tag | 20 px circle, card 248 px wide | An app uses the microphone or the camera, or the microphone is muted. 6 px right of everything else; opens into a card under the cursor. |
 | Hidden | — | A game, video or slideshow fills the main screen. Comes back compact. |
 | Tucked | Line 132 × 4 px, caught over 132 × 12 px | Swiped away in any direction, from the tray, while a window is moved, or by itself at rest. See [Tuck](#tuck). |
-| Welcome | Greeting max(200, text + 80) × 56 px, shortcut row text + 48 × 56 px | Once, at the first launch. |
+| Welcome | Greeting max(200, text + 80) × 56 px, shortcut row and right-click line text + 48 × 56 px | Once, at the first launch. |
 
 The island sits 8 px below the top edge, centered on the chosen screen. Sizes are at 100 % scale and follow the display scale.
 
@@ -170,7 +170,9 @@ Opened with `Win+Alt+C`, or `Alt+Shift+C` when another app holds it, or from the
 
 ## Input
 
-Clicks outside the island reach the window underneath. The island never takes focus, except while the command bar is open, so a game or a call keeps it.
+Clicks outside the island reach the window underneath. The island never takes focus, except while the command bar or its menu is open, so a game or a call keeps it.
+
+A right-click on the island opens the tray icon's menu at the cursor, "Settings" first. Over the bar, an open panel or the capture, it does nothing.
 
 Without focus, the island never receives Esc or a click elsewhere. While it is expanded, it watches for them instead and closes, and they still reach the app they were meant for. Switching apps closes it too. A finished timer stays through both.
 
@@ -183,9 +185,10 @@ Known limits: with touch or a pen, the first tap on the island reaches the app u
 | `Win+Alt+C` | Start or cancel the capture |
 | `Enter` | Run what the chip shows |
 | `Tab` / `Shift+Tab` | Next / previous target |
+| `Ctrl+,` | Open Sumi's settings, from the bar or a panel it opened |
 | `Esc` | Close |
 
-In the command bar, `25m`, `90s` or `1h30` is a timer, an app's name opens it, `what time is it` shows the time, `battery` gives the batteries on the chip and opens their panel, `weather in Paris` asks Open-Meteo after a yes, see [Weather](#weather), `clipboard` opens the clipboard history, see [Clipboard history](#clipboard-history), `capture` starts the capture, see [Capture](#capture), `sumi settings` or `réglages de Sumi` opens Sumi's settings window, and anything else is a question. A word alone of three letters or more that starts the bar's own words of one kind gives that answer: `bat` and `autono` the batteries, `heu` and `tim` the time, `dat` the date, `mét` and `weat` the weather, `pres` and `clip` the clipboard history, `cap` and `pip` the capture. An app it also starts comes next on Tab. The line is read without punctuation, politeness counts only around a verb, and verbs in any form (`ouvre`, `ouvrir`, `lance`, `open`) count as one. One word of four letters or more opens the one app whose name, or a word in it, starts that way: `disc` opens Discord, but never while the word could still become one of the bar's own words or a question. When in doubt, the line is a question: a tie between apps or a verb in the negative opens nothing. The chip says what Enter will do, and Tab turns it to the next target: the apps that tied, the default assistant, the other assistants, then the search engine. On an empty line, Enter does nothing.
+In the command bar, `25m`, `90s` or `1h30` is a timer, an app's name opens it, `what time is it` shows the time, `battery` gives the batteries on the chip and opens their panel, `weather in Paris` asks Open-Meteo after a yes, see [Weather](#weather), `clipboard` opens the clipboard history, see [Clipboard history](#clipboard-history), `capture` starts the capture, see [Capture](#capture), `settings`, `réglages` or `paramètres`, alone or with Sumi's name, opens Sumi's settings window, before Windows' Settings app on Tab, and anything else is a question. A word alone of three letters or more that starts the bar's own words of one kind gives that answer: `bat` and `autono` the batteries, `heu` and `tim` the time, `dat` the date, `mét` and `weat` the weather, `pres` and `clip` the clipboard history, `cap` and `pip` the capture. An app it also starts comes next on Tab. The line is read without punctuation, politeness counts only around a verb, and verbs in any form (`ouvre`, `ouvrir`, `lance`, `open`) count as one. One word of four letters or more opens the one app whose name, or a word in it, starts that way: `disc` opens Discord, but never while the word could still become one of the bar's own words or a question. When in doubt, the line is a question: a tie between apps or a verb in the negative opens nothing. The chip says what Enter will do, and Tab turns it to the next target: the apps that tied, the default assistant, the other assistants, then the search engine. On an empty line, Enter does nothing.
 
 The shortcut brings the bar to the front with the focus. Esc gives the focus back to the window you were in; a click elsewhere or switching apps closes the bar too. Before an app or a site opens, the bar lets go of the focus, so what opens comes to the front. While the island is hidden in fullscreen, the shortcut does nothing.
 
@@ -308,11 +311,11 @@ Sumi's logo in the notification area, drawn at the taskbar's small icon size (16
 
 The first row that applies wins, as on the island: green over orange, any dot over the music. A paused song shows nothing here. The corner sits around the tile's corner arc, as the island's disc holds its dot: a ring of the tile, as wide as the icon over 16, all around it. With several apps on the device, the tooltip names the first and counts the others. It is cut to the 127 characters Windows keeps.
 
-A left click tucks the island or brings it back; a right click opens the menu: "Tuck the island" or "Bring the island back", then "Pause clipboard history" while the history is on and "Clear clipboard history" while one is kept, "Forget the weather" while its yes is kept, then "Settings" and "Quit Sumi", in the island's language. The icon and its tooltip change only when what they show changes.
+A left click tucks the island or brings it back; a right click, on the icon or on the island, opens the menu: "Settings", "Tuck the island" or "Bring the island back", then "Pause clipboard history" while the history is on and "Clear clipboard history" while one is kept, "Forget the weather" while its yes is kept, then "Quit Sumi", in the island's language. The icon and its tooltip change only when what they show changes.
 
 ## Welcome
 
-Once, at the first launch after install or after an upgrade from 0.5, the island says hello and shows the command bar's shortcut. Nothing waits for a click and nothing takes focus. Times are in ms from the start of the drop:
+Once, at the first launch after install or after an upgrade from 0.5, the island says hello, shows the command bar's shortcut, then says where the settings are. Nothing waits for a click and nothing takes focus. Times are in ms from the start of the drop:
 
 | ms | Beat |
 |---|---|
@@ -320,9 +323,10 @@ Once, at the first launch after install or after an upgrade from 0.5, the island
 | 140 | An ink bead, the logo's drop, splits off the pill's bottom from inside, as the bubble does (goo σ 7). It hangs with a 15.5 px radius, its centre 21 px under the pill, for about 0.6 s. |
 | 700 | The bead is drawn back up while the island opens, as the panel does, to "Bonjour" or "Hello": Segoe UI Variable Display, 600, 24 px. |
 | 1700 | The island widens to the shortcut: "Barre de commande" or "Command bar" (14 px, 500, 60 % white), then flat keycaps (13 px, 600, 26 px tall, radius 7, 12 % white with a 16 % white line). The keys are the ones Sumi registered; on a French keyboard Shift is "Maj". |
-| 4900 | The island folds, as the panel closes, to the time, or to the music or the timer already there. At rest by about 5.6 s. |
+| 4100 | The island changes to the right-click line: "Clic droit sur l'île pour les réglages." or "Right-click the island for its settings.", in the shortcut caption's style. |
+| 6500 | The island folds, as the panel closes, to the time, or to the music or the timer already there. At rest by about 7.2 s. |
 
-Without a shortcut there is no shortcut beat, and it folds at 2300. It counts as seen once the shortcut has shown for a second, or after a click on the island, which folds at once. It plays only while the island is shown: in fullscreen or while Windows says you're busy, it waits, and it stops and plays again later if that happens midway. A cursor resting on it holds the shortcut until 300 ms after it leaves; the bar's shortcut ends it and opens the bar; a new activity ends it and takes the island, and so does a timer that ends. A screen reader hears it once, with the real shortcut. The shortcut also stays in the tray icon's tooltip, while nothing else is going on.
+Without a shortcut there is no shortcut beat: the right-click comes at 1700, and it folds at 4100. It counts as seen once its first line has shown for a second, or after a click on the island, which folds at once. It plays only while the island is shown: in fullscreen or while Windows says you're busy, it waits, and it stops and plays again later if that happens midway. A cursor resting on it holds the last line until 300 ms after it leaves; the bar's shortcut ends it and opens the bar; a new activity ends it and takes the island, and so does a timer that ends. A screen reader hears it once, with the real shortcut and the right-click. The shortcut also stays in the tray icon's tooltip, while nothing else is going on.
 
 With reduced motion, the island fades in where it is, already the logo, and each later beat fades the content out in the old shape, changes the shape, and fades the new content in. In a contrast theme there is no bead.
 

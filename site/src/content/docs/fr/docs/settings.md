@@ -3,7 +3,14 @@ title: Réglages
 description: Choisissez la langue, ce qui se range seul, le carillon du minuteur, l'alerte de batterie et les raccourcis. Chaque choix s'applique tout de suite.
 ---
 
-Faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Réglages**, ou tapez `réglages de Sumi` dans la barre de commande. Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
+Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
+
+## Les ouvrir
+
+- Faites un clic droit sur l'île et choisissez **Réglages**.
+- Faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Réglages**.
+- Tapez `réglages` dans la barre de commande et appuyez sur Entrée. Tab passe plutôt à l'app Paramètres de Windows.
+- Appuyez sur `Ctrl+,` dans la barre de commande, ou dans un panneau ouvert depuis la barre.
 
 ## Général
 

@@ -45,7 +45,7 @@ The island appears at the top of your primary screen. Quit it from the tray icon
 ## How the code is laid out
 
 - `src-tauri/src/lib.rs` starts the app, one copy at a time: the tray icon, the list of commands the page can call, and each module's watcher.
-- `src-tauri/src/tray.rs` draws the tray icon at the taskbar's size with the corner the page asks for (the microphone or camera dot, or the music), sets its tooltip and its menu's words, tucks the island on a left click, and offers the clipboard history's pause and clear while there is one, the weather's forget while its yes is kept, and the settings window.
+- `src-tauri/src/tray.rs` draws the tray icon at the taskbar's size with the corner the page asks for (the microphone or camera dot, or the music), sets its tooltip and its menu's words, tucks the island on a left click, and offers the settings window first, the clipboard history's pause and clear while there is one, and the weather's forget while its yes is kept. A right-click on the island opens the same menu at the cursor.
 - `src-tauri/src/island.rs` keeps the window at the top of the screen, lets clicks through everywhere but the island, closes the panel, and tells the page when a window is dragged and of a click elsewhere while the island waits to tuck itself.
 - `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, and hears a window start and end a move or a resize.
 - `src-tauri/src/media.rs` reads the players Windows' media controls can see, and plays, pauses, skips and seeks.
@@ -61,7 +61,7 @@ The island appears at the top of your primary screen. Quit it from the tray icon
 - `src-tauri/src/timers.rs` plays the timers' chime, unless the settings turn it off. The timers themselves live in the page's memory only.
 - `src-tauri/src/welcome.rs` keeps the first-launch welcome's flag, a file holding the version that said hello.
 - `src-tauri/src/weather.rs` keeps the weather's yes and the city last found, sealed with DPAPI in the app's local data folder, until the tray's forget deletes them.
-- `src-tauri/src/settings.rs` keeps the settings in a plain JSON file in the app's data folder, falling back to the defaults when it is damaged. It opens the settings window from the tray and the command bar, applies each change and tells the island.
+- `src-tauri/src/settings.rs` keeps the settings in a plain JSON file in the app's data folder, falling back to the defaults when it is damaged. It opens the settings window from the tray's menu, the command bar and `Ctrl+,`, applies each change and tells the island.
 - `src-tauri/src/startup.rs` starts Sumi with Windows: a value in the user's `Run` key, named after the app's identifier, which Task Manager can turn off. `src-tauri/windows/hooks.nsh` adds to Tauri's installer: uninstalling deletes that value.
 - `src-tauri/capabilities/default.json` holds the island's permissions, and `settings.json` the settings window's: its own title bar moves it, minimizes it and closes it.
 - `src/Island.svelte` draws the island, and asks Open-Meteo for the weather after the bar's yes: Sumi's only network request. `src/Batteries.svelte` draws the batteries panel's rings and moves them, and `src/Ring.svelte` one ring and the devices' glyphs, which the battery peeks use too. `src/ClipboardHistory.svelte` draws the clipboard history's list under the bar and moves it. The capture's pill and its ink bead are in `Island.svelte`. `src/PrivacyCard.svelte` draws the microphone and camera card and calls the `privacy_mute`, `privacy_settings` and `privacy_show` commands. Only `Island.svelte`, `PrivacyCard.svelte` and `Settings.svelte` talk to Rust; `src/main.ts` and `src/App.svelte` just mount the island.
@@ -78,6 +78,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `set_island_expanded` | page → Rust | `expanded: bool` | `boolean` |
 | `island_presence` | page → Rust | returns `Presence` (`fullscreen.rs`), as last decided | `Presence` (`src/lib/activities.ts`) |
 | `set_tray` | page → Rust | `tray: Tray` (`tray.rs`): the icon's corner, its tooltip and its menu's words | `Tray` (`src/lib/tray.ts`) |
+| `tray_menu` | page → Rust | nothing: a right-click on the island opens the tray icon's menu at the cursor (`tray.rs`) | nothing |
 | `set_island_waiting` | page → Rust | `waiting: bool`, while the island waits to tuck itself | `boolean` |
 | `media_control` | page → Rust | `id: String`, `action: Action` (`media.rs`) | `'play'`, `'pause'`, `'next'` or `'previous'` |
 | `media_seek` | page → Rust | `id: String`, `ms: i64` | `number` |
@@ -116,7 +117,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `settings_startup` | page → Rust | `on: bool`, returns `View`: writes or deletes the `Run` value (`startup.rs`) | `boolean`, `View` |
 | `settings_act` | page → Rust | `act: Act`, returns `View`: the clipboard history's pause or clear, the weather's forget, or Sumi's code or a new bug report on GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` or `'bug'`; `View` |
 | `settings_record` | page → Rust | `recording: bool`: lets go of Sumi's shortcuts while the window records one, then takes them again | `boolean` |
-| `settings_open` | page → Rust | nothing: the command bar opens the settings window | nothing |
+| `settings_open` | page → Rust | nothing: the command bar or `Ctrl+,` opens the settings window | nothing |
 | `island://presence` | Rust → page | `Presence` (`fullscreen.rs`) | `Presence` (`src/lib/activities.ts`) |
 | `island://pointer` | Rust → page | `Option<u32>`: the hover time in ms, `None` when the cursor leaves | `number` or `null` |
 | `island://dismiss` | Rust → page | `bool`: whether Esc closed it, rather than a click elsewhere or another app | `boolean` |

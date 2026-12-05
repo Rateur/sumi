@@ -48,7 +48,7 @@ L'île apparaît en haut de votre écran principal. Pour la quitter, passez par 
 ## Organisation du code
 
 - `src-tauri/src/lib.rs` démarre l'app, un seul exemplaire à la fois : l'icône de la zone de notification, la liste des commandes que la page peut appeler, et la surveillance de chaque module.
-- `src-tauri/src/tray.rs` dessine l'icône de la zone de notification à la taille de la barre des tâches, avec le coin que demande la page (le point du micro ou de la caméra, ou la musique), règle son info-bulle et les mots de son menu, range l'île au clic gauche, et propose la pause et l'effacement de l'historique du presse-papiers quand il y en a un, l'oubli de la météo quand son oui est gardé, et la fenêtre des réglages.
+- `src-tauri/src/tray.rs` dessine l'icône de la zone de notification à la taille de la barre des tâches, avec le coin que demande la page (le point du micro ou de la caméra, ou la musique), règle son info-bulle et les mots de son menu, range l'île au clic gauche, et propose la fenêtre des réglages en premier, la pause et l'effacement de l'historique du presse-papiers quand il y en a un, et l'oubli de la météo quand son oui est gardé. Un clic droit sur l'île ouvre le même menu sous le curseur.
 - `src-tauri/src/island.rs` garde la fenêtre en haut de l'écran, laisse passer les clics partout sauf sur l'île, ferme le panneau, et prévient la page quand une fenêtre est déplacée et d'un clic ailleurs pendant que l'île attend de se ranger.
 - `src-tauri/src/fullscreen.rs` masque l'île quand un jeu, une vidéo ou un diaporama occupe l'écran principal, et entend une fenêtre commencer et finir un déplacement ou un redimensionnement.
 - `src-tauri/src/media.rs` lit les lecteurs que voient les contrôles multimédias de Windows, et commande la lecture, la pause, le morceau suivant ou précédent et la position.
@@ -64,7 +64,7 @@ L'île apparaît en haut de votre écran principal. Pour la quitter, passez par 
 - `src-tauri/src/timers.rs` joue le carillon des minuteurs, sauf si les réglages le coupent. Les minuteurs eux-mêmes ne vivent que dans la mémoire de la page.
 - `src-tauri/src/welcome.rs` garde le repère de l'accueil du premier lancement, un fichier qui contient la version qui a dit bonjour.
 - `src-tauri/src/weather.rs` garde le oui de la météo et la dernière ville trouvée, scellés avec DPAPI dans le dossier de données local de l'app, jusqu'à ce que l'oubli de l'icône les efface.
-- `src-tauri/src/settings.rs` garde les réglages dans un simple fichier JSON du dossier de données de l'app, et revient aux valeurs par défaut quand il est abîmé. Il ouvre la fenêtre des réglages depuis l'icône et la barre de commande, applique chaque changement et prévient l'île.
+- `src-tauri/src/settings.rs` garde les réglages dans un simple fichier JSON du dossier de données de l'app, et revient aux valeurs par défaut quand il est abîmé. Il ouvre la fenêtre des réglages depuis le menu de l'icône, la barre de commande et `Ctrl+,`, applique chaque changement et prévient l'île.
 - `src-tauri/src/startup.rs` lance Sumi avec Windows : une valeur dans la clé `Run` de l'utilisateur, au nom de l'identifiant de l'app, que le Gestionnaire des tâches peut désactiver. `src-tauri/windows/hooks.nsh` complète l'installeur de Tauri : la désinstallation efface cette valeur.
 - `src-tauri/capabilities/default.json` contient les permissions de l'île, et `settings.json` celles de la fenêtre des réglages : sa propre barre de titre la déplace, la réduit et la ferme.
 - `src/Island.svelte` dessine l'île, et demande la météo à Open-Meteo après le oui de la barre : la seule requête réseau de Sumi. `src/Batteries.svelte` dessine les anneaux du panneau des batteries et les fait bouger, et `src/Ring.svelte` un anneau et les pictogrammes des appareils, dont se servent aussi les coups d'œil de la batterie. `src/ClipboardHistory.svelte` dessine la liste de l'historique du presse-papiers sous la barre et la fait bouger. La pilule de la capture et sa goutte d'encre sont dans `Island.svelte`. `src/PrivacyCard.svelte` dessine la carte du micro et de la caméra, et appelle les commandes `privacy_mute`, `privacy_settings` et `privacy_show`. Seuls `Island.svelte`, `PrivacyCard.svelte` et `Settings.svelte` parlent à Rust ; `src/main.ts` et `src/App.svelte` ne font que monter l'île.
@@ -81,6 +81,7 @@ La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`
 | `set_island_expanded` | page → Rust | `expanded: bool` | `boolean` |
 | `island_presence` | page → Rust | renvoie `Presence` (`fullscreen.rs`), telle que décidée en dernier | `Presence` (`src/lib/activities.ts`) |
 | `set_tray` | page → Rust | `tray: Tray` (`tray.rs`) : le coin de l'icône, son info-bulle et les mots de son menu | `Tray` (`src/lib/tray.ts`) |
+| `tray_menu` | page → Rust | rien : un clic droit sur l'île ouvre le menu de l'icône sous le curseur (`tray.rs`) | rien |
 | `set_island_waiting` | page → Rust | `waiting: bool`, tant que l'île attend de se ranger toute seule | `boolean` |
 | `media_control` | page → Rust | `id: String`, `action: Action` (`media.rs`) | `'play'`, `'pause'`, `'next'` ou `'previous'` |
 | `media_seek` | page → Rust | `id: String`, `ms: i64` | `number` |
@@ -119,7 +120,7 @@ La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`
 | `settings_startup` | page → Rust | `on: bool`, renvoie `View` : écrit ou efface la valeur `Run` (`startup.rs`) | `boolean`, `View` |
 | `settings_act` | page → Rust | `act: Act`, renvoie `View` : la pause ou l'effacement de l'historique du presse-papiers, l'oubli de la météo, ou le code de Sumi ou un nouveau rapport de bug sur GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` ou `'bug'` ; `View` |
 | `settings_record` | page → Rust | `recording: bool` : lâche les raccourcis de Sumi pendant que la fenêtre en enregistre un, puis les reprend | `boolean` |
-| `settings_open` | page → Rust | rien : la barre de commande ouvre la fenêtre des réglages | rien |
+| `settings_open` | page → Rust | rien : la barre de commande ou `Ctrl+,` ouvre la fenêtre des réglages | rien |
 | `island://presence` | Rust → page | `Presence` (`fullscreen.rs`) | `Presence` (`src/lib/activities.ts`) |
 | `island://pointer` | Rust → page | `Option<u32>` : le délai de survol en ms, `None` quand le curseur sort | `number` ou `null` |
 | `island://dismiss` | Rust → page | `bool` : si Échap l'a refermée, plutôt qu'un clic ailleurs ou une autre app | `boolean` |
