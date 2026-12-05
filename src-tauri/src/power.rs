@@ -20,8 +20,8 @@ use crate::fastpair::Buds;
 #[cfg(windows)]
 pub(crate) use win::Msg;
 
-/// The low peek fires at or under this level. Settings, in 0.9, will make it a choice.
-const LOW: u8 = 20;
+/// The low peek fires at or under this level, unless the settings pick a lower one (`LOWS` in settings.rs).
+pub const LOW: u8 = 20;
 
 /// A level that came this long before its device said it connected counts as read on the connection: the two
 /// watchers below don't keep each other's order.
@@ -150,15 +150,26 @@ pub fn watch(app: &AppHandle) {
     std::thread::spawn(move || run(&app));
 }
 
-/// The laptop at the last reading: whether it was plugged in, and whether the low peek fired since.
-#[derive(Default)]
+/// The laptop at the last reading: whether it was plugged in, whether the low peek fired since, and the level it
+/// fires at.
 struct Laptop {
     plugged: bool,
     warned: bool,
+    low: u8,
+}
+
+impl Default for Laptop {
+    fn default() -> Self {
+        Laptop {
+            plugged: false,
+            warned: false,
+            low: LOW,
+        }
+    }
 }
 
 impl Laptop {
-    /// Plugging in peeks, and the next discharge may warn again. On battery, the first reading at or under `LOW`
+    /// Plugging in peeks, and the next discharge may warn again. On battery, the first reading at or under `low`
     /// warns, never only an exact match, since some PCs step by more than 1 %. Unplugging says nothing, even low:
     /// the next level does.
     fn read(&mut self, percent: u8, plugged: bool, minutes: Option<u32>) -> Option<Peek> {
@@ -167,7 +178,7 @@ impl Laptop {
             self.warned = false;
             return (!was).then_some(Peek::Plugged(percent));
         }
-        if was || percent > LOW || self.warned {
+        if was || percent > self.low || self.warned {
             return None;
         }
         self.warned = true;
@@ -188,7 +199,7 @@ struct Gadget {
     /// Since it connected: whether a level came, and whether the page heard of it.
     live: bool,
     told: bool,
-    /// Whether the low warning came since the level was last above `LOW`.
+    /// Whether the low warning came since the level was last above the line.
     warned: bool,
     /// Until when a level may still come after it connected: past that, it peeks without one.
     waiting: Option<Instant>,
@@ -222,11 +233,22 @@ impl Gadget {
     }
 }
 
-/// The devices, and whether both watchers have listed what was there at launch: until then nothing peeks.
-#[derive(Default)]
+/// The devices, whether both watchers have listed what was there at launch, until when nothing peeks, and the level
+/// the low peek fires at.
 struct Gadgets {
     by_address: HashMap<String, Gadget>,
     ready: bool,
+    low: u8,
+}
+
+impl Default for Gadgets {
+    fn default() -> Self {
+        Gadgets {
+            by_address: HashMap::new(),
+            ready: false,
+            low: LOW,
+        }
+    }
 }
 
 impl Gadgets {
@@ -239,7 +261,7 @@ impl Gadgets {
         connected: Option<bool>,
         now: Instant,
     ) -> Option<Peek> {
-        let ready = self.ready;
+        let (ready, low) = (self.ready, self.low);
         let g = self.by_address.entry(address.to_string()).or_default();
         if let Some(name) = name {
             g.name = name;
@@ -273,7 +295,7 @@ impl Gadgets {
             g.percent.is_some()
         };
         if g.live {
-            return tell(g, ready);
+            return tell(g, ready, low);
         }
         g.waiting = ready.then_some(now + if speaker { ASKING } else { FRESH });
         None
@@ -314,14 +336,14 @@ impl Gadgets {
     /// A node's level. Windows keeps the last one of a device that left, so a level only counts while connected. One
     /// Sumi reads itself goes over Windows' own.
     fn level(&mut self, address: &str, percent: u8, now: Instant) -> Option<Peek> {
-        let ready = self.ready;
+        let (ready, low) = (self.ready, self.low);
         let g = self.by_address.entry(address.to_string()).or_default();
         if g.own {
             return None;
         }
         g.percent = Some(percent);
         g.read = ready.then_some(now);
-        if percent > LOW {
+        if percent > low {
             g.warned = false;
         }
         if !g.connected {
@@ -329,7 +351,7 @@ impl Gadgets {
         }
         g.live = true;
         g.waiting = None;
-        tell(g, ready)
+        tell(g, ready, low)
     }
 
     /// A level Sumi read itself (fastpair.rs, xbox.rs, pads.rs): it stands over Windows' own, which may be coarser or
@@ -408,12 +430,12 @@ impl Gadgets {
     }
 }
 
-/// A level that just came. The first one on a connection peeks, red at `LOW` or under, which counts as the low
-/// warning; a mouse or a keyboard reconnects each time it wakes, so it peeks only that low. After that, the low peek
-/// once per discharge. Nothing for what was there at launch, nor for a phone or a computer.
-fn tell(g: &mut Gadget, ready: bool) -> Option<Peek> {
+/// A level that just came. The first one on a connection peeks, red at `LOW` or under, and at `line` or under that
+/// counts as the low warning; a mouse or a keyboard reconnects each time it wakes, so it peeks only that low. After
+/// that, the low peek once per discharge. Nothing for what was there at launch, nor for a phone or a computer.
+fn tell(g: &mut Gadget, ready: bool, line: u8) -> Option<Peek> {
     let device = g.device().filter(|_| ready)?;
-    let low = device.percent? <= LOW && !g.warned;
+    let low = device.percent? <= line && !g.warned;
     g.warned |= low;
     if !std::mem::replace(&mut g.told, true) {
         let quiet = matches!(device.kind, Kind::Mouse | Kind::Keyboard);
@@ -690,7 +712,7 @@ mod win {
         // Read once at launch: a PC without a battery hears nothing from the power manager.
         let mut laptop = Laptop {
             plugged: plugged(),
-            warned: false,
+            ..Laptop::default()
         };
         let mut heard = false;
         if present() {
@@ -743,6 +765,9 @@ mod win {
                 },
             };
             let now = Instant::now();
+            // The settings may have moved the low peek's line since the last message.
+            let low = crate::settings::get(app).low;
+            (laptop.low, gadgets.low) = (low, low);
             let mut panel = false;
             let peek = match msg {
                 None => None,
@@ -1059,10 +1084,27 @@ mod tests {
     }
 
     #[test]
+    fn warns_at_the_line_the_settings_pick() {
+        let mut laptop = Laptop {
+            low: 10,
+            ..Laptop::default()
+        };
+        assert_eq!(laptop.read(15, false, None), None);
+        assert!(matches!(laptop.read(10, false, None), Some(Peek::Low(_))));
+        // A headset that connects at 15 % peeks without it counting as the warning, which still comes at 10.
+        let (mut g, t) = listed(Kind::Headset, 90);
+        g.low = 10;
+        g.endpoint("A", None, None, Some(true), t);
+        let headset = |p| device(Kind::Headset, p);
+        assert_eq!(g.level("A", 15, t), Some(Peek::Device(headset(15))));
+        assert_eq!(g.level("A", 10, t), Some(Peek::DeviceLow(headset(10))));
+    }
+
+    #[test]
     fn unplugging_low_says_nothing_until_the_next_level() {
         let mut laptop = Laptop {
             plugged: true,
-            warned: false,
+            ..Laptop::default()
         };
         assert_eq!(laptop.read(15, false, None), None);
         assert!(matches!(laptop.read(14, false, None), Some(Peek::Low(_))));
@@ -1072,7 +1114,7 @@ mod tests {
     fn launch_on_mains_is_no_plug_in() {
         let mut laptop = Laptop {
             plugged: true,
-            warned: false,
+            ..Laptop::default()
         };
         assert_eq!(laptop.read(80, true, None), None);
     }

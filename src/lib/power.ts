@@ -62,7 +62,7 @@ export const POWER_PEEK: Record<Power['kind'], number> = {
 /** The bolt of the plug-in peek draws itself this fast, in ms, then the level comes in. */
 export const BOLT = 180
 
-/** At or under this level on battery, a ring is red and the low peek fires. */
+/** At or under this level on battery, a ring is red. Rust fires the low peek here, or lower as the settings pick. */
 export const LOW = 20
 
 /** The same device doesn't peek again this soon after its last peek, in ms: a headset out of range for a moment. */

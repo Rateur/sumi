@@ -6,7 +6,8 @@
   import { fade } from 'svelte/transition'
   import logo from './assets/logo.svg'
   import { FORMATS } from './lib/clipboard'
-  import { CHOSEN, DEFAULTS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
+  import { percent } from './lib/power'
+  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
   import { GLYPHS, WORDS, recorded, type Page } from './lib/settings.window'
   import { keysOf } from './lib/welcome'
 
@@ -257,6 +258,7 @@
                 )}
               </div>
             {:else if page === 'activities'}
+              <h2>{words.atRestTitle}</h2>
               <p class="intro">{words.atRest}</p>
               {#each CHOSEN as kind (kind)}
                 <div class="card">
@@ -273,6 +275,27 @@
                 </div>
               {/each}
               <p class="note">{words.always}</p>
+              <h2>{words.timer}</h2>
+              <div class="card">
+                <span class="text">
+                  <span id="chime" class="title">{words.chime}</span>
+                  <span class="caption">{words.chimeFor}</span>
+                </span>
+                {@render toggle(view.settings.chime, 'chime', () => set({ chime: !view.settings.chime }))}
+              </div>
+              <h2>{words.battery}</h2>
+              <div class="card">
+                <span class="text">
+                  <span id="low" class="title">{words.low}</span>
+                  <span class="caption">{words.lowFor}</span>
+                </span>
+                {@render choice(
+                  'low',
+                  LOWS.map((level) => ({ id: String(level), text: percent(level) })),
+                  String(view.settings.low),
+                  (id) => set({ low: Number(id) as Settings['low'] }),
+                )}
+              </div>
             {:else if page === 'command'}
               <h2>{words.shortcuts}</h2>
               {#each SHORTCUTS as which, i (which)}
@@ -586,21 +609,26 @@
     font: 600 28px/36px 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif;
   }
 
+  /* Groups sit 24 px apart, each under its header. */
   h2 {
-    margin: 0 0 4px;
+    margin: 24px 0 4px;
     font-size: 14px;
     font-weight: 600;
   }
 
+  h1 + h2 {
+    margin-top: 0;
+  }
+
   .intro,
   .note {
-    margin: -12px 0 16px;
+    margin: 0 0 8px;
     font-size: 13px;
     color: var(--text2);
   }
 
   .note {
-    margin: 12px 0 0;
+    margin: 8px 0 0;
   }
 
   .card {
@@ -616,9 +644,10 @@
     border: 1px solid var(--hair);
   }
 
-  .title,
-  .text {
-    flex: 1 1 auto;
+  /* The control wraps under its words only when they get too narrow, as with large text. */
+  .card > .title,
+  .card > .text {
+    flex: 1 1 12em;
   }
 
   .text {

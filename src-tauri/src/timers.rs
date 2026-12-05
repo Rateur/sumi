@@ -1,5 +1,5 @@
 //! The timers' chime. The page owns the timers and keeps them in memory only: nothing here reads or writes a file.
-//! Rust plays the chime the page asks for, and nothing runs here between two calls.
+//! Rust plays the chime the page asks for, unless the settings turn it off, and nothing runs here between two calls.
 
 use std::sync::OnceLock;
 
@@ -63,8 +63,11 @@ static CHIME: OnceLock<Vec<u8>> = OnceLock::new();
 
 /// Plays the chime once, at the volume Windows gives Sumi, and returns at once.
 #[tauri::command]
-pub fn timer_chime() {
-    play(CHIME.get_or_init(chime));
+pub fn timer_chime(app: tauri::AppHandle) {
+    // The settings can turn it off; the timer still ends and peeks.
+    if crate::settings::get(&app).chime {
+        play(CHIME.get_or_init(chime));
+    }
 }
 
 #[cfg(windows)]

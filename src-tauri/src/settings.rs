@@ -10,13 +10,15 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
-use crate::{apps, bar, clipboard, startup, weather};
+use crate::{apps, bar, clipboard, power, startup, weather};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
 const NEXT: &str = "settings.json.tmp";
 /// Far more than the file ever holds: a bigger one is read as damaged.
 const FILE_BYTES: u64 = 16 * 1024;
+/// The levels the low battery peek may fire at. Above 20 %, a ring wouldn't be red yet as it warned.
+const LOWS: [u8; 3] = [10, 15, power::LOW];
 
 const CODE: &str = "https://github.com/Rateur/sumi";
 const BUG: &str = "https://github.com/Rateur/sumi/issues/new?template=bug_report.yml";
@@ -90,13 +92,30 @@ pub enum Colour {
 
 /// What the file holds. Mirrored as `Settings` in src/lib/settings.ts. Start with Windows isn't in it: the `Run` key
 /// is its truth, since Task Manager can turn it off (startup.rs).
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(default)]
 pub struct Settings {
     pub language: Language,
     pub tuck: Tuck,
     pub shortcuts: Shortcuts,
     pub colour: Colour,
+    /// Whether a timer that ends chimes (timers.rs).
+    pub chime: bool,
+    /// The battery level the low peek fires at, one of `LOWS` (power.rs).
+    pub low: u8,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            language: Language::default(),
+            tuck: Tuck::default(),
+            shortcuts: Shortcuts::default(),
+            colour: Colour::default(),
+            chime: true,
+            low: power::LOW,
+        }
+    }
 }
 
 impl Settings {
@@ -107,8 +126,12 @@ impl Settings {
             .unwrap_or_default()
     }
 
-    /// A shortcut that doesn't read as one goes back to its default alone.
+    /// A shortcut that doesn't read as one, or a battery level the window doesn't offer, goes back to its default
+    /// alone.
     fn checked(mut self) -> Self {
+        if !LOWS.contains(&self.low) {
+            self.low = power::LOW;
+        }
         for shortcut in self.shortcuts.each_mut() {
             if shortcut
                 .as_deref()
@@ -315,7 +338,7 @@ pub fn open(app: &AppHandle) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex"}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -335,7 +358,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl"}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
@@ -344,6 +367,8 @@ mod tests {
             [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X")]
         );
         assert_eq!(settings.colour, Colour::Hsl);
+        assert!(!settings.chime);
+        assert_eq!(settings.low, 10);
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 
@@ -356,6 +381,8 @@ mod tests {
             "null",
             r#"{"language":"de"}"#,
             r#"{"colour":42}"#,
+            r#"{"low":-5}"#,
+            r#"{"chime":"yes"}"#,
             "{\"language\":\"fr\"",
         ] {
             assert_eq!(
@@ -379,6 +406,14 @@ mod tests {
             }
         );
         assert_eq!(settings.colour, Colour::Hex);
+    }
+
+    #[test]
+    fn a_battery_level_the_window_doesnt_offer_goes_back_to_20() {
+        for (low, kept) in [(10, 10), (15, 15), (20, 20), (5, 20), (30, 20), (0, 20)] {
+            let text = format!(r#"{{"low":{low}}}"#);
+            assert_eq!(Settings::parse(text.as_bytes()).low, kept);
+        }
     }
 
     #[test]

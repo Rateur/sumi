@@ -6,6 +6,7 @@
 
 import type { Format } from './clipboard'
 import { langOf, type Lang } from './intent'
+import { LOW } from './power'
 import { AUTO } from './tuck'
 
 export type Language = 'system' | 'en' | 'fr'
@@ -19,12 +20,20 @@ export type Chosen = (typeof CHOSEN)[number]
 export const SHORTCUTS = ['bar', 'clipboard', 'capture'] as const
 export type Which = (typeof SHORTCUTS)[number]
 
-/** What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults. */
+/** The battery levels the low peek may fire at (`LOWS` in settings.rs). Above `LOW`, a ring isn't red yet. */
+export const LOWS = [10, 15, LOW] as const
+
+/**
+ * What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults.
+ * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at.
+ */
 export interface Settings {
   language: Language
   tuck: Record<Chosen, Rest>
   shortcuts: Record<Which, string | null>
   colour: Format
+  chime: boolean
+  low: (typeof LOWS)[number]
 }
 
 export const DEFAULTS: Settings = {
@@ -32,6 +41,8 @@ export const DEFAULTS: Settings = {
   tuck: { music: AUTO.music, timer: AUTO.timer, time: AUTO.time },
   shortcuts: { bar: null, clipboard: null, capture: null },
   colour: 'hex',
+  chime: true,
+  low: LOW,
 }
 
 /**
