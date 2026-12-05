@@ -11,13 +11,15 @@ Sumi fonctionne sur Windows 10 et 11, 64 bits.
 
 Au premier lancement, l'île dit bonjour et montre le raccourci de la barre de commande, puis l'heure. Un clic dessus passe directement à l'heure. Le raccourci reste dans l'info-bulle de l'icône Sumi, dans la zone de notification.
 
+Ensuite, Sumi se lance avec Windows. Pour l'éviter, désactivez **Lancer avec Windows** dans ses [réglages](../settings/).
+
 :::note[Pourquoi cet avertissement ?]
 L'installateur n'est pas encore signé. Une version Microsoft Store, signée par Microsoft, arrive : voir la [politique de signature du code](../code-signing/).
 :::
 
 ## Quitter
 
-Clic droit sur l'icône Sumi dans la zone de notification, puis **Quit Sumi**.
+Clic droit sur l'icône Sumi dans la zone de notification, puis **Quitter Sumi**.
 
 ## Désinstaller
 

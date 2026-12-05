@@ -24,6 +24,7 @@ export const home = {
 		askLine: 'Win + Alt + S, then type.',
 		askApp: 'open discord',
 		askQuestion: 'claude what does sumi mean',
+		settingsAsk: 'sumi settings',
 		askNote: 'Claude opens in its app if you have it, otherwise in your browser. You send the question yourself.',
 		roadmapTitle: 'Roadmap',
 		roadmap: [
@@ -90,6 +91,7 @@ export const home = {
 		askLine: 'Win + Alt + S, puis tapez.',
 		askApp: 'ouvre discord',
 		askQuestion: 'claude que veut dire sumi',
+		settingsAsk: 'réglages de Sumi',
 		askNote: 'Claude s’ouvre dans son app si vous l’avez, sinon dans votre navigateur. C’est vous qui envoyez la question.',
 		roadmapTitle: 'Feuille de route',
 		roadmap: [

@@ -4,6 +4,36 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
+A settings window, Windows' volume in the music player, and a paused song that waits in the bubble.
+
+### Added
+
+- A settings window. Right-click Sumi's icon by the clock and pick **Settings**, or type `sumi settings` in the command bar. Each change applies at once.
+- Start with Windows, on by default. If Task Manager turns it off, the settings show it off.
+- The language: System, English or Français. The island, the tray menu and the settings follow it.
+- For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. A call, the microphone or camera dot and a timer that rings always stay.
+- Turn the timer's chime off, and set the low battery warning at 20, 15 or 10 %.
+- Change the shortcuts of the command bar, the clipboard history and the capture. Keys another app already holds are refused.
+- Pick HEX, RGB or HSL for the colour a capture copies. The clipboard history's pause and clear, and the weather's forget, are in the settings too.
+- About gives the version, the source code and a bug report. **Reset** puts every choice back as at install, and **Undo** brings yours back for 6 seconds.
+- A volume slider in the open music player. It sets Windows' volume and follows the volume keys.
+
+### Changed
+
+- After a minute of pause, the time comes back to the island, and the song moves to the bubble with its artwork and a play sign. A click on the bubble plays it, and the player takes the island back.
+
+### Fixed
+
+- Sumi starts with Windows, from its first launch. Before, the installer never registered it.
+- A headset paired again through another Bluetooth adapter no longer shows as disconnected, with an old level.
+
+### Known limits
+
+- The island still shows on the main screen only. Choosing the screen comes in 0.11.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
+
 ## [0.9.1] - 2026-11-22
 
 Fixes for the music player, the microphone card and the island.
@@ -217,7 +247,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/Rateur/sumi/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/Rateur/sumi/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/Rateur/sumi/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Rateur/sumi/compare/v0.7.0...v0.8.0

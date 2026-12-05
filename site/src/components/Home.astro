@@ -237,12 +237,9 @@ const island = `${base}island/index.html?lang=${lang}`;
 						<span class="rm-tag rm-done">{t.roadmap[11].tag}</span>
 					</li>
 					<li class="rm-row" data-reveal>
-						<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 150px">
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
-							<span class="rm-more rm-dim">{t.roadmap[12].title}</span>
-						</span>
+						<span class="rm-live fits" data-ui aria-hidden="true"><iframe src={island} data-start="bar" data-type={t.settingsAsk} title="" tabindex="-1" loading="lazy"></iframe></span>
 						<span class="rm-copy"><strong>{t.roadmap[12].title}</strong><span>{t.roadmap[12].text}</span></span>
-						<span class="rm-tag rm-next">{t.roadmap[12].tag}</span>
+						<span class="rm-tag rm-done">{t.roadmap[12].tag}</span>
 					</li>
 					<li class="rm-row" data-reveal>
 						<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">

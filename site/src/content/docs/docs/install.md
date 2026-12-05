@@ -11,6 +11,8 @@ Sumi runs on Windows 10 and 11, 64-bit.
 
 At first launch, the island says hello and shows the command bar's shortcut, then the time. A click on it skips ahead. The shortcut stays in the tooltip of Sumi's icon in the notification area.
 
+After that, Sumi starts with Windows. To stop it, turn off **Start with Windows** in its [settings](../settings/).
+
 :::note[Why the warning?]
 The installer isn't signed yet. A Microsoft Store version, signed by Microsoft, is on its way: see the [code signing policy](../code-signing/).
 :::
