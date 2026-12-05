@@ -7,7 +7,7 @@ Appuyez sur `Win+Alt+C` et l'écran se fige tel quel. Rien ne s'assombrit, et le
 
 ## Une couleur
 
-- **Cliquez** pour copier la couleur sous la loupe, en HEX : `#1E90FF`. L'île affiche « Couleur copiée », et une goutte de votre couleur en tombe pendant 3 secondes.
+- **Cliquez** pour copier la couleur sous la loupe, en HEX : `#1E90FF`. Les [réglages](../settings/) peuvent la donner en RGB ou en HSL. L'île affiche « Couleur copiée », et une goutte de votre couleur en tombe pendant 3 secondes.
 - **Maj+clic** copie la couleur du texte voisin plutôt que celle du fond, sur une app claire comme sur une app sombre. Tant que vous tenez Maj, l'île affiche « couleur du texte ».
 - **Les flèches** déplacent la loupe d'un pixel à la fois.
 

@@ -22,7 +22,7 @@ Sumi puts a small black pill at the top of your screen. It shows the time, then 
 
 [**Download Sumi for Windows**](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe) (10 and 11, 64-bit), or pick a version on the [releases page](https://github.com/Rateur/sumi/releases).
 
-The installer isn't signed yet. Your browser may hold it as rarely downloaded: keep it from its downloads list. Windows then warns about an unknown publisher: click **More info**, then **Run anyway**. A Microsoft Store version, signed by Microsoft, is on its way: see the [code signing policy](https://sumi.rateur.fr/docs/code-signing/). Quit Sumi from its tray icon.
+The installer isn't signed yet. Your browser may hold it as rarely downloaded: keep it from its downloads list. Windows then warns about an unknown publisher: click **More info**, then **Run anyway**. A Microsoft Store version, signed by Microsoft, is on its way: see the [code signing policy](https://sumi.rateur.fr/docs/code-signing/). Sumi starts with Windows. Its tray icon opens its [settings](https://sumi.rateur.fr/docs/settings/) and quits it.
 
 ## Roadmap
 
@@ -53,7 +53,7 @@ Sumi is a [Tauri 2](https://v2.tauri.app) app. A Rust core talks to Windows: it 
 
 ## Privacy
 
-Sumi collects nothing. Its only network request is the weather, and only after you allow it in the command bar. Each time you ask, [Open-Meteo](https://open-meteo.com) gets the city you typed and your IP address, which it keeps in its logs for up to 90 days ([terms](https://open-meteo.com/en/terms)). Your yes and the city you last asked for stay on this PC, encrypted for your Windows account, until you pick **Forget the weather** in Sumi's tray menu. The clipboard history, once you allow it, stays on this PC, encrypted for your Windows account, and is never sent anywhere. A capture's frozen screen stays in memory and is freed as soon as it ends, and its text is read on this PC by Windows.
+Sumi collects nothing. Its only network request is the weather, and only after you allow it in the command bar. Each time you ask, [Open-Meteo](https://open-meteo.com) gets the city you typed and your IP address, which it keeps in its logs for up to 90 days ([terms](https://open-meteo.com/en/terms)). Your yes and the city you last asked for stay on this PC, encrypted for your Windows account, until you pick **Forget the weather** in Sumi's tray menu or its settings. The clipboard history, once you allow it, stays on this PC, encrypted for your Windows account, and is never sent anywhere. A capture's frozen screen stays in memory and is freed as soon as it ends, and its text is read on this PC by Windows. Your settings are a plain file on this PC that holds only your choices.
 
 ## Contributing
 

@@ -3,7 +3,7 @@ title: Command bar
 description: Press Win+Alt+S and type a timer, an app or a question.
 ---
 
-Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the right, then press Enter. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+S`.
+Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the right, then press Enter. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+S`. You can pick another in [Settings](../settings/).
 
 ## What to type
 
@@ -14,6 +14,7 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **The weather**: `weather in Paris`, `weather Paris tomorrow`, or `weather` alone for the city you last asked for. The first time, the bar asks before anything is sent. See [Weather](../weather/).
 - **The clipboard history**: `clipboard`, `clipboard history`, or in French `presse-papiers` or `historique`. Enter opens the list in the bar, as `Win+Alt+V` does. See [Clipboard history](../clipboard/).
 - **The capture**: `capture`, `eyedropper` or `color picker`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
+- **Sumi's settings**: `sumi settings`. See [Settings](../settings/).
 - **A question**: anything else goes to Claude. Name an assistant first to pick another: `ask chatgpt …`, `gemini …`, `perplexity …`, or `search …` for the search engine.
 
 A word alone of three letters or more on its way to one of the bar's own words gives its answer: `bat` the batteries, `tim` the time, `dat` the date, `weat` the weather, `clip` the clipboard history, `cap` the capture. An app it also starts comes next on Tab.

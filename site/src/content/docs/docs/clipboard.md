@@ -47,7 +47,7 @@ Sumi reads the item again before it opens anything. Only http and https links op
 
 ## Pause or clear it
 
-Right-click Sumi's icon by the clock:
+Right-click Sumi's icon by the clock, or open the Clipboard page of [Settings](../settings/):
 
 - **Pause clipboard history**: Sumi stops keeping what you copy and forgets your yes. The history stays, encrypted. At your next `Win+Alt+V` the bar asks again, and your yes brings the history back.
 - **Clear clipboard history**: empties the history and deletes its file.

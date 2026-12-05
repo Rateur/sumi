@@ -1,0 +1,42 @@
+---
+title: Réglages
+description: Choisissez la langue, ce qui se range seul, les raccourcis et le format des couleurs. Chaque choix s'applique tout de suite.
+---
+
+Faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Réglages**, ou tapez `réglages de Sumi` dans la barre de commande. Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
+
+## Général
+
+- **Lancer avec Windows** : activé dès le premier lancement, pour que Sumi démarre quand vous ouvrez votre session. Les **Applications de démarrage** du Gestionnaire des tâches peuvent aussi le désactiver, et l'interrupteur s'affiche alors désactivé. L'activer ici le réactive dans le Gestionnaire des tâches.
+- **Langue** : Système, English ou Français. Système suit la langue d'affichage de Windows. L'île, le menu de l'icône et cette fenêtre la suivent.
+
+## Activités
+
+Pour la musique, un minuteur en cours et l'heure, choisissez **Reste visible** ou **Se range seule**. Ce qui se range seul part dans le trait après 10 secondes au repos. Ce qui reste visible fait revenir l'île à son arrivée. Voir [Ranger l'île](../tuck/).
+
+Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent toujours visibles.
+
+## Barre de commande
+
+Changez le raccourci de la barre de commande, de l'historique du presse-papiers et de la capture. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
+
+## Presse-papiers
+
+- **Mettre en pause** et **Effacer** font comme le menu de l'icône. Voir [Historique du presse-papiers](../clipboard/).
+- **Format des couleurs** : HEX, RGB ou HSL, pour une couleur cliquée pendant une [capture](../capture/). HEX par défaut.
+
+## Météo
+
+**Oublier** efface votre accord et la dernière ville demandée, comme **Oublier la météo** dans le menu de l'icône. Voir [Météo](../weather/).
+
+## À propos
+
+La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
+
+## Où ils sont gardés
+
+Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte simple, qui ne contient rien d'autre. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
+
+## Limites
+
+- L'île reste noire, sur l'écran principal. Le choix de l'écran et une île blanche viendront plus tard.

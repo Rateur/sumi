@@ -17,7 +17,7 @@ La pastille montre ce que demandera Entrée, comme « Météo Lyon demain », av
 
 La première fois que vous appuyez sur Entrée pour la météo, rien n'est encore envoyé. La barre dit « Open-Meteo recevra « Lyon » et votre IP. » et la pastille « Autoriser ». Appuyez sur Entrée pour autoriser, ou sur Échap pour fermer la barre : rien n'est alors envoyé ni gardé.
 
-Votre oui reste après un redémarrage. Pour le retirer, faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Oublier la météo**. Sumi oublie aussi la ville, et la barre redemande la fois suivante.
+Votre oui reste après un redémarrage. Pour le retirer, faites un clic droit sur l'icône de Sumi, près de l'horloge, et choisissez **Oublier la météo**, ou appuyez sur **Oublier** dans les [réglages](../settings/). Sumi oublie aussi la ville, et la barre redemande la fois suivante.
 
 ## Le coup d'œil
 

@@ -17,7 +17,7 @@ The chip shows what Enter will ask, such as "Weather Paris tomorrow", before any
 
 The first time you press Enter on the weather, nothing is sent yet. The bar says "Open-Meteo will get "Paris" and your IP." and the chip says "Allow". Press Enter to allow it, or Esc to close the bar: then nothing is sent and nothing is kept.
 
-Your yes stays after a restart. To take it back, right-click Sumi's icon by the clock and pick **Forget the weather**. Sumi forgets the city too, and the bar asks again next time.
+Your yes stays after a restart. To take it back, right-click Sumi's icon by the clock and pick **Forget the weather**, or press **Forget** in [Settings](../settings/). Sumi forgets the city too, and the bar asks again next time.
 
 ## The peek
 

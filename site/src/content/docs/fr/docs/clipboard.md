@@ -47,7 +47,7 @@ Sumi relit l'élément avant d'ouvrir quoi que ce soit. Seuls les liens http et 
 
 ## Le mettre en pause ou l'effacer
 
-Faites un clic droit sur l'icône de Sumi, près de l'horloge :
+Faites un clic droit sur l'icône de Sumi, près de l'horloge, ou ouvrez la page Presse-papiers des [réglages](../settings/) :
 
 - **Mettre en pause l'historique du presse-papiers** : Sumi arrête de garder ce que vous copiez et oublie votre accord. L'historique reste, chiffré. Au prochain `Win+Alt+V`, la barre redemande, et votre accord fait revenir l'historique.
 - **Effacer l'historique du presse-papiers** : vide l'historique et supprime son fichier.

@@ -1,0 +1,42 @@
+---
+title: Settings
+description: Pick the language, what tucks itself, the shortcuts and the colour format. Each choice applies at once.
+---
+
+Right-click Sumi's icon by the clock and pick **Settings**, or type `sumi settings` in the command bar. Each change applies at once. There is no Save button.
+
+## General
+
+- **Start with Windows**: on from the first launch, so Sumi starts when you sign in. Task Manager's **Startup apps** can turn it off too, and the switch then shows it off. Turning it on here turns it back on in Task Manager.
+- **Language**: System, English or Français. System follows the language Windows shows. The island, the tray icon's menu and this window follow it.
+
+## Activities
+
+For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. What stays brings the island back as it starts. See [Tuck](../tuck/).
+
+A call, the microphone or camera dot and a timer that rings always stay visible.
+
+## Command bar
+
+Change the shortcut of the command bar, the clipboard history and the capture. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
+
+## Clipboard
+
+- **Pause** and **Clear** do what the tray icon's menu does. See [Clipboard history](../clipboard/).
+- **Colour format**: HEX, RGB or HSL, for a colour you click during a [capture](../capture/). HEX by default.
+
+## Weather
+
+**Forget** deletes your yes and the city you last asked for, as **Forget the weather** in the tray icon's menu does. See [Weather](../weather/).
+
+## About
+
+The version, the source code and a bug report on GitHub. **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
+
+## Where they are kept
+
+Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
+
+## Limits
+
+- The island stays black, on the main screen. Choosing the screen and a white island come later.

@@ -7,7 +7,7 @@ Press `Win+Alt+C` and the screen freezes as it is. Nothing dims, and clicks no l
 
 ## A colour
 
-- **Click** to copy the colour under the loupe, as HEX: `#1E90FF`. The island says "Colour copied", and a drop holding your colour falls from it for 3 seconds.
+- **Click** to copy the colour under the loupe, as HEX: `#1E90FF`. [Settings](../settings/) can make it RGB or HSL. The island says "Colour copied", and a drop holding your colour falls from it for 3 seconds.
 - **Shift+click** copies the colour of the text nearby instead of its background, on a light app and a dark one alike. While you hold Shift, the island says "text colour".
 - **The arrow keys** move the loupe one pixel at a time.
 

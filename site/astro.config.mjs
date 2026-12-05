@@ -57,6 +57,7 @@ export default defineConfig({
 						'docs/weather',
 						'docs/clipboard',
 						'docs/capture',
+						'docs/settings',
 					],
 				},
 				{
