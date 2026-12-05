@@ -52,6 +52,7 @@ L'île apparaît en haut de votre écran principal. Pour la quitter, passez par 
 - `src-tauri/src/island.rs` garde la fenêtre en haut de l'écran, laisse passer les clics partout sauf sur l'île, ferme le panneau, et prévient la page quand une fenêtre est déplacée et d'un clic ailleurs pendant que l'île attend de se ranger.
 - `src-tauri/src/fullscreen.rs` masque l'île quand un jeu, une vidéo ou un diaporama occupe l'écran principal, et entend une fenêtre commencer et finir un déplacement ou un redimensionnement.
 - `src-tauri/src/media.rs` lit les lecteurs que voient les contrôles multimédias de Windows, et commande la lecture, la pause, le morceau suivant ou précédent et la position.
+- `src-tauri/src/volume.rs` lit et règle le volume de Windows pour le panneau de la musique, sur un fil qui ne tourne que tant que le panneau est ouvert.
 - `src-tauri/src/privacy.rs` trouve les apps qui utilisent le micro ou la caméra, et coupe le micro.
 - `src-tauri/src/power.rs` lit la batterie du portable et le niveau que donnent les appareils Bluetooth, et prévient la page quand vous branchez le chargeur, quand la batterie faiblit, et quand un appareil avec une batterie se connecte, faiblit ou part.
 - `src-tauri/src/power/jbl.rs` demande à une enceinte JBL le niveau que Windows n'a pas : une courte connexion Bluetooth LE, une requête, la batterie de sa réponse.
@@ -80,6 +81,7 @@ La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`
 | `media_control` | page → Rust | `id: String`, `action: Action` (`media.rs`) | `'play'`, `'pause'`, `'next'` ou `'previous'` |
 | `media_seek` | page → Rust | `id: String`, `ms: i64` | `number` |
 | `media_players` | page → Rust | renvoie `Snapshot` (`media.rs`) | `{ players: Player[]; artwork: Record<string, string> }` |
+| `volume` | page → Rust | `open: bool`, `level: Option<f32>` (`volume.rs`) : écoute tant que le panneau de la musique est ouvert, et règle le niveau, de 0 à 1 | `boolean`, `number` ou rien |
 | `privacy_state` | page → Rust | renvoie `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
 | `privacy_mute` | page → Rust | `muted: bool` | `boolean` |
 | `privacy_settings` | page → Rust | `camera: bool` | `boolean` |
@@ -121,6 +123,7 @@ La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`
 | `capture://box` | Rust → page | rien : l'appui est devenu un cadre | rien |
 | `media://players` | Rust → page | `Vec<Player>` (`media.rs`) | `Player[]` (`src/lib/music.ts`) |
 | `media://artwork` | Rust → page | `json!({ id, url })`, avec `url: Option<String>` | `{ id, url }`, avec `url` une URL `data:` ou `null` |
+| `volume://level` | Rust → page | `Option<f32>` (`volume.rs`) : le volume de Windows de 0 à 1, à l'ouverture du panneau et à chaque changement, `None` quand il ne se lit pas | `number` ou `null` |
 | `privacy://state` | Rust → page | `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
 | `power://plugged` | Rust → page | `u8` : le niveau, quand le PC est branché | `number` |
 | `power://low` | Rust → page | `Low` (`power.rs`), une fois par décharge | `Low` (`src/lib/power.ts`) |

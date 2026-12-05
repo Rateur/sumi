@@ -1518,6 +1518,38 @@
     if (tauri && id) invoke('media_control', { id, action })
   }
 
+  // --- Volume ---
+
+  // Windows' volume, from 0 to 1, which Rust reads only while the music panel is open. Null until it is read, or when
+  // it can't be, which hides the slider. The demo's stands in for it. `leveling` is a drag on the slider, which keeps
+  // the place the cursor gives over the levels coming back.
+  let volume = $state<number | null>(tauri ? null : 0.6)
+  let leveling = $state(false)
+  let loudness = $state<HTMLElement>()
+  const percent = new Intl.NumberFormat(lang, { style: 'percent' })
+  // What each key moves it by, in %.
+  const STEPS: Record<string, number> = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2, PageDown: -10, PageUp: 10 }
+  const playerOpen = $derived(!!parts.player)
+  $effect(() => {
+    if (!tauri || !playerOpen) return
+    invoke('volume', { open: true }).catch(console.error)
+    return () => {
+      invoke('volume', { open: false }).catch(console.error)
+    }
+  })
+  $effect(() => {
+    if (!tauri) return
+    const stop = listen<number | null>('volume://level', ({ payload }) => leveling || (volume = payload))
+    return () => {
+      stop.then((unlisten) => unlisten())
+    }
+  })
+
+  function setVolume(to: number) {
+    volume = Math.min(1, Math.max(0, to))
+    if (tauri) invoke('volume', { open: true, level: volume }).catch(console.error)
+  }
+
   // --- Privacy state, tag size and card ---
 
   $effect(() => {
@@ -2547,13 +2579,14 @@
     })
   })
 
-  // Where the cursor is on the bar, in ms of the song shown.
-  const under = ({ clientX }: PointerEvent) => {
-    const end = parts.player?.player?.endMs
-    if (!bar || !end) return 0
-    const { left, width } = bar.getBoundingClientRect()
-    return ((clientX - left) / width) * end
+  // Where the cursor is along a rail, from 0 at its left end to 1 at its right end.
+  const along = ({ clientX }: PointerEvent, rail?: HTMLElement) => {
+    if (!rail) return 0
+    const { left, width } = rail.getBoundingClientRect()
+    return (clientX - left) / width
   }
+  // Where the cursor is on the bar, in ms of the song shown.
+  const under = (event: PointerEvent) => along(event, bar) * (parts.player?.player?.endMs ?? 0)
 
   // In the panel the browser moves the progress bar on its own, and the times tick once a second while it plays.
   let played = $state<HTMLElement>()
@@ -2725,6 +2758,14 @@
         d="M12.5 6.2v11.6a.8.8 0 0 0 1.25.66L21 13.32a.8.8 0 0 0 0-1.32l-7.25-5.46a.8.8 0 0 0-1.25.66Zm-10 0v11.6a.8.8 0 0 0 1.25.66L11 13.32a.8.8 0 0 0 0-1.32L3.75 6.54a.8.8 0 0 0-1.25.66Z"
       />
     {/if}
+  </svg>
+{/snippet}
+
+<!-- The volume's ends: a speaker, quiet at the left, loud at the right. -->
+{#snippet speaker(loud: boolean)}
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z" />
+    <path class="waves" d={loud ? 'M14.5 9a4 4 0 0 1 0 6M17.5 6a8 8 0 0 1 0 12' : 'M14.5 9a4 4 0 0 1 0 6'} />
   </svg>
 {/snippet}
 
@@ -3020,6 +3061,45 @@
             {@render icon('next')}
           </button>
         </span>
+        {#if volume !== null}
+          <!-- Windows' volume, drawn and moved as the progress bar. Its name is "Volume" in French too. -->
+          <span class="progress volume muted" in:enter={{ step: 4 }} out:exit|global>
+            {@render speaker(false)}
+            <span
+              class="scrub"
+              class:held={leveling}
+              {lang}
+              role="slider"
+              tabindex="0"
+              aria-label="Volume"
+              aria-disabled={false}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(volume * 100)}
+              aria-valuetext={percent.format(volume)}
+              onpointerdown={(event) => {
+                if (event.button !== 0) return
+                event.currentTarget.setPointerCapture(event.pointerId)
+                leveling = true
+                setVolume(along(event, loudness))
+              }}
+              onpointermove={(event) => leveling && setVolume(along(event, loudness))}
+              onpointerup={() => (leveling = false)}
+              onpointercancel={() => (leveling = false)}
+              onkeydown={(event) => {
+                const step = STEPS[event.key]
+                if (!step) return
+                event.preventDefault()
+                setVolume((Math.round((volume ?? 0) * 100) + step) / 100)
+              }}
+            >
+              <span class="rail" bind:this={loudness}>
+                <span style:background={parts.player.color} style:transform="scaleX({volume})"></span>
+              </span>
+            </span>
+            {@render speaker(true)}
+          </span>
+        {/if}
       {/if}
     {/if}
     <!-- The time and the date are written in Windows' own language, which may be neither French nor English. -->
@@ -3801,13 +3881,14 @@
     pointer-events: none;
   }
 
-  /* The music panel: artwork, title and equalizer, then the progress, then the controls. */
+  /* The music panel: artwork, title and equalizer, then the progress, then the controls, then the volume. */
   .player {
     display: grid;
     grid-template:
       'art meta eq' auto
       'bar bar bar' auto
-      'controls controls controls' auto / auto minmax(0, 1fr) auto;
+      'controls controls controls' auto
+      'volume volume volume' auto / auto minmax(0, 1fr) auto;
     align-content: center;
     gap: 12px;
     padding: 0 20px;
@@ -3834,6 +3915,24 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  .volume {
+    grid-area: volume;
+  }
+
+  .volume svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .volume .waves {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 
   /* Taller than the bar it holds, so it is easy to catch. Like on the iPhone, the bar thickens under the cursor. */

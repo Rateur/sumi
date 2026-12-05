@@ -3,7 +3,8 @@
 //! window and window moves on the main thread and only feeds that poll. `tray` draws the tray icon as the page says
 //! and emits island://tuck from a left click or the menu's tuck item.
 //! `media` emits media://players and media://artwork, and `privacy` privacy://state, each from a thread of its own
-//! that sleeps until Windows calls back; media's also wakes to read a late artwork again. `power` emits power://plugged,
+//! that sleeps until Windows calls back; media's also wakes to read a late artwork again. `volume` emits volume://level
+//! the same way, from a thread that runs only while the music panel is open. `power` emits power://plugged,
 //! power://low, power://device, power://device-low, power://device-gone and power://battery the same way, with the
 //! levels `fastpair`, `xbox` and `pads` read where Windows doesn't. `apps` reads Start's list once on a thread that
 //! then ends, and `bar` hears the command bar's shortcuts through Windows. `clipboard` hears copies from a thread of its
@@ -25,6 +26,7 @@ mod power;
 mod privacy;
 mod timers;
 mod tray;
+mod volume;
 mod weather;
 mod welcome;
 mod xbox;
@@ -63,6 +65,7 @@ pub fn run() {
         .manage(bar::Bar::default())
         .manage(clipboard::Clipboard::default())
         .manage(capture::Capture::default())
+        .manage(volume::Volume::default())
         .invoke_handler(tauri::generate_handler![
             island::set_island_rects,
             island::set_island_expanded,
@@ -95,6 +98,7 @@ pub fn run() {
             privacy::privacy_show,
             timers::timer_chime,
             tray::set_tray,
+            volume::volume,
             weather::weather_kept,
             weather::weather_allow,
             weather::weather_city,
