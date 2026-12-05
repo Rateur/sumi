@@ -4,17 +4,29 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-05
+
+Sumi's settings from a right-click on the island, or from `settings` in the command bar.
+
 ### Added
 
 - Right-click the island for the tray icon's menu.
 - Press **Ctrl+,** in the command bar, or in a panel you opened from it, to open the settings.
-- The welcome at first launch shows how to open the settings.
+- At first launch, the welcome also says to right-click the island for the settings.
 
 ### Changed
 
 - **Settings** comes first in the tray icon's menu.
 - In the command bar, `settings`, `réglages` or `paramètres` opens Sumi's settings. Tab moves to Windows' Settings app.
 - A half-typed `param` or `sett` no longer opens Windows' Settings app. Type the whole word, then press Tab.
+
+### Known limits
+
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
+- The island still shows on the main screen only. Choosing the screen comes in 0.11.
+- No automatic updates. Install new versions by hand.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
 
 ## [0.10.0] - 2026-12-05
 
@@ -262,7 +274,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/Rateur/sumi/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Rateur/sumi/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/Rateur/sumi/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/Rateur/sumi/compare/v0.8.0...v0.9.0
