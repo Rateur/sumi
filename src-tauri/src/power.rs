@@ -601,6 +601,7 @@ mod win {
     /// The level Windows shows in its Bluetooth settings, on a device's own nodes.
     const LEVEL: &str = "{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
     const CONNECTED: &str = "System.Devices.Aep.IsConnected";
+    const PRESENT: &str = "System.Devices.Aep.IsPresent";
     const MAJOR: &str = "System.Devices.Aep.Bluetooth.Cod.Major";
     const MINOR: &str = "System.Devices.Aep.Bluetooth.Cod.Minor";
     const APPEARANCE: &str = "System.Devices.Aep.Bluetooth.Le.Appearance";
@@ -609,8 +610,9 @@ mod win {
     const PAIRED: &str = "(System.Devices.Aep.ProtocolId:=\"{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}\" OR \
         System.Devices.Aep.ProtocolId:=\"{bb7bb05e-5972-42b5-94fc-76eaa7084d49}\") AND \
         System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True";
-    /// The nodes Bluetooth makes for a device. AQS can't filter on the level itself.
-    const NODES: &str = "System.Devices.DeviceInstanceId:~<\"BTH\"";
+    /// The nodes Bluetooth makes for a device, on an adapter that's here. AQS can't filter on the level itself.
+    const NODES: &str = "System.Devices.DeviceInstanceId:~<\"BTH\" AND \
+        System.Devices.Present:=System.StructuredQueryType.Boolean#True";
 
     pub(crate) enum Msg {
         /// The laptop's supply, level or energy saver changed.
@@ -856,7 +858,7 @@ mod win {
     fn endpoints(tx: &Sender<Msg>) -> windows::core::Result<DeviceWatcher> {
         let watcher = DeviceInformation::CreateWatcherWithKindAqsFilterAndAdditionalProperties(
             &HSTRING::from(PAIRED),
-            &props(&[CONNECTED, MAJOR, MINOR, APPEARANCE, CATEGORY]),
+            &props(&[CONNECTED, PRESENT, MAJOR, MINOR, APPEARANCE, CATEGORY]),
             DeviceInformationKind::AssociationEndpoint,
         )?;
         let send = tx.clone();
@@ -866,12 +868,17 @@ mod win {
                     return Ok(());
                 };
                 let props = info.Properties()?;
+                // A device paired again through another adapter keeps its old pairing, with the same address, on the
+                // adapter that's gone: that one says nothing of the connection.
+                let here = value(&props, PRESENT).and_then(|v| v.GetBoolean().ok()) != Some(false);
                 if let Some(address) = address(&info.Id()?.to_string()) {
                     let _ = send.send(Msg::Endpoint {
                         address,
                         name: info.Name().ok().map(|n| n.to_string()),
                         kind: Some(kind_of(&props)),
-                        connected: value(&props, CONNECTED).and_then(|v| v.GetBoolean().ok()),
+                        connected: value(&props, CONNECTED)
+                            .and_then(|v| v.GetBoolean().ok())
+                            .filter(|_| here),
                     });
                 }
                 Ok(())
@@ -1094,6 +1101,17 @@ mod tests {
             address(r"BTHENUM\Dev_D8F0C0834AFF\7&cd23df0&0&BluetoothDevice_D8F0C0834AFF"),
             headset
         );
+        // The same headset paired again through another adapter, with Windows' audio offload.
+        assert_eq!(
+            address("Bluetooth#Bluetooth68:c6:ac:62:81:0c-d8:f0:c0:83:4a:ff"),
+            headset
+        );
+        assert_eq!(
+            address(
+                r"BTHENUM\{0000111E-0000-1000-8000-00805F9B34FB}_HCIBYPASS_VID&000105D6_PID&000A\7&23C8D31C&0&D8F0C0834AFF_C00000000"
+            ),
+            headset
+        );
         assert_eq!(
             address(
                 r"BTHLEDevice\{9fa480e0-4967-4542-9390-d343dc5d04ae}_5abc3518f430\8&2d944a55&1&0014"
@@ -1263,6 +1281,19 @@ mod tests {
         g.ready = true;
         assert_eq!(g.connected(), vec![device(Kind::Headset, 70)]);
         assert_eq!(g.level("A", 69, t), None);
+    }
+
+    #[test]
+    fn an_old_pairing_on_an_adapter_that_is_gone_leaves_the_device_connected() {
+        let mut g = Gadgets::default();
+        let t = Instant::now();
+        let kind = Some(Some(Kind::Headset));
+        g.endpoint("A", Some("Casque".into()), kind, Some(true), t);
+        // The old pairing, with the same address, is listed after it: the watcher sends no connection for it.
+        g.endpoint("A", Some("Casque".into()), kind, None, t);
+        g.level("A", 80, t);
+        g.ready = true;
+        assert_eq!(g.connected(), vec![device(Kind::Headset, 80)]);
     }
 
     /// A device paired before launch that Windows never gave a level for, listed while away.
