@@ -396,8 +396,16 @@ pub fn follow_cursor(
         let mut hide_at = None;
         // The command bar brings the island itself to the front: that change of app is not one that closes it.
         let own = hwnd;
+        fullscreen::wakes_me();
         loop {
-            std::thread::sleep(Duration::from_millis(33));
+            // Once the window is hidden, nothing needs the cursor: the poll rests until the next check, unless a change
+            // of app wakes it first.
+            let resting = presence == Presence::Hidden && hide_at.is_none();
+            if resting {
+                std::thread::park_timeout(Duration::from_secs(1));
+            } else {
+                std::thread::sleep(Duration::from_millis(33));
+            }
             tick = tick.wrapping_add(1);
             if hide_at == Some(tick) {
                 hide_at = None;
@@ -405,7 +413,7 @@ pub fn follow_cursor(
             }
             let second = tick.is_multiple_of(30);
             // F11 and in-page fullscreen keep the same window in front: the once-a-second check catches them.
-            let checked = fullscreen::switched() || second;
+            let checked = fullscreen::switched() || second || resting;
             if checked {
                 let (next, now) = fullscreen::check(hwnd, trigger);
                 trigger = next;

@@ -3,7 +3,9 @@
 //! still catches F11. Another hears a window start and end a move or a resize, so the island can tuck out of Snap
 //! layouts' way.
 
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread::Thread;
 
 use serde::Serialize;
 use tauri::WebviewWindow;
@@ -94,9 +96,17 @@ pub fn presence(trigger: Option<usize>, quns: i32) -> Presence {
 /// Set by the foreground hook, read by the poll.
 static SWITCHED: AtomicBool = AtomicBool::new(false);
 
+/// The poll's thread, which the foreground hook wakes while it rests.
+static POLL: OnceLock<Thread> = OnceLock::new();
+
 /// Whether another window came to the front since the last call.
 pub fn switched() -> bool {
     SWITCHED.swap(false, Ordering::Relaxed)
+}
+
+/// Called from the poll's thread: a change of app then wakes it while it rests.
+pub fn wakes_me() {
+    let _ = POLL.set(std::thread::current());
 }
 
 /// Set by the move hook while a window is being moved or resized, read by the poll.
@@ -129,6 +139,9 @@ pub fn watch_foreground() {
         _: u32,
     ) {
         SWITCHED.store(true, Ordering::Relaxed);
+        if let Some(poll) = POLL.get() {
+            poll.unpark();
+        }
     }
 
     unsafe extern "system" fn on_move(
