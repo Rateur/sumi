@@ -3,6 +3,7 @@
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { tick } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
+  import { MediaQuery } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
   import logo from './assets/logo.svg'
   import { FORMATS } from './lib/clipboard'
@@ -75,12 +76,14 @@
       .then(({ platformVersion }) => (mica = parseInt(platformVersion ?? '0') >= 13))
       .catch(() => {})
 
-  // The rail's ink bar sits beside the page shown, and springs to the next one. About follows the rail's foot.
+  // The rail's ink bar sits beside the page shown, and springs to the next one. About follows the rail's foot. When
+  // large text leaves the cards too little room, the rail folds to its glyphs, their names in tooltips.
   let rail = $state<HTMLElement>()
   let railHeight = $state(0)
   let marker = $state(0)
+  const folded = new MediaQuery('max-width: 35em')
   $effect(() => {
-    void [page, railHeight]
+    void [page, railHeight, folded.current]
     marker = rail?.querySelector<HTMLElement>('[aria-current="page"]')?.offsetTop ?? 0
   })
 
@@ -219,13 +222,14 @@
     </header>
 
     <div class="body">
-      <nav aria-label={words.title} bind:this={rail} bind:clientHeight={railHeight}>
+      <nav aria-label={words.title} class:folded={folded.current} bind:this={rail} bind:clientHeight={railHeight}>
         <span class="marker" aria-hidden="true" style:transform="translateY({marker}px)"></span>
         {#each [...PAGES, 'about' as const] as id (id)}
           <button
             type="button"
             class:about={id === 'about'}
             aria-current={page === id ? 'page' : undefined}
+            title={folded.current ? words.pages[id] : undefined}
             onclick={() => (page = id)}
           >
             {@render glyph(id)}
@@ -554,6 +558,21 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    overflow-y: auto;
+  }
+
+  nav.folded {
+    width: auto;
+  }
+
+  /* Folded, the names stay for screen readers. */
+  nav.folded button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   nav button {

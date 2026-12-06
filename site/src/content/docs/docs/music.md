@@ -16,6 +16,7 @@ When music plays, the island shows the artwork and an equalizer in its colour, a
 - **Click the island** for the title, the artist and the progress, with previous, play or pause, and next.
 - **Drag the progress bar** to move through the song, in players that allow it.
 - **Drag the volume bar** under the controls to set Windows' volume. The arrow keys move it by 2 %, Page Up and Page Down by 10 %.
+- **Click the small speaker** at its left to mute Windows' sound, and again to bring it back. Muted, the speaker shows a cross and the bar dims. Moving the bar brings the sound back too.
 - **Press Esc or click elsewhere** to close it.
 
 A new song swells the island, unless Windows says you're busy.

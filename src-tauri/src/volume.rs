@@ -1,15 +1,27 @@
-//! Windows' volume, for the slider in the open music panel: the master level of the default output device, through
-//! Core Audio. A thread of its own opens it as the panel opens, hears it change elsewhere and follows the default
-//! device, then ends as the panel closes, so nothing listens at rest. The level goes to the page and nowhere else.
+//! Windows' volume, for the slider in the open music panel: the master level and the mute of the default output
+//! device, through Core Audio. A thread of its own opens it as the panel opens, hears it change elsewhere and follows
+//! the default device, then ends as the panel closes, so nothing listens at rest. The level goes to the page and
+//! nowhere else.
 
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
+use serde::Serialize;
 use tauri::AppHandle;
+
+/// What the slider shows. Mirrored in src/lib/music.ts.
+#[derive(Clone, Serialize)]
+struct Level {
+    /// From 0 to 1.
+    level: f32,
+    muted: bool,
+}
 
 enum Msg {
     /// A level the slider set, from 0 to 1.
     Set(f32),
+    /// The speaker's click: mute, or unmute.
+    Mute(bool),
     /// The level changed, from the slider or elsewhere.
     Changed,
     /// Another output device became the default.
@@ -22,10 +34,16 @@ enum Msg {
 #[derive(Default)]
 pub struct Volume(Mutex<Option<Sender<Msg>>>);
 
-/// Opens Windows' volume as the music panel opens, sets it from the slider, and lets it go as the panel closes. The
-/// level comes on volume://level.
+/// Opens Windows' volume as the music panel opens, sets it from the slider, mutes it from the speaker, and lets it go
+/// as the panel closes. The level and the mute come on volume://level.
 #[tauri::command]
-pub fn volume(app: AppHandle, volume: tauri::State<'_, Volume>, open: bool, level: Option<f32>) {
+pub fn volume(
+    app: AppHandle,
+    volume: tauri::State<'_, Volume>,
+    open: bool,
+    level: Option<f32>,
+    muted: Option<bool>,
+) {
     let Ok(mut thread) = volume.0.lock() else {
         return;
     };
@@ -43,6 +61,9 @@ pub fn volume(app: AppHandle, volume: tauri::State<'_, Volume>, open: bool, leve
     });
     if let Some(level) = level {
         let _ = tx.send(Msg::Set(level.clamp(0.0, 1.0)));
+    }
+    if let Some(muted) = muted {
+        let _ = tx.send(Msg::Mute(muted));
     }
 }
 
@@ -72,7 +93,7 @@ mod win {
     };
     use windows::core::{ComObject, PCWSTR, implement};
 
-    use super::Msg;
+    use super::{Level, Msg};
 
     /// Callbacks run on Windows' threads: they only post a message.
     #[implement(IMMNotificationClient, IAudioEndpointVolumeCallback)]
@@ -136,7 +157,7 @@ mod win {
 
     pub(super) fn run(app: &AppHandle, tx: &Sender<Msg>, rx: &Receiver<Msg>) {
         if unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_err() {
-            let _ = app.emit("volume://level", None::<f32>);
+            let _ = app.emit("volume://level", None::<Level>);
             return;
         }
         listen(app, tx, rx);
@@ -144,7 +165,8 @@ mod win {
         unsafe { CoUninitialize() };
     }
 
-    /// Sends the level, `None` when Windows' volume can't be read, which hides the slider, until the panel closes.
+    /// Sends the level and the mute, `None` when Windows' volume can't be read, which hides the slider, until the panel
+    /// closes.
     fn listen(app: &AppHandle, tx: &Sender<Msg>, rx: &Receiver<Msg>) {
         let ping = ComObject::new(Ping(tx.clone()));
         let client: IMMNotificationClient = ping.to_interface();
@@ -155,18 +177,27 @@ mod win {
             .as_ref()
             .is_some_and(|d| unsafe { d.RegisterEndpointNotificationCallback(&client) }.is_ok());
         let mut volume = devices.as_ref().and_then(|d| open(d, &callback));
+        // The callback fires for the mute too, so both are read again on each change.
         let level = |volume: &Option<IAudioEndpointVolume>| {
-            volume
-                .as_ref()
-                .and_then(|v| unsafe { v.GetMasterVolumeLevelScalar() }.ok())
+            let volume = volume.as_ref()?;
+            Some(Level {
+                level: unsafe { volume.GetMasterVolumeLevelScalar() }.ok()?,
+                muted: unsafe { volume.GetMute() }.is_ok_and(|muted| muted.as_bool()),
+            })
         };
         let _ = app.emit("volume://level", level(&volume));
         while let Ok(msg) = rx.recv() {
             match msg {
-                // The level set comes back through the callback once Windows has it.
+                // The level or the mute set comes back through the callback once Windows has it.
                 Msg::Set(to) => {
                     if let Some(volume) = &volume {
                         let _ = unsafe { volume.SetMasterVolumeLevelScalar(to, std::ptr::null()) };
+                    }
+                    continue;
+                }
+                Msg::Mute(muted) => {
+                    if let Some(volume) = &volume {
+                        let _ = unsafe { volume.SetMute(muted, std::ptr::null()) };
                     }
                     continue;
                 }

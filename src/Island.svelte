@@ -59,6 +59,7 @@
     type Welcome,
   } from './lib/shapes'
   import {
+    MUTE,
     advancing,
     clockTime,
     nextChange,
@@ -69,6 +70,7 @@
     songs,
     update,
     type Artwork,
+    type Level,
     type Player,
     type Players,
     type Snapshot,
@@ -1541,10 +1543,11 @@
 
   // --- Volume ---
 
-  // Windows' volume, from 0 to 1, which Rust reads only while the music panel is open. Null until it is read, or when
-  // it can't be, which hides the slider. The demo's stands in for it. `leveling` is a drag on the slider, which keeps
-  // the place the cursor gives over the levels coming back.
+  // Windows' volume, from 0 to 1, and its mute, which Rust reads only while the music panel is open. Null until it is
+  // read, or when it can't be, which hides the slider. The demo's stands in for it. `leveling` is a drag on the slider,
+  // which keeps the place the cursor gives over the levels coming back.
   let volume = $state<number | null>(tauri ? null : 0.6)
+  let muted = $state(false)
   let leveling = $state(false)
   let loudness = $state<HTMLElement>()
   // Follows the language picked in the settings, as the island's other words do.
@@ -1561,15 +1564,26 @@
   })
   $effect(() => {
     if (!tauri) return
-    const stop = listen<number | null>('volume://level', ({ payload }) => leveling || (volume = payload))
+    const stop = listen<Level | null>('volume://level', ({ payload }) => {
+      muted = !!payload?.muted
+      if (!leveling) volume = payload?.level ?? null
+    })
     return () => {
       stop.then((unlisten) => unlisten())
     }
   })
 
+  // Moving the bar while muted brings the sound back, as Windows' own flyout does.
   function setVolume(to: number) {
     volume = Math.min(1, Math.max(0, to))
-    if (tauri) invoke('volume', { open: true, level: volume }).catch(console.error)
+    const unmute = muted ? { muted: false } : {}
+    muted = false
+    if (tauri) invoke('volume', { open: true, level: volume, ...unmute }).catch(console.error)
+  }
+
+  function mute() {
+    muted = !muted
+    if (tauri) invoke('volume', { open: true, muted }).catch(console.error)
   }
 
   // --- Privacy state, tag size and card ---
@@ -2794,11 +2808,14 @@
   </svg>
 {/snippet}
 
-<!-- The volume's ends: a speaker, quiet at the left, loud at the right. -->
-{#snippet speaker(loud: boolean)}
+<!-- The volume's ends: a speaker, quiet at the left, loud at the right. Muted, the quiet one wears a cross. -->
+{#snippet speaker(loud: boolean, muted = false)}
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z" />
-    <path class="waves" d={loud ? 'M14.5 9a4 4 0 0 1 0 6M17.5 6a8 8 0 0 1 0 12' : 'M14.5 9a4 4 0 0 1 0 6'} />
+    <path
+      class="waves"
+      d={loud ? 'M14.5 9a4 4 0 0 1 0 6M17.5 6a8 8 0 0 1 0 12' : muted ? 'M15 9l6 6m0-6l-6 6' : 'M14.5 9a4 4 0 0 1 0 6'}
+    />
   </svg>
 {/snippet}
 
@@ -3098,45 +3115,50 @@
             {@render icon('next')}
           </button>
         </span>
-        {#if volume !== null}
-          <!-- Windows' volume, drawn and moved as the progress bar. Its name is "Volume" in French too. -->
-          <span class="progress volume muted" in:enter={{ step: 4 }} out:exit|global>
-            {@render speaker(false)}
-            <span
-              class="scrub"
-              class:held={leveling}
-              {lang}
-              role="slider"
-              tabindex="0"
-              aria-label="Volume"
-              aria-disabled={false}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(volume * 100)}
-              aria-valuetext={percent.format(volume)}
-              onpointerdown={(event) => {
-                if (event.button !== 0) return
-                event.currentTarget.setPointerCapture(event.pointerId)
-                leveling = true
-                setVolume(along(event, loudness))
-              }}
-              onpointermove={(event) => leveling && setVolume(along(event, loudness))}
-              onpointerup={() => (leveling = false)}
-              onpointercancel={() => (leveling = false)}
-              onkeydown={(event) => {
-                const step = STEPS[event.key]
-                if (!step) return
-                event.preventDefault()
-                setVolume((Math.round((volume ?? 0) * 100) + step) / 100)
-              }}
-            >
-              <span class="rail" bind:this={loudness}>
-                <span style:background={parts.player.color} style:transform="scaleX({volume})"></span>
+        <!-- Windows' volume, drawn and moved as the progress bar, its speaker a mute button. Its row is there from the
+             first frame, so nothing moves when the level comes in. Its name is "Volume" in French too. -->
+        <span class="volume" in:enter={{ step: 4 }} out:exit|global>
+          {#if volume !== null}
+            <span class="progress muted" class:off={muted} in:enter>
+              <button type="button" aria-label={MUTE[lang][muted ? 'unmute' : 'mute']} onclick={mute}>
+                {@render speaker(false, muted)}
+              </button>
+              <span
+                class="scrub"
+                class:held={leveling}
+                {lang}
+                role="slider"
+                tabindex="0"
+                aria-label="Volume"
+                aria-disabled={false}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(volume * 100)}
+                aria-valuetext={percent.format(volume)}
+                onpointerdown={(event) => {
+                  if (event.button !== 0) return
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  leveling = true
+                  setVolume(along(event, loudness))
+                }}
+                onpointermove={(event) => leveling && setVolume(along(event, loudness))}
+                onpointerup={() => (leveling = false)}
+                onpointercancel={() => (leveling = false)}
+                onkeydown={(event) => {
+                  const step = STEPS[event.key]
+                  if (!step) return
+                  event.preventDefault()
+                  setVolume((Math.round((volume ?? 0) * 100) + step) / 100)
+                }}
+              >
+                <span class="rail" bind:this={loudness}>
+                  <span style:background={parts.player.color} style:transform="scaleX({volume})"></span>
+                </span>
               </span>
+              {@render speaker(true)}
             </span>
-            {@render speaker(true)}
-          </span>
-        {/if}
+          {/if}
+        </span>
       {/if}
     {/if}
     <!-- The time and the date are written in Windows' own language, which may be neither French nor English. -->
@@ -3960,8 +3982,26 @@
     gap: 10px;
   }
 
+  /* As tall as the bar's row before the level comes in, so nothing moves then. */
   .volume {
     grid-area: volume;
+    min-height: 16px;
+  }
+
+  /* The speaker mutes: 24 px to hit, around the 16 px glyph. */
+  .volume button {
+    display: grid;
+    margin: -4px;
+    padding: 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: default;
+  }
+
+  /* Muted, the bar dims. */
+  .volume .off .rail > span {
+    opacity: 0.5;
   }
 
   .volume svg {

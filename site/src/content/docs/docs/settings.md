@@ -5,6 +5,8 @@ description: Pick the language, what tucks itself, the timer's chime, the batter
 
 Each change applies at once. There is no Save button.
 
+With large text, the list of pages folds to its icons. Rest the cursor on an icon for its page's name.
+
 ## How to open
 
 - Right-click the island and pick **Settings**.
