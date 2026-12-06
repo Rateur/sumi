@@ -47,9 +47,9 @@ The island appears at the top of your primary screen. Quit it from the tray icon
 - `src-tauri/src/lib.rs` starts the app, one copy at a time: the tray icon, the list of commands the page can call, and each module's watcher.
 - `src-tauri/src/tray.rs` draws the tray icon at the taskbar's size with the corner the page asks for (the microphone or camera dot, or the music), sets its tooltip and its menu's words, tucks the island on a left click, and offers the settings window first, the clipboard history's pause and clear while there is one, and the weather's forget while its yes is kept. A right-click on the island opens the same menu at the cursor.
 - `src-tauri/src/island.rs` keeps the window at the top of the screen, lets clicks through everywhere but the island, closes the panel, and tells the page when a window is dragged and of a click elsewhere while the island waits to tuck itself.
-- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, and hears a window start and end a move or a resize.
+- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, hears a window start and end a move or a resize, and the screen turn off and on, so the cursor's poll rests while the island is hidden or the screen off.
 - `src-tauri/src/media.rs` reads the players Windows' media controls can see, and plays, pauses, skips and seeks.
-- `src-tauri/src/volume.rs` reads and sets Windows' volume for the open music panel, on a thread that runs only while the panel is open.
+- `src-tauri/src/volume.rs` reads and sets Windows' volume and its mute for the open music panel, on a thread that runs only while the panel is open.
 - `src-tauri/src/privacy.rs` finds the apps using the microphone or the camera, and mutes the microphone.
 - `src-tauri/src/power.rs` reads the laptop's battery and the level Bluetooth devices report, and tells the page when you plug in, when the battery runs low, at the level the settings pick, and when a device with a battery connects, runs low or leaves.
 - `src-tauri/src/power/jbl.rs` asks a JBL speaker for the level Windows doesn't have: one short Bluetooth LE connection, one request, its reply's battery.
@@ -83,7 +83,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `media_control` | page → Rust | `id: String`, `action: Action` (`media.rs`) | `'play'`, `'pause'`, `'next'` or `'previous'` |
 | `media_seek` | page → Rust | `id: String`, `ms: i64` | `number` |
 | `media_players` | page → Rust | returns `Snapshot` (`media.rs`) | `{ players: Player[]; artwork: Record<string, string> }` |
-| `volume` | page → Rust | `open: bool`, `level: Option<f32>` (`volume.rs`): listens while the music panel is open, and sets the level, from 0 to 1 | `boolean`, `number` or nothing |
+| `volume` | page → Rust | `open: bool`, `level: Option<f32>`, `muted: Option<bool>` (`volume.rs`): listens while the music panel is open, sets the level, from 0 to 1, and mutes or unmutes | `boolean`, `number` or nothing, `boolean` or nothing |
 | `privacy_state` | page → Rust | returns `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
 | `privacy_mute` | page → Rust | `muted: bool` | `boolean` |
 | `privacy_settings` | page → Rust | `camera: bool` | `boolean` |
@@ -131,7 +131,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `capture://box` | Rust → page | nothing: the press became a box | nothing |
 | `media://players` | Rust → page | `Vec<Player>` (`media.rs`) | `Player[]` (`src/lib/music.ts`) |
 | `media://artwork` | Rust → page | `json!({ id, url })`, with `url: Option<String>` | `{ id, url }`, with `url` a `data:` URL or `null` |
-| `volume://level` | Rust → page | `Option<f32>` (`volume.rs`): Windows' volume from 0 to 1 as the panel opens and when it changes, `None` when it can't be read | `number` or `null` |
+| `volume://level` | Rust → page | `Option<Level>` (`volume.rs`): Windows' volume from 0 to 1 and its mute, as the panel opens and when they change, `None` when it can't be read | `Level` (`src/lib/music.ts`) or `null` |
 | `privacy://state` | Rust → page | `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
 | `power://plugged` | Rust → page | `u8`: the level, as the PC is plugged in | `number` |
 | `power://low` | Rust → page | `Low` (`power.rs`), once per discharge | `Low` (`src/lib/power.ts`) |

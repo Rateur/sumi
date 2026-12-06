@@ -50,7 +50,7 @@ The weather asked in the bar shows over all of it for 4 s, as the bar's answers 
 - The progress bar and the times are worked out from the last position Windows gave, so nothing is sent while a song plays. A live stream without a length has no bar.
 - The bar can be dragged, in players that allow it. It thickens under the cursor, as on the iPhone, and stays where it is dropped until the player answers, 3 s at most. A drag that starts on the island keeps the cursor until the button is up, even past the island's edge.
 - A drag on the bar ends without a seek if the panel closes or another song takes it.
-- Under the controls, a second bar sets Windows' volume, the default output device's, drawn and moved as the progress bar, between a quiet and a loud speaker. It follows the volume changed elsewhere and the default device while the panel is open, and listens to nothing once it closes. The arrows move it by 2 %, Page Up and Page Down by 10 %. When Windows' volume can't be read, the bar isn't there.
+- Under the controls, a second bar sets Windows' volume, the default output device's, drawn and moved as the progress bar, between a quiet and a loud speaker. A click on the quiet speaker mutes Windows or brings the sound back, as Windows' own volume flyout does. It takes the click over 24 px around its 16 px glyph. Muted, its wave becomes a cross, `M15 9l6 6m0-6l-6 6` on the speaker's 24 units, and the bar's fill dims to 50 %. Moving the bar brings the sound back. The bar follows the volume and the mute changed elsewhere and the default device while the panel is open, and listens to nothing once it closes. The arrows move it by 2 %, Page Up and Page Down by 10 %. Its row is there from the panel's first frame, 16 px tall at least, and the bar comes in once Windows gives the level, so nothing moves. When Windows' volume can't be read, the bar isn't there.
 - A new song swells the island when it is on the island, and the bubble when it is in the bubble.
 - The artwork reaches the island as data, never as a file. Its main color is read from a 16 px copy, and lightened until it shows on black.
 
@@ -223,9 +223,9 @@ If another app already holds `Win+Alt+S`, Sumi takes `Alt+Shift+S`. If both are 
 
 ## At rest, measured
 
-Measured on 22 November 2026, with Sumi 0.9 as released, on an i5-9300HF laptop with a GTX 1650 and a 60 Hz screen, Windows 11 and WebView2 157.
+Memory and frames were measured on 22 November 2026, with Sumi 0.9 as released, on an i5-9300HF laptop with a GTX 1650 and a 60 Hz screen, Windows 11 and WebView2 157. The processor and the wake-ups were measured on 6 December 2026, with Sumi 0.10.2, on an i9-14900HX laptop with Windows 11 and WebView2 158.
 
-- **How**: a release build starts with its own data folder. From 1 min after launch, the memory of each of its processes is read every 30 s for 10 min, and the median of the last 5 min is kept. Then the island is driven over the DevTools protocol: 6 rounds of hover, leave, open, close and a battery peek, each after 15 s of rest. A frame is missed when two animation frames are more than one refresh apart. Each variant runs twice, the shipped one first and last.
+- **How**: a release build starts with its own data folder. From 1 min after launch, the memory of each of its processes is read every 30 s for 10 min, and the median of the last 5 min is kept. Then the island is driven over the DevTools protocol: 6 rounds of hover, leave, open, close and a battery peek, each after 15 s of rest. A frame is missed when two animation frames are more than one refresh apart. Each variant runs twice, the shipped one first and last. For the processor and the wake-ups, release builds run under their own identifier, never shown, with no tray icon and no shortcuts. After 30 s of warm-up, each process's processor time and each thread's wake-ups, its context switches, are read before and after 90 s at rest. The PC was in use meanwhile, so the processor time is noisy. The counts are steady. The counts while hidden and with the screen off come from builds that force that state.
 
 | | Shipped | Asked for less memory after 10 s at rest |
 |---|---|---|
@@ -238,6 +238,8 @@ Measured on 22 November 2026, with Sumi 0.9 as released, on an i5-9300HF laptop 
 - **Sumi keeps the memory.** Asked for less, with WebView2's `MemoryUsageTargetLevel` set to `Low`, the memory comes back only as the island next moves, and the round after a long rest misses 3 frames. The first action after a rest misses none. Hiding the webview frees its GPU memory too, and its first blurs after it comes back stall 50 to 90 ms.
 - **The equalizer**: while music plays without artwork, its bounce draws 60 frames a second and costs WebView2 0.11 to 0.17 s of CPU a second, mostly in the GPU process. When the music is paused, or the island tucked or hidden, the equalizer stops, and the island costs under 3 ms a second, as with no music.
 - One stall of 170 to 200 ms came in a later round of each variant. It is the PC's own noise and isn't counted above.
+- **The processor**: at rest, sumi.exe and its six WebView2 processes together use about 0.38 % of one core.
+- **Wake-ups**: at rest, Sumi's main thread wakes up 9 to 23 times a minute, down from more than 500 before 0.10.2. The once-a-second check of the island's place no longer asks the main thread. The cursor's poll rests while a game hides the island, 279 wake-ups a minute instead of 2,040, and while the screen is off, 309 instead of about 3,200.
 
 ## Tuck
 
@@ -337,9 +339,10 @@ With reduced motion, the island fades in where it is, already the logo, and each
 - Music tints the equalizer and the progress bar with the artwork's main color. The island itself stays black, so text keeps AA contrast on any artwork.
 - Fixed colors: microphone `#FB923C`, camera `#4ADE80`, timer `#FBBF24`, low battery `#F87171`.
 - With a contrast theme turned on in Windows, the island is outlined in the theme's colors. The microphone and camera dots, the artwork and the equalizer keep their own. In a light contrast theme, the dots get a ring in the theme's text color, and the equalizer takes that color.
+- The settings window's list of pages folds to its icons below `max-width: 35em`, as a 56 px rail, so large text leaves the pages room. Folded, each icon keeps its page's name for screen readers and in a tooltip. The rail scrolls when it is taller than the window.
 
 ## Why these choices
 
 - **Click to expand, not hover.** At the top of a Windows screen the cursor crosses the island on its way to browser tabs and title bars. Hover only gives a hint.
-- **Small at rest, hidden in fullscreen.** Island apps on Windows draw complaints for covering content and for idle CPU use. The target is close to 0 % CPU when nothing happens. On a laptop with an Intel Core i5-9300HF and 8 logical processors, Sumi 0.9 sat at rest for 10 minutes. Together, sumi.exe and its five WebView2 processes used 3.4 s of processor time. Each process's total processor time was read at the start and at the end. That is about half a percent of one core, and under a tenth of a percent of the whole processor.
+- **Small at rest, hidden in fullscreen.** Island apps on Windows draw complaints for covering content and for idle CPU use. The target is close to 0 % CPU when nothing happens. On a laptop with an Intel Core i9-14900HX and 32 logical processors, Sumi 0.10.2 sat at rest for 90 s, with the PC in use. Together, sumi.exe and its six WebView2 processes used about 0.38 % of one core, about a hundredth of a percent of the whole processor. Each process's processor time was read at the start and at the end, and the PC's own work makes that figure noisy. Wake-ups, counted the same way, are steady. Sumi's main thread wakes up 9 to 23 times a minute, down from more than 500.
 - **Compact, expanded and bubble** follow the model people already know from phones. The names, drawings and code are ours.

@@ -249,6 +249,43 @@ fn screen() -> (i32, i32) {
     (0, 0)
 }
 
+/// What `place` reads: the primary screen's work area, the window's rectangle and client area, and its DPI.
+type Placement = ([i32; 4], [i32; 4], [i32; 4], u32);
+
+/// The same values as `place` reads, but with plain Win32 calls from the poll's thread: each of Tauri's getters waits
+/// for the main thread to answer.
+#[cfg(windows)]
+fn placement(window: usize) -> Option<Placement> {
+    use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
+    use windows_sys::Win32::Graphics::Gdi::{
+        GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint,
+    };
+    use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect};
+
+    let sides = |r: RECT| [r.left, r.top, r.right, r.bottom];
+    // SAFETY: each call writes only to a local, and a window or a screen that went away makes them fail rather than
+    // misread.
+    unsafe {
+        let mut info = MONITORINFO {
+            cbSize: size_of::<MONITORINFO>() as u32,
+            ..std::mem::zeroed()
+        };
+        let (mut outer, mut inner): (RECT, RECT) = (std::mem::zeroed(), std::mem::zeroed());
+        let primary = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
+        let read = GetMonitorInfoW(primary, &mut info) != 0
+            && GetWindowRect(window as HWND, &mut outer) != 0
+            && GetClientRect(window as HWND, &mut inner) != 0;
+        let dpi = GetDpiForWindow(window as HWND);
+        (read && dpi != 0).then(|| (sides(info.rcWork), sides(outer), sides(inner), dpi))
+    }
+}
+
+#[cfg(not(windows))]
+fn placement(_: usize) -> Option<Placement> {
+    None
+}
+
 /// The wait, after the island comes back, for the primary screen's size from before the hide: a game's resolution
 /// can come back a moment after the game leaves the front.
 struct Settle {
@@ -279,6 +316,12 @@ impl Settle {
     }
 }
 
+/// Whether nothing needs the cursor: once the window is hidden, or while the screen is off, but not while the island
+/// slides up before its window hides.
+fn rests(presence: Presence, hiding: bool, dark: bool) -> bool {
+    !hiding && (presence == Presence::Hidden || dark)
+}
+
 /// Top-left corner that centers a window of `width` on the top edge of an area.
 pub fn top_center(area_x: i32, area_y: i32, area_width: u32, width: u32) -> (i32, i32) {
     let offset = (i64::from(area_width) - i64::from(width)) / 2;
@@ -286,12 +329,13 @@ pub fn top_center(area_x: i32, area_y: i32, area_width: u32, width: u32) -> (i32
 }
 
 /// Gives the window back its size and moves it to the top center of the primary screen's work area, if it isn't
-/// there yet. Callers don't run it while `fullscreen::set_visible` keeps it hidden: during a game, the work area is
-/// the game's resolution, and the window would come back off center.
-pub fn place(window: &WebviewWindow) -> tauri::Result<()> {
+/// there yet, and says whether it already was. Callers don't run it while `fullscreen::set_visible` keeps it hidden:
+/// during a game, the work area is the game's resolution, and the window would come back off center.
+pub fn place(window: &WebviewWindow) -> tauri::Result<bool> {
     let Some(monitor) = window.primary_monitor()? else {
-        return Ok(());
+        return Ok(false);
     };
+    let mut was = true;
     // Windows 10 keeps the old pixel size across a change of scale when windows don't draw while dragged.
     if let Some(config) = window
         .config()
@@ -304,6 +348,7 @@ pub fn place(window: &WebviewWindow) -> tauri::Result<()> {
             .to_physical::<u32>(window.scale_factor()?);
         if window.inner_size()? != size {
             window.set_size(size)?;
+            was = false;
         }
     }
     let area = monitor.work_area();
@@ -315,8 +360,9 @@ pub fn place(window: &WebviewWindow) -> tauri::Result<()> {
     );
     if window.outer_position()? != PhysicalPosition::new(x, y) {
         window.set_position(PhysicalPosition::new(x, y))?;
+        was = false;
     }
-    Ok(())
+    Ok(was)
 }
 
 /// Lets clicks and drags through everywhere except over the island, tells the frontend when the cursor
@@ -344,6 +390,8 @@ pub fn follow_cursor(
             left: 0,
             before: screen(),
         };
+        // What place() last found in place.
+        let mut placed = None;
         let mut over = None;
         let mut before = None;
         let mut clicked = None;
@@ -354,8 +402,15 @@ pub fn follow_cursor(
         let mut hide_at = None;
         // The command bar brings the island itself to the front: that change of app is not one that closes it.
         let own = hwnd;
+        fullscreen::wakes_me();
         loop {
-            std::thread::sleep(Duration::from_millis(33));
+            // The poll rests until the next check, unless a change of app or the screen coming back on wakes it first.
+            let resting = rests(presence, hide_at.is_some(), fullscreen::dark());
+            if resting {
+                std::thread::park_timeout(Duration::from_secs(1));
+            } else {
+                std::thread::sleep(Duration::from_millis(33));
+            }
             tick = tick.wrapping_add(1);
             if hide_at == Some(tick) {
                 hide_at = None;
@@ -363,7 +418,7 @@ pub fn follow_cursor(
             }
             let second = tick.is_multiple_of(30);
             // F11 and in-page fullscreen keep the same window in front: the once-a-second check catches them.
-            let checked = fullscreen::switched() || second;
+            let checked = fullscreen::switched() || second || resting;
             if checked {
                 let (next, now) = fullscreen::check(hwnd, trigger);
                 trigger = next;
@@ -407,7 +462,12 @@ pub fn follow_cursor(
                 scale = window.scale_factor().unwrap_or(scale);
             }
             if settle.step(screen(), checked, width_changed, second) {
-                let _ = place(&window);
+                // place() waits on the main thread for each value it reads: it runs only once one of them changed.
+                let now = placement(hwnd);
+                if now.is_none() || now != placed {
+                    let was = place(&window).unwrap_or(false);
+                    placed = now.filter(|_| was);
+                }
             }
             if let Some(moving) = moves.step(fullscreen::moving(), (x, y), drag()) {
                 let _ = app.emit("island://moving", moving);
@@ -616,6 +676,21 @@ mod tests {
         moves.step(false, (100, 100), (4, 4));
         assert_eq!(moves.step(true, (500, 500), (4, 4)), None);
         assert_eq!(moves.step(true, (506, 500), (4, 4)), Some(true));
+    }
+
+    #[test]
+    fn the_poll_rests_once_the_window_is_hidden_or_the_screen_off() {
+        assert!(rests(Presence::Hidden, false, false));
+        assert!(rests(Presence::Shown, false, true));
+        assert!(rests(Presence::Quiet, false, true));
+        assert!(!rests(Presence::Shown, false, false));
+        assert!(!rests(Presence::Quiet, false, false));
+    }
+
+    #[test]
+    fn the_poll_keeps_its_pace_while_the_island_slides_up() {
+        assert!(!rests(Presence::Hidden, true, false));
+        assert!(!rests(Presence::Hidden, true, true));
     }
 
     #[test]

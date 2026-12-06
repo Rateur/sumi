@@ -16,6 +16,7 @@ Quand la musique joue, l'île affiche la pochette et un égaliseur de sa couleur
 - **Cliquez sur l'île** pour le titre, l'artiste et la progression, avec précédent, lecture ou pause, et suivant.
 - **Faites glisser la barre de progression** pour vous déplacer dans le morceau, dans les lecteurs qui le permettent.
 - **Faites glisser la barre du volume** sous les commandes pour régler le volume de Windows. Les flèches la déplacent de 2 %, Page précédente et Page suivante de 10 %.
+- **Cliquez sur le petit haut-parleur** à sa gauche pour couper le son de Windows, et de nouveau pour le remettre. Coupé, le haut-parleur porte une croix et la barre pâlit. Déplacer la barre remet aussi le son.
 - **Appuyez sur Échap ou cliquez ailleurs** pour le refermer.
 
 Un nouveau morceau fait gonfler l'île, sauf si Windows indique que vous êtes occupé.

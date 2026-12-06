@@ -5,6 +5,8 @@ description: Choisissez la langue, ce qui se range seul, le carillon du minuteur
 
 Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
 
+Avec un grand texte, la liste des pages se replie sur ses icônes. Posez le curseur sur une icône pour le nom de sa page.
+
 ## Les ouvrir
 
 - Faites un clic droit sur l'île et choisissez **Réglages**.

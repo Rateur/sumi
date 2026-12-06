@@ -1,5 +1,6 @@
 # Minor and patch updates come grouped, one PR per ecosystem.
-# Major updates come one by one, because they can break things and are judged case by case.
+# Major updates come one by one, because they can break things and are judged case by case,
+# except the windows-rs crates, which come in one PR.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -42,12 +43,12 @@ updates:
       prefix: chore
       include: scope
     groups:
+      # The windows-rs crates share their types: one of them alone doesn't build, so they come together, majors too.
+      # Listed first, because a crate goes to the first group it matches.
+      windows-rs:
+        patterns: ["windows", "windows-*"]
       cargo:
         update-types: [minor, patch]
-    ignore:
-      # windows-core moves with the windows crate, by hand: alone, its new versions don't build.
-      - dependency-name: windows-core
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

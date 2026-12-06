@@ -28,6 +28,18 @@ export interface Artwork {
   url: string | null
 }
 
+/** The `volume://level` payload (src-tauri/src/volume.rs): Windows' volume from 0 to 1, and whether it is muted. */
+export interface Level {
+  level: number
+  muted: boolean
+}
+
+/** The volume's speaker says what a click does, as in Windows' own flyout. */
+export const MUTE = {
+  fr: { mute: 'Couper le son', unmute: 'Remettre le son' },
+  en: { mute: 'Mute', unmute: 'Unmute' },
+} as const
+
 /** A paused player keeps its place this long, then the time takes the island back and the song sleeps in the bubble. */
 export const PAUSED = 60_000
 /** A player that vanishes stays this long: some drop their session between two songs. */
