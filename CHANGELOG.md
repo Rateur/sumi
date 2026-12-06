@@ -4,6 +4,34 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-06
+
+Mute Windows' sound from the music player, and a lighter Sumi at rest.
+
+### Added
+
+- Click the small speaker in the music player's volume row to mute Windows' sound, and again to bring it back. Muted, the speaker shows a cross and the bar dims. Moving the bar brings the sound back too.
+
+### Changed
+
+- Sumi is lighter at rest. Its main thread wakes up fewer than 25 times a minute, down from more than 500.
+- Sumi also checks the cursor less while a game hides the island and while the screen is off.
+- Sumi runs on Tauri 2.13, with newer libraries.
+
+### Fixed
+
+- The music player no longer shifts the first time it opens.
+- With large text, the list of pages in the settings folds to its icons, and scrolls when the window is too short for it.
+- A screen reader reads the volume in the language picked in the settings. Thanks [@Daronely](https://github.com/Daronely) (#131).
+
+### Known limits
+
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
+- The island still shows on the main screen only. Choosing the screen comes in 0.11.
+- No automatic updates. Install new versions by hand.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
+
 ## [0.10.1] - 2026-12-05
 
 Sumi's settings from a right-click on the island, or from `settings` in the command bar.
@@ -274,7 +302,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/Rateur/sumi/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/Rateur/sumi/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Rateur/sumi/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/Rateur/sumi/compare/v0.9.0...v0.9.1
