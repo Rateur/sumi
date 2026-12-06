@@ -47,7 +47,7 @@ The island appears at the top of your primary screen. Quit it from the tray icon
 - `src-tauri/src/lib.rs` starts the app, one copy at a time: the tray icon, the list of commands the page can call, and each module's watcher.
 - `src-tauri/src/tray.rs` draws the tray icon at the taskbar's size with the corner the page asks for (the microphone or camera dot, or the music), sets its tooltip and its menu's words, tucks the island on a left click, and offers the settings window first, the clipboard history's pause and clear while there is one, and the weather's forget while its yes is kept. A right-click on the island opens the same menu at the cursor.
 - `src-tauri/src/island.rs` keeps the window at the top of the screen, lets clicks through everywhere but the island, closes the panel, and tells the page when a window is dragged and of a click elsewhere while the island waits to tuck itself.
-- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, and hears a window start and end a move or a resize.
+- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, hears a window start and end a move or a resize, and the screen turn off and on, so the cursor's poll rests while the island is hidden or the screen off.
 - `src-tauri/src/media.rs` reads the players Windows' media controls can see, and plays, pauses, skips and seeks.
 - `src-tauri/src/volume.rs` reads and sets Windows' volume for the open music panel, on a thread that runs only while the panel is open.
 - `src-tauri/src/privacy.rs` finds the apps using the microphone or the camera, and mutes the microphone.

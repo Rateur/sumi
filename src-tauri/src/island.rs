@@ -316,6 +316,12 @@ impl Settle {
     }
 }
 
+/// Whether nothing needs the cursor: once the window is hidden, or while the screen is off, but not while the island
+/// slides up before its window hides.
+fn rests(presence: Presence, hiding: bool, dark: bool) -> bool {
+    !hiding && (presence == Presence::Hidden || dark)
+}
+
 /// Top-left corner that centers a window of `width` on the top edge of an area.
 pub fn top_center(area_x: i32, area_y: i32, area_width: u32, width: u32) -> (i32, i32) {
     let offset = (i64::from(area_width) - i64::from(width)) / 2;
@@ -398,9 +404,8 @@ pub fn follow_cursor(
         let own = hwnd;
         fullscreen::wakes_me();
         loop {
-            // Once the window is hidden, nothing needs the cursor: the poll rests until the next check, unless a change
-            // of app wakes it first.
-            let resting = presence == Presence::Hidden && hide_at.is_none();
+            // The poll rests until the next check, unless a change of app or the screen coming back on wakes it first.
+            let resting = rests(presence, hide_at.is_some(), fullscreen::dark());
             if resting {
                 std::thread::park_timeout(Duration::from_secs(1));
             } else {
@@ -671,6 +676,21 @@ mod tests {
         moves.step(false, (100, 100), (4, 4));
         assert_eq!(moves.step(true, (500, 500), (4, 4)), None);
         assert_eq!(moves.step(true, (506, 500), (4, 4)), Some(true));
+    }
+
+    #[test]
+    fn the_poll_rests_once_the_window_is_hidden_or_the_screen_off() {
+        assert!(rests(Presence::Hidden, false, false));
+        assert!(rests(Presence::Shown, false, true));
+        assert!(rests(Presence::Quiet, false, true));
+        assert!(!rests(Presence::Shown, false, false));
+        assert!(!rests(Presence::Quiet, false, false));
+    }
+
+    #[test]
+    fn the_poll_keeps_its_pace_while_the_island_slides_up() {
+        assert!(!rests(Presence::Hidden, true, false));
+        assert!(!rests(Presence::Hidden, true, true));
     }
 
     #[test]

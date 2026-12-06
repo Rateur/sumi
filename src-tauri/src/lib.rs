@@ -1,7 +1,7 @@
 //! Sumi's Windows side. `island` polls the cursor on a thread of its own and emits island://pointer,
 //! island://presence, island://dismiss, island://moving and island://elsewhere; `fullscreen` hooks the foreground
-//! window and window moves on the main thread and only feeds that poll. `tray` draws the tray icon as the page says
-//! and emits island://tuck from a left click or the menu's tuck item.
+//! window and window moves on the main thread, hears the screen turn off and on, and only feeds that poll. `tray`
+//! draws the tray icon as the page says and emits island://tuck from a left click or the menu's tuck item.
 //! `media` emits media://players and media://artwork, and `privacy` privacy://state, each from a thread of its own
 //! that sleeps until Windows calls back; media's also wakes to read a late artwork again. `volume` emits volume://level
 //! the same way, from a thread that runs only while the music panel is open. `power` emits power://plugged,
@@ -153,6 +153,7 @@ pub fn run() {
             }
             // Setup runs on the main thread, whose message loop delivers the hook's events.
             fullscreen::watch_foreground();
+            fullscreen::watch_display();
             island::follow_cursor(app.handle().clone(), window, trigger, presence);
             media::watch(app.handle());
             privacy::watch(app.handle());
