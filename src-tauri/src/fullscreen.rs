@@ -1,9 +1,11 @@
 //! Decides when the island hides or goes quiet. It hides for a borderless window over the whole primary screen,
 //! exclusive Direct3D or a presentation. A hook hears each change of app instead of polling; a check once a second
 //! still catches F11. Another hears a window start and end a move or a resize, so the island can tuck out of Snap
-//! layouts' way.
+//! layouts' way. Windows also says when the screen turns off and on: the poll rests while it is off.
 
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread::Thread;
 
 use serde::Serialize;
 use tauri::WebviewWindow;
@@ -94,10 +96,75 @@ pub fn presence(trigger: Option<usize>, quns: i32) -> Presence {
 /// Set by the foreground hook, read by the poll.
 static SWITCHED: AtomicBool = AtomicBool::new(false);
 
+/// The poll's thread, which a change of app or the screen coming back on wakes while it rests.
+static POLL: OnceLock<Thread> = OnceLock::new();
+
 /// Whether another window came to the front since the last call.
 pub fn switched() -> bool {
     SWITCHED.swap(false, Ordering::Relaxed)
 }
+
+/// Called from the poll's thread: a change of app, or the screen coming back on, then wakes it while it rests.
+pub fn wakes_me() {
+    let _ = POLL.set(std::thread::current());
+}
+
+/// Set while the screen is off, as Windows tells for this session.
+static DARK: AtomicBool = AtomicBool::new(false);
+
+/// Whether the screen is off: nothing on it needs the cursor.
+pub fn dark() -> bool {
+    DARK.load(Ordering::Relaxed)
+}
+
+/// Hears the session's screen turn off and on, for as long as Sumi runs. Windows also tells its state at once.
+#[cfg(windows)]
+pub fn watch_display() {
+    use std::ffi::c_void;
+    use windows_sys::Win32::System::Power::{
+        DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS, POWERBROADCAST_SETTING,
+        PowerSettingRegisterNotification,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        DEVICE_NOTIFY_CALLBACK, PBT_POWERSETTINGCHANGE,
+    };
+    use windows_sys::core::GUID;
+
+    /// GUID_SESSION_DISPLAY_STATUS, in windows-sys's SystemServices, which Sumi doesn't turn on for one value.
+    const SESSION_DISPLAY: GUID = GUID::from_u128(0x2b84c20e_ad23_4ddf_93db_05ffbd7efca5);
+
+    /// Windows calls this, on a thread of its own, with the screen's state: 0 off, 1 on, 2 dimmed.
+    unsafe extern "system" fn display(_: *const c_void, kind: u32, setting: *const c_void) -> u32 {
+        if kind == PBT_POWERSETTINGCHANGE && !setting.is_null() {
+            // SAFETY: for this kind, `setting` points to a POWERBROADCAST_SETTING whose Data holds the state as a
+            // DWORD. Its first byte, the only one read, is the whole of 0, 1 and 2.
+            let off = unsafe { (*setting.cast::<POWERBROADCAST_SETTING>()).Data[0] } == 0;
+            DARK.store(off, Ordering::Relaxed);
+            if !off && let Some(poll) = POLL.get() {
+                poll.unpark();
+            }
+        }
+        0
+    }
+
+    let params = Box::leak(Box::new(DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS {
+        Callback: Some(display),
+        Context: std::ptr::null_mut(),
+    }));
+    let mut registration = std::ptr::null_mut();
+    // SAFETY: `params` is leaked, so it outlives the registration, which lasts as long as Sumi.
+    let _ = unsafe {
+        PowerSettingRegisterNotification(
+            &SESSION_DISPLAY,
+            DEVICE_NOTIFY_CALLBACK,
+            std::ptr::from_mut(params).cast(),
+            &mut registration,
+        )
+    };
+}
+
+#[cfg(not(windows))]
+pub fn watch_display() {}
 
 /// Set by the move hook while a window is being moved or resized, read by the poll.
 static MOVING: AtomicBool = AtomicBool::new(false);
@@ -129,6 +196,9 @@ pub fn watch_foreground() {
         _: u32,
     ) {
         SWITCHED.store(true, Ordering::Relaxed);
+        if let Some(poll) = POLL.get() {
+            poll.unpark();
+        }
     }
 
     unsafe extern "system" fn on_move(
