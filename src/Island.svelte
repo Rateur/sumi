@@ -3112,48 +3112,50 @@
             {@render icon('next')}
           </button>
         </span>
-        {#if volume !== null}
-          <!-- Windows' volume, drawn and moved as the progress bar, its speaker a mute button. Its name is "Volume" in
-               French too. -->
-          <span class="progress volume muted" class:off={muted} in:enter={{ step: 4 }} out:exit|global>
-            <button type="button" aria-label={MUTE[lang][muted ? 'unmute' : 'mute']} onclick={mute}>
-              {@render speaker(false, muted)}
-            </button>
-            <span
-              class="scrub"
-              class:held={leveling}
-              {lang}
-              role="slider"
-              tabindex="0"
-              aria-label="Volume"
-              aria-disabled={false}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(volume * 100)}
-              aria-valuetext={percent.format(volume)}
-              onpointerdown={(event) => {
-                if (event.button !== 0) return
-                event.currentTarget.setPointerCapture(event.pointerId)
-                leveling = true
-                setVolume(along(event, loudness))
-              }}
-              onpointermove={(event) => leveling && setVolume(along(event, loudness))}
-              onpointerup={() => (leveling = false)}
-              onpointercancel={() => (leveling = false)}
-              onkeydown={(event) => {
-                const step = STEPS[event.key]
-                if (!step) return
-                event.preventDefault()
-                setVolume((Math.round((volume ?? 0) * 100) + step) / 100)
-              }}
-            >
-              <span class="rail" bind:this={loudness}>
-                <span style:background={parts.player.color} style:transform="scaleX({volume})"></span>
+        <!-- Windows' volume, drawn and moved as the progress bar, its speaker a mute button. Its row is there from the
+             first frame, so nothing moves when the level comes in. Its name is "Volume" in French too. -->
+        <span class="volume" in:enter={{ step: 4 }} out:exit|global>
+          {#if volume !== null}
+            <span class="progress muted" class:off={muted} in:enter>
+              <button type="button" aria-label={MUTE[lang][muted ? 'unmute' : 'mute']} onclick={mute}>
+                {@render speaker(false, muted)}
+              </button>
+              <span
+                class="scrub"
+                class:held={leveling}
+                {lang}
+                role="slider"
+                tabindex="0"
+                aria-label="Volume"
+                aria-disabled={false}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(volume * 100)}
+                aria-valuetext={percent.format(volume)}
+                onpointerdown={(event) => {
+                  if (event.button !== 0) return
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  leveling = true
+                  setVolume(along(event, loudness))
+                }}
+                onpointermove={(event) => leveling && setVolume(along(event, loudness))}
+                onpointerup={() => (leveling = false)}
+                onpointercancel={() => (leveling = false)}
+                onkeydown={(event) => {
+                  const step = STEPS[event.key]
+                  if (!step) return
+                  event.preventDefault()
+                  setVolume((Math.round((volume ?? 0) * 100) + step) / 100)
+                }}
+              >
+                <span class="rail" bind:this={loudness}>
+                  <span style:background={parts.player.color} style:transform="scaleX({volume})"></span>
+                </span>
               </span>
+              {@render speaker(true)}
             </span>
-            {@render speaker(true)}
-          </span>
-        {/if}
+          {/if}
+        </span>
       {/if}
     {/if}
     <!-- The time and the date are written in Windows' own language, which may be neither French nor English. -->
@@ -3977,8 +3979,10 @@
     gap: 10px;
   }
 
+  /* As tall as the bar's row before the level comes in, so nothing moves then. */
   .volume {
     grid-area: volume;
+    min-height: 16px;
   }
 
   /* The speaker mutes: 24 px to hit, around the 16 px glyph. */
@@ -3993,7 +3997,7 @@
   }
 
   /* Muted, the bar dims. */
-  .volume.off .rail > span {
+  .volume .off .rail > span {
     opacity: 0.5;
   }
 
