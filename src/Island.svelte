@@ -1573,9 +1573,12 @@
     }
   })
 
+  // Moving the bar while muted brings the sound back, as Windows' own flyout does.
   function setVolume(to: number) {
     volume = Math.min(1, Math.max(0, to))
-    if (tauri) invoke('volume', { open: true, level: volume }).catch(console.error)
+    const unmute = muted ? { muted: false } : {}
+    muted = false
+    if (tauri) invoke('volume', { open: true, level: volume, ...unmute }).catch(console.error)
   }
 
   function mute() {
