@@ -26,6 +26,7 @@ mod media;
 mod pads;
 mod power;
 mod privacy;
+mod razer;
 mod settings;
 mod startup;
 mod timers;
