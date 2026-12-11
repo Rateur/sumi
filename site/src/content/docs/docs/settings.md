@@ -51,4 +51,4 @@ Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github
 
 ## Limits
 
-- The island stays on the main screen. Choosing the screen comes in 0.11.
+- The island stays on the main screen. Choosing the screen comes in 0.12.

@@ -38,7 +38,8 @@ Each step ships as its own version. Version 1.0 is done when every box is checke
 - [x] The weather from the command bar, through [Open-Meteo](https://open-meteo.com); the batteries of the PC and its Bluetooth devices, including ones Windows doesn't show, with a peek as you plug in, run low or connect one (0.8.0)
 - [x] Your clipboard history in the command bar (`Win+Alt+V`), each item pasted where you were, with its action on Tab; a capture (`Win+Alt+C`) that copies a color, text or a QR code from the screen (0.9.0)
 - [x] Settings (language, shortcuts, start with Windows, what tucks itself away, the timer's chime, the battery warning) (0.10.0)
-- [ ] Choose the screen the island sits on (0.11)
+- [ ] More batteries (mice, keyboards and controllers on a USB receiver, more speakers), your PC's temperatures with a warning when it runs too hot, and what it uses, live (0.11)
+- [ ] Choose the screen the island sits on (0.12)
 - [ ] Automatic updates and the Microsoft Store (1.0)
 
 ## How it's built

@@ -51,4 +51,4 @@ Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APP
 
 ## Limites
 
-- L'île reste sur l'écran principal. Le choix de l'écran arrive en 0.11.
+- L'île reste sur l'écran principal. Le choix de l'écran arrive en 0.12.
