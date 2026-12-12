@@ -26,7 +26,7 @@ The installer isn't signed yet. Your browser may hold it as rarely downloaded: k
 
 ## Roadmap
 
-Each step ships as its own version. Version 1.0 is done when every box is checked.
+Each step ships as its own version. 0.11 is under way, and 0.12 to 0.14 come next. Steps further out don't have a number yet. Version 1.0 can come before every box is checked, and what's left comes after it.
 
 - [x] The island at the top of the screen, with the time (0.1.0)
 - [x] Spring animations: rest the cursor on the island and it widens, click it and it opens (0.2.0)
@@ -39,7 +39,18 @@ Each step ships as its own version. Version 1.0 is done when every box is checke
 - [x] Your clipboard history in the command bar (`Win+Alt+V`), each item pasted where you were, with its action on Tab; a capture (`Win+Alt+C`) that copies a color, text or a QR code from the screen (0.9.0)
 - [x] Settings (language, shortcuts, start with Windows, what tucks itself away, the timer's chime, the battery warning) (0.10.0)
 - [ ] More batteries (mice, keyboards and controllers on a USB receiver, more speakers), your PC's temperatures with a warning when it runs too hot, and what it uses, live (0.11)
-- [ ] Choose the screen the island sits on (0.12)
+- [ ] Choose the screen the island sits on, hide it from screen sharing, and hide it while an app you pick is in front (0.12)
+- [ ] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13)
+- [ ] An empty command bar shows your last lines and `?` what it understands; `Ctrl+K` lists every action (0.14)
+- [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island
+- [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
+- [ ] Images in the clipboard history: paste them anywhere, copy their text or save them ([#146](https://github.com/Rateur/sumi/issues/146))
+- [ ] An open app comes back instead of opening twice, and the command bar opens on the text you selected
+- [ ] Your own keywords: `yt lofi` searches YouTube, `proj` opens a folder; choose the default assistant
+- [ ] Reminders at a time: `tomorrow 9am dentist`
+- [ ] Files and folders by name: `f report`, `folder Projects`
+- [ ] In an Open or Save dialog, name a folder in the command bar to go there
+- [ ] A shelf: drop files on the island, drag them out or share them later
 - [ ] Automatic updates and the Microsoft Store (1.0)
 
 ## How it's built
