@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { choices, findApp, formatDuration, langOf, normalize, parseTimer, type App, type Choice, type Timer } from './intent'
 import { common, corpus, installed, type Row } from './intent.corpus'
+import type { Load } from './usage'
 
 const names = ['Discord', 'Spotify', 'Steam', 'Visual Studio Code', 'Google Chrome', 'Paramètres', 'Explorateur de fichiers']
 // Word and Time Doctor sit one typo from 'world' and 'timer': they must not catch them.
@@ -444,6 +445,37 @@ describe('natural phrasing', () => {
     expect(choices('température du pc', options)[0].kind).toBe('ask')
   })
 
+  const load: Load = { cpu: 12, memory: [9.8 * 2 ** 30, 32 * 2 ** 30], gpu: 37, disk: 3, network: [1_200_000, 1e9] }
+  it.each([
+    ['cpu', 'cpu', 'Processeur 12\u202f%'],
+    ['processeur', 'cpu', 'Processeur 12\u202f%'],
+    ['Processor', 'cpu', 'Processeur 12\u202f%'],
+    ['gpu', 'gpu', 'Carte graphique 37\u202f%'],
+    ['carte graphique', 'gpu', 'Carte graphique 37\u202f%'],
+    ['ram', 'memory', 'Mémoire 9,8 / 32\u202fGo'],
+    ['mémoire', 'memory', 'Mémoire 9,8 / 32\u202fGo'],
+    ['memory', 'memory', 'Mémoire 9,8 / 32\u202fGo'],
+    ['disque', 'disk', 'Disque 3\u202f%'],
+    ['disk', 'disk', 'Disque 3\u202f%'],
+    ['réseau', 'network', 'Réseau 1,2\u202fMbit/s'],
+    ['network', 'network', 'Réseau 1,2\u202fMbit/s'],
+    ['perf', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+    ['performances', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+    ['utilisation', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+    ['usage', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+    ['système', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+    ['system', undefined, 'Processeur 12\u202f% · Mémoire 9,8 / 32\u202fGo'],
+  ] as const)('answers %s with the usage on the chip', (line, what, label) => {
+    expect(choices(line, { ...options, load })[0]).toEqual({ kind: 'usage', what, label })
+  })
+
+  it('names the usage until Rust answers, in the island’s language, and keeps its questions', () => {
+    expect(choices('usage', options)[0].label).toBe('Utilisation')
+    expect(choices('gpu', { ...options, lang: 'en' })[0].label).toBe('GPU')
+    for (const line of ['cpu à 100 %', 'combien de ram', 'how much ram do i need', 'carte graphique pas chère', 'perfect'])
+      expect(choices(line, options)[0].kind, line).toBe('ask')
+  })
+
   it.each([
     ['bat', 'battery'],
     ['batte', 'battery'],
@@ -452,6 +484,12 @@ describe('natural phrasing', () => {
     ['tempé', 'temperature'],
     ['hea', 'temperature'],
     ['chal', 'temperature'],
+    ['proc', 'usage'],
+    ['mém', 'usage'],
+    ['memo', 'usage'],
+    ['util', 'usage'],
+    ['netw', 'usage'],
+    ['syst', 'usage'],
     ['heu', 'clock'],
     ['tim', 'clock'],
     ['dat', 'clock'],
@@ -493,7 +531,7 @@ describe('natural phrasing', () => {
   })
 
   it('keeps a longer word, a line or two letters a question', () => {
-    for (const line of ['batman', 'timeline', 'ba', 'bat signal', 'database', 'cha', 'heater']) {
+    for (const line of ['batman', 'timeline', 'ba', 'bat signal', 'database', 'cha', 'heater', 'pro', 'net', 'dis', 'usa']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')
     }
   })
@@ -748,7 +786,9 @@ describe('corpus', () => {
             ? c.what
             : c.kind === 'weather'
               ? (c.city ?? '')
-              : ''
+              : c.kind === 'usage'
+                ? (c.what ?? '')
+                : ''
   const read = (line: string) => choices(line, options)[0]
 
   it('is mostly questions, French and English alike', () => {
@@ -794,14 +834,14 @@ describe('corpus', () => {
   })
 
   // While a command is typed, each prefix of 3 letters or more shows its chip or a question: never another app, nor
-  // a timer of another length once the right one has shown. The time, the battery, the temperatures, the clipboard
-  // history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
+  // a timer of another length once the right one has shown. The time, the battery, the temperatures, the usage, the
+  // clipboard history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
   // 'copi' to Copilot, 'cap' to CapCut.
   it.each(corpus.filter(([, , kind]) => kind !== 'ask'))('stays put while %s is typed', (line, _, kind, to) => {
     let shown = false
     for (let n = 3; n <= line.length; n++) {
       const c = read(line.slice(0, n))
-      const answers = ['clock', 'battery', 'temperature', 'clipboard', 'capture'].includes(c.kind)
+      const answers = ['clock', 'battery', 'temperature', 'usage', 'clipboard', 'capture'].includes(c.kind)
       if (c.kind === 'ask' || (answers && kind !== c.kind)) continue
       const where = `${line.slice(0, n)} → ${c.kind} ${target(c)}`
       expect(c.kind, where).toBe(kind)

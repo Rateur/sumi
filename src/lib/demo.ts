@@ -7,6 +7,7 @@ import type { Player } from './music'
 import type { Battery, Device, Power } from './power'
 import type { Privacy, PrivacyApp } from './privacy'
 import type { Part } from './thermal'
+import type { Load } from './usage'
 import { ended, isTimer, order, pause, resume } from './timers'
 import type { Forecast } from './weather'
 
@@ -131,6 +132,10 @@ const PARTS: Part[] = [
   { name: 'Samsung SSD 990 EVO Plus 1TB', kind: 'drive', celsius: 54, warning: 81 },
   { name: 'SAMSUNG MZVL21T0HCLR-00BH1', kind: 'drive', celsius: 48, warning: 81 },
 ]
+
+// A second of that laptop's usage, which the demo keeps: 12 % of its processor, 9.8 of its 32 GB, its graphics card
+// at 37 %, a drive at 3 % and 1.2 Mbit/s on its Wi-Fi.
+const LOAD: Load = { cpu: 12, memory: [10_522_669_056, 34_157_150_208], gpu: 37, disk: 3, network: [1_200_000, 866_700_000] }
 
 // Open-Meteo's forecast for Lyon, recorded on 20 November 2026 at 21:15 there, cut to that day's hours. The demo
 // answers from it and never touches the network: Paris gets that morning, with rain at 14 h, and Oslo a clear night.
@@ -270,7 +275,7 @@ const KEYS: Record<string, string> = {
  bar's `batterie` and Enter do; 'one', 'three' and 'five' give it that many rings, 'mains' and 'saver' turn those on,
  'drain' takes the PC to 18 % and back, 'device-low' runs the controller low, 'jbl' connects a speaker without a level, 'late' connects it with the level
  it gives 8 s later, and 'unknown' adds it to the panel. Shift+H runs the graphics card hot ('hot'), and Shift+T opens
- the gauges panel with the PC's temperatures ('temperatures'), as the bar's `température` and Enter do. `météo Lyon`, `Paris` or `Oslo` in the bar answers from
+ the gauges panel with the PC's usage and temperatures ('temperatures'), as the bar's `température` and Enter do. `météo Lyon`, `Paris` or `Oslo` in the bar answers from
  recorded forecasts, never the network; 'weather' shows Lyon's peek without the bar, and 'offline' cuts the network or
  brings it back. Shift+V opens the clipboard history in the bar, as Win+Alt+V does ('clipboard'), on a stand-in of
  twelve items, and Shift+F forgets its yes ('forget'): the next Shift+V asks for it, and the yes keeps only the first.
@@ -304,6 +309,7 @@ export function demo(island: {
   battery: Battery | undefined
   gauges: () => void
   thermal: Part[] | undefined
+  load: Load
   forecast: (city: string) => void
   shortcut: string | undefined
   lookup: (url: string) => Promise<unknown>
@@ -410,6 +416,7 @@ export function demo(island: {
     island.claudeApp = true
     island.battery = SETS.three
     island.thermal = PARTS
+    island.load = LOAD
     island.shortcut = (new URLSearchParams(location.search).get('shortcut') ?? 'Win+Alt+S') || undefined
     island.lookup = recorded
     island.kept = COPIED

@@ -142,9 +142,11 @@
     opens as readable,
     readOut as readTemperatures,
     said as hotSaid,
+    title as heatTitle,
     type Hot,
     type Part,
   } from './lib/thermal'
+  import { meters, readOut as readUsage, title as usageTitle, type Load } from './lib/usage'
   import { WORDS, announce, keysOf } from './lib/welcome'
   import { langFor, type Settings, type View as SettingsView } from './lib/settings'
   import {
@@ -270,6 +272,10 @@
   let hot = $state<Hot | null>(null)
   // The panel's rows, worked out again only when a read or the line changes: not as the cursor rests on the panel.
   const readings = $derived(thermal ? gauges(thermal, hot, lang) : [])
+  // The usage the bar sampled from Rust as it opened, then each second's while the gauges panel is open, and its
+  // rows, which sit beside the temperatures'.
+  let load = $state<Load>()
+  const metered = $derived(load ? meters(load, lang) : [])
   // The weather, asked in the bar only. The yes and `here`, the city last found, are kept by Rust across restarts until
   // the tray's forget. `asking` is the bar's consent question, `sky` the peek.
   let consented = false
@@ -368,7 +374,10 @@
       blank,
       power,
       batteries: panel === 'batteries' && battery ? panelSize(items(battery, lang), grown) : undefined,
-      gauges: panel === 'gauges' && thermal ? gaugesSize(thermal.length) : undefined,
+      gauges:
+        panel === 'gauges' && (metered.length || readings.length)
+          ? gaugesSize(metered.length, readings.length)
+          : undefined,
     }),
   )
   // While the bar and its answer hold the island, what had it waits in the bubble. The welcome keeps the island
@@ -399,6 +408,7 @@
               now: now.getTime(),
               battery,
               parts: thermal,
+              load,
               city: here?.name,
             }),
   )
@@ -433,7 +443,7 @@
       capture: name && view.name === 'capture' ? view.step : undefined,
       power: name && view.name === 'power' ? view.power : undefined,
       batteries: name && 'batteries' in view ? battery : undefined,
-      gauges: name && 'gauges' in view ? thermal : undefined,
+      gauges: name && 'gauges' in view,
     }
   })
 
@@ -2097,7 +2107,20 @@
     invoke<Part[]>('temperatures')
       .then((read) => (thermal = read))
       .catch(console.error)
+    // The usage changes from one second to the next: the last bar's is no answer.
+    load = undefined
   }
+
+  // The usage is sampled once a line asks for it, not as every bar opens: it's half a second of Windows' counters.
+  let sampling = false
+  $effect(() => {
+    if (!barOpen || load || sampling || !options.some((choice) => choice.kind === 'usage')) return
+    sampling = true
+    invoke<Load>('usage_sample')
+      .then((read) => (load = read))
+      .catch(console.error)
+      .finally(() => (sampling = false))
+  })
 
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
   // opening: that one takes it.
@@ -2166,7 +2189,7 @@
     else if (choice.kind === 'resume') edit(choice.id, (a) => resume(a, t))
     else if (choice.kind === 'stop') dismiss(choice.id)
     else if (choice.kind === 'battery') openBatteries(true)
-    else if (choice.kind === 'temperature') openGauges()
+    else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges()
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2573,9 +2596,10 @@
     invoke('battery_ask').catch(console.error)
   }
 
-  // The gauges panel opens from the bar's « température » and from a click on the hot peek, whose part it shows until
-  // Rust's read comes. A screen reader hears that read. Nothing in it takes the focus: the bar gives it back, and Esc
-  // still closes it.
+  // The gauges panel opens from the bar's « température » or « processeur », and from a click on the hot peek, whose
+  // part it shows until Rust's read comes; the usage waits there for its first second, as the last sample may be old.
+  // A screen reader hears what is read by then. Nothing in it takes the focus: the bar gives it back, and Esc still
+  // closes it.
   function openGauges(heat?: Part) {
     clearTimeout(powerTimer)
     retuck = undefined
@@ -2584,8 +2608,11 @@
     panel = 'gauges'
     expanded = true
     if (heat && !thermal) thermal = [heat]
+    if (heat && tauri) load = undefined
     const say = () => {
-      if (thermal && panel === 'gauges') spoken = readTemperatures(readings, lang)
+      if (panel !== 'gauges') return
+      const usage = metered.length ? [readUsage(metered, lang)] : []
+      spoken = [...usage, ...(readings.length ? [readTemperatures(readings, lang)] : [])].join(' ')
     }
     if (!tauri) return say()
     invoke<Part[]>('temperatures')
@@ -2595,6 +2622,18 @@
       })
       .catch(console.error)
   }
+
+  // The usage, live while the gauges panel is open: Rust samples it each second, and stops as the panel closes.
+  const live = $derived(panel === 'gauges')
+  $effect(() => {
+    if (!tauri || !live) return
+    invoke('usage', { open: true }).catch(console.error)
+    const stop = listen<Load>('usage://tick', ({ payload }) => (load = payload))
+    return () => {
+      invoke('usage', { open: false }).catch(console.error)
+      stop.then((unlisten) => unlisten())
+    }
+  })
 
   // A click on a ring grows it to its detail; on the grown one, or Esc, it goes back. "+N" is no button.
   function pick(id: string) {
@@ -2775,6 +2814,9 @@
         },
         set thermal(next) {
           thermal = next
+        },
+        set load(next: Load) {
+          load = next
         },
         set shortcut(next: string | undefined) {
           shortcut = next
@@ -3436,7 +3478,15 @@
       <Batteries battery={parts.batteries} {grown} {lang} {reduced} keys={focused} {exit} onpick={pick} />
     {/if}
     {#if parts.gauges}
-      <Gauges rows={readings} label="Temperatures" {reduced} {enter} {exit} />
+      <Gauges
+        columns={[
+          { id: 'usage', label: usageTitle(lang), rows: metered },
+          { id: 'heat', label: heatTitle(lang), rows: readings },
+        ]}
+        {reduced}
+        {enter}
+        {exit}
+      />
     {/if}
     {#if parts.welcome === 'hello'}
       <span class="greet" in:enter out:exit>{WORDS[lang].hello}</span>

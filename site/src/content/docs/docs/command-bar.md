@@ -11,14 +11,15 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify` or `open the settings`. A missing accent is fine, and after a verb, a typo too.
 - **The time or the date**: `what time is it` or `what's the date`. The chip gives the answer, and Enter shows it in the island with the date.
 - **The battery**: `battery` or `battery level`, or just its start, `bat`. The chip gives the level, where the power comes from and your connected devices, and Enter opens the batteries panel. See [Battery](../battery/).
-- **The temperatures**: `temperature`, `temp` or `heat`, or just their start, `tem` or `hea`. The chip gives each part, such as `GPU 57 °C · SSD 54 °C`, and Enter opens the temperatures panel. See [Temperatures](../temperatures/).
+- **The usage**: `cpu`, `gpu`, `ram` or `memory`, `disk`, `network`, or `usage`, `perf` or `system` for the processor and the memory. The chip gives the figure, such as `CPU 12 % · Memory 9.8 / 32 GB`, and Enter opens the usage and temperatures panel, live. See [Usage and temperatures](../temperatures/).
+- **The temperatures**: `temperature`, `temp` or `heat`, or just their start, `tem` or `hea`. The chip gives each part, such as `GPU 57 °C · SSD 54 °C`, and Enter opens the same panel. See [Usage and temperatures](../temperatures/).
 - **The weather**: `weather in Paris`, `weather Paris tomorrow`, or `weather` alone for the city you last asked for. The first time, the bar asks before anything is sent. See [Weather](../weather/).
 - **The clipboard history**: `clipboard`, `clipboard history`, or in French `presse-papiers` or `historique`. Enter opens the list in the bar, as `Win+Alt+V` does. See [Clipboard history](../clipboard/).
 - **The capture**: `capture`, `eyedropper` or `color picker`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
 - **Sumi's settings**: `settings` or `sumi settings`. Tab moves to Windows' Settings app. See [Settings](../settings/).
 - **A question**: anything else goes to Claude. Name an assistant first to pick another: `ask chatgpt …`, `gemini …`, `perplexity …`, or `search …` for the search engine.
 
-A word alone of three letters or more on its way to one of the bar's own words gives its answer: `bat` the batteries, `tem` the temperatures, `tim` the time, `dat` the date, `weat` the weather, `clip` the clipboard history, `cap` the capture. An app it also starts comes next on Tab.
+A word alone of three letters or more on its way to one of the bar's own words gives its answer: `bat` the batteries, `tem` the temperatures, `proc` the usage, `tim` the time, `dat` the date, `weat` the weather, `clip` the clipboard history, `cap` the capture. An app it also starts comes next on Tab.
 
 Write as you speak: around a verb, `please`, `can you` or `hey Sumi` change nothing, and neither does punctuation. `can you open Spotify please?` opens Spotify. A word alone opens an app only when one app starts that way. If two do, such as `disco` for Discord and Disco Elysium, the chip asks Claude and Tab offers both. A verb said in the negative, such as `don't open Spotify`, is a question.
 
@@ -42,7 +43,7 @@ Sumi sends nothing, except the weather once you allow it: the city goes to Open-
 
 ## Limits
 
-- One thing per line: a timer, an app, the time, the battery, the temperatures, the weather, the clipboard history, the capture or a question.
+- One thing per line: a timer, an app, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture or a question.
 - The start of a word that could still become a question or one of the bar's own words, such as `what` or `time`, opens no app by itself. Type the full name: `whatsapp`.
 - An app installed in the last few minutes may only show up the next time you open the bar.
 - While the island is hidden in fullscreen, the shortcut does nothing.
