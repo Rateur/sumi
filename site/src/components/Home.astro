@@ -351,6 +351,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 
 		<script>
 			import { inkWater } from '../scripts/fluid';
+			import { bloom } from '../scripts/bloom';
 			import { formatTime, msUntilNextMinute } from '../../../src/lib/clock';
 
 			const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -743,6 +744,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 			const water = document.querySelector<HTMLElement>('.ink');
 			const waterCanvas = document.querySelector<HTMLCanvasElement>('.ink-water');
 			if (water && waterCanvas) inkWater(water, waterCanvas, reduce);
+			bloom(document.querySelectorAll<HTMLElement>('.btn, .nav-download'), reduce);
 		</script>
 	</body>
 </html>
@@ -781,6 +783,18 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 	}
 	a {
 		color: inherit;
+	}
+	/* Selected text is paper on ink, and ink on paper over the dark parts. The ink water's text inverts what is under
+	   it, so its selection is set the other way round. */
+	::selection {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.nav ::selection,
+	.end ::selection,
+	.ink-body ::selection {
+		background: var(--paper);
+		color: var(--ink);
 	}
 	:focus-visible {
 		outline: 2px solid var(--ink);
@@ -1843,10 +1857,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 	.end-links a {
 		text-decoration: none;
 	}
-	.end-links a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
 	.legal span {
 		max-width: 70ch;
 	}
@@ -1860,6 +1870,44 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 	}
 	.legal a:hover {
 		color: #fff;
+	}
+	/* A brush stroke under the footer's links, drawn from the left on hover: pressed in, thinner, then a dry tail. Only
+	   here: each hover still costs Chrome about ten frames on the main thread, too many for a list you sweep past. */
+	.end-links a,
+	.legal a {
+		position: relative;
+	}
+	.end-links a::after,
+	.legal a::after {
+		content: '';
+		position: absolute;
+		left: -0.06em;
+		right: -0.1em;
+		bottom: -0.16em;
+		height: 0.2em;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath fill='%23f4f1ea' d='M3 6.2C2.6 3.4 4.6 1.6 8.4 1.9C40 2.6 90 3 140 3.5C175 3.9 205 4.6 238 6.4C205 7.6 175 8.4 140 8.9C90 9.6 40 10.2 8.6 10.6C4.6 10.9 3.3 8.9 3 6.2Z'/%3E%3C/svg%3E")
+			0 0 / 100% 100% no-repeat;
+		pointer-events: none;
+		transform-origin: 0 50%;
+		opacity: 0;
+		transition: opacity var(--exit);
+	}
+	/* Drawn with a scale, which Chrome runs off the main thread, and drawn again at each hover. A tapped link gets none. */
+	@media (hover: hover) {
+		.end-links a:is(:hover, :focus-visible)::after,
+		.legal a:is(:hover, :focus-visible)::after {
+			opacity: 1;
+			transition: none;
+			animation: draw 300ms var(--settle);
+		}
+		.legal a:is(:hover, :focus-visible) {
+			text-decoration: none;
+		}
+	}
+	@keyframes draw {
+		from {
+			scale: 0 1;
+		}
 	}
 	.legal {
 		display: flex;
@@ -2162,6 +2210,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 		}
 		.nav:hover:not(.open) {
 			scale: none;
+		}
+		/* No ink spreads in Download: the press shows as a still tone. */
+		.btn:active,
+		.nav-download:active {
+			background: var(--paper-2);
 		}
 		/* The steps don't play: the three are read as one sentence. */
 		.steps {

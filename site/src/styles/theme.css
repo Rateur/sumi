@@ -38,6 +38,18 @@ body {
 	font-optical-sizing: auto;
 }
 
+/* Selected text is paper on ink, and ink on paper over the dark parts. */
+::selection {
+	background: #0b0b0f;
+	color: #f4f1ea;
+}
+.island ::selection,
+.starlight-aside ::selection,
+.sidebar-content a[aria-current='page'] ::selection {
+	background: #f4f1ea;
+	color: #0b0b0f;
+}
+
 /* Titles */
 .content-panel h1#_top {
 	font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem);
@@ -129,6 +141,74 @@ body {
 .pagination-links a:hover {
 	scale: 1.02;
 }
+/* A brush stroke under the page's name, drawn from the left on hover: pressed in, thinner, then a dry tail. With a
+   scale, which Chrome runs off the main thread; only on these two links, as each hover still costs about ten frames. */
+.pagination-links .link-title {
+	position: relative;
+}
+.pagination-links .link-title::after {
+	content: '';
+	position: absolute;
+	left: -0.06em;
+	right: -0.1em;
+	bottom: -0.1em;
+	height: 0.2em;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath fill='%230b0b0f' d='M3 6.2C2.6 3.4 4.6 1.6 8.4 1.9C40 2.6 90 3 140 3.5C175 3.9 205 4.6 238 6.4C205 7.6 175 8.4 140 8.9C90 9.6 40 10.2 8.6 10.6C4.6 10.9 3.3 8.9 3 6.2Z'/%3E%3C/svg%3E")
+		0 0 / 100% 100% no-repeat;
+	pointer-events: none;
+	transform-origin: 0 50%;
+	opacity: 0;
+	transition: opacity var(--exit);
+}
+@media (hover: hover) {
+	.pagination-links a:is(:hover, :focus-visible) .link-title::after {
+		opacity: 1;
+		transition: none;
+	}
+}
+
+/* Copy, in ink: Expressive Code's button is a round drop and says "Copied" in an ink pill, as the island would. Its
+   colours are its own variables, set on the button so nothing else in the block changes. */
+.sl-markdown-content .expressive-code .copy {
+	--ec-frm-tooltipSuccessBg: #0b0b0f;
+	--ec-frm-tooltipSuccessFg: #f4f1ea;
+	align-items: center;
+}
+.sl-markdown-content .expressive-code .copy button {
+	--ec-frm-inlBtnBg: transparent;
+	--ec-frm-inlBtnBgIdleOpa: 1;
+	--ec-frm-inlBtnBgHoverOrFocusOpa: 1;
+	--ec-frm-inlBtnBgActOpa: 1;
+	--ec-frm-inlBtnBrdOpa: 0;
+	--ec-frm-inlBtnFg: #f4f1ea;
+	border-radius: 50%;
+	background: #0b0b0f;
+	transition: opacity 0.2s;
+}
+/* Shown whole where Expressive Code shows it at three quarters: grey ink would not match its pill. These outrank its
+   own rules; `!important` would keep the fade off the compositor. */
+@media (hover: none) {
+	.sl-markdown-content .expressive-code .copy button {
+		opacity: 1;
+	}
+}
+@media (hover: hover) {
+	.sl-markdown-content .expressive-code .frame:is(:hover, :focus-within:has(:focus-visible)) .copy button:not(:hover),
+	.sl-markdown-content .expressive-code .frame .copy:has(.feedback.show) button:not(:hover) {
+		opacity: 1;
+	}
+}
+.sl-markdown-content .expressive-code .copy .feedback {
+	padding: 0.25rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.875rem;
+	font-weight: 500;
+	transform: none;
+	transition: opacity 120ms;
+}
+.sl-markdown-content .expressive-code .copy .feedback::after {
+	display: none;
+}
 
 /* On this page */
 starlight-toc a[aria-current='true'] {
@@ -150,6 +230,85 @@ starlight-menu-button button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	@media (hover: hover) {
+		.pagination-links a:is(:hover, :focus-visible) .link-title::after {
+			animation: draw 300ms var(--settle);
+		}
+	}
+	@keyframes draw {
+		from {
+			scale: 0 1;
+		}
+	}
+
+	/* Copied: a bead drops from the button on a neck, as the app's capture result leaves the island, and goes back up
+	   once the pill has shown for 1.5 s (the bubble's split and merge springs, set by the header). The button's empty
+	   div holds both, inside the button at rest. Transforms only: a goo filter compiles GPU shaders on its first run. */
+	.sl-markdown-content .expressive-code .copy button {
+		transition:
+			opacity 0.2s,
+			scale var(--release);
+	}
+	.sl-markdown-content .expressive-code .copy button:active {
+		scale: var(--press-scale);
+		transition:
+			opacity 0.2s,
+			scale var(--press);
+	}
+	.sl-markdown-content .expressive-code .copy button div::before,
+	.sl-markdown-content .expressive-code .copy button div::after {
+		content: '';
+		position: absolute;
+		background: #0b0b0f;
+		transition:
+			translate var(--merge),
+			scale var(--merge);
+	}
+	/* The neck: concave, like the logo's, stretched down from the button's centre. */
+	.sl-markdown-content .expressive-code .copy button div::before {
+		left: calc(50% - 7px);
+		top: 50%;
+		width: 14px;
+		height: 23px;
+		transform-origin: 50% 0;
+		scale: 1 0;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 23'%3E%3Cpath d='M0 0H14V11C14 13.5 10.5 15 9.5 17.5C9.6 19.5 10.5 21 11 23H3C3.5 21 4.4 19.5 4.5 17.5C3.5 15 0 13.5 0 11Z'/%3E%3C/svg%3E")
+			0 0 / 100% 100%;
+	}
+	.sl-markdown-content .expressive-code .copy button div::after {
+		left: calc(50% - 6px);
+		top: calc(50% - 6px);
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		scale: 0.4;
+	}
+	.sl-markdown-content .expressive-code .copy:has(.feedback.show) button div::before {
+		scale: 1 1;
+		transition: scale var(--split);
+	}
+	.sl-markdown-content .expressive-code .copy:has(.feedback.show) button div::after {
+		translate: 0 23px;
+		scale: 1;
+		transition:
+			translate var(--split),
+			scale var(--split-r);
+	}
+	/* The pill comes in as content does in the island, without the blur, and leaves with a quick fade once the bead is
+	   back up. Its opacity stays a transition both ways: Chrome starts none on a property an ending animation holds. */
+	.sl-markdown-content .expressive-code .copy .feedback {
+		transition: opacity var(--exit) 380ms;
+	}
+	.sl-markdown-content .expressive-code .copy .feedback.show {
+		transition: opacity var(--enter) var(--enter-delay);
+		animation: copied var(--enter) var(--enter-delay) both;
+	}
+	@keyframes copied {
+		from {
+			scale: var(--enter-scale);
+		}
+	}
+
 	.sl-markdown-content > * {
 		animation: rise 0.7s var(--settle) both;
 	}
