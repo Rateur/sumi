@@ -27,6 +27,8 @@ const og = new URL(`${base}og.png`, Astro.site).href;
 // app reads from the cover.
 const song = new URLSearchParams({ title: 'West Lake', artist: 'Ink & Gold', art: cover.src, color: '#c6ab95' });
 const island = `${base}island/index.html?lang=${lang}`;
+// The app's own settings window, from the same build, in the browser: its choices stay in the page.
+const settings = `${base}island/settings.html?lang=${lang}`;
 // The roadmap's done steps fold into one line that lists their versions; the later ones go without a number, and the
 // README, in the page's language, has the whole list.
 const doneTags = [...new Set(t.roadmap.flatMap((r) => (r.group === 'done' ? [r.tag] : [])))];
@@ -169,6 +171,18 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 				</div>
 			</section>
 
+			<section class="tune wrap" aria-labelledby="tune-title">
+				<h2 id="tune-title" class="h2" data-reveal>{t.tuneTitle}</h2>
+				<p class="keys" data-reveal style="--d: 1">{t.tuneLine}</p>
+				<div class="tune-stage" data-reveal style="--d: 2">
+					<Image class="scene-wall" src={painting} alt="" widths={[960, 1600, 2400]} sizes="100vw" />
+					<div class="tune-window">
+						<iframe src={settings} title={t.tuneFrame} loading="lazy"></iframe>
+					</div>
+				</div>
+				<p class="ask-note" data-reveal style="--d: 3">{t.tuneNote}</p>
+			</section>
+
 			<section class="roadmap wrap" id="roadmap" aria-labelledby="roadmap-title">
 				<h2 id="roadmap-title" class="h2" data-reveal>{t.roadmapTitle}</h2>
 				<div class="rm-groups">
@@ -270,32 +284,24 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 									<span class="rm-copy"><strong>{t.roadmap[14].title}</strong><span>{t.roadmap[14].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[14].tag}</span>
 								</li>
+								<li class="rm-row" data-reveal>
+									<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
+										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.2 4.2-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-2.8-6.8-6-11z"></path></svg>
+										<span class="rm-more rm-dim">{t.roadmap[15].title}</span>
+									</span>
+									<span class="rm-copy"><strong>{t.roadmap[15].title}</strong><span>{t.roadmap[15].text}</span></span>
+									<span class="rm-tag rm-done">{t.roadmap[15].tag}</span>
+								</li>
+								<li class="rm-row" data-reveal>
+									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type="12*7" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-copy"><strong>{t.roadmap[16].title}</strong><span>{t.roadmap[16].text}</span></span>
+									<span class="rm-tag rm-done">{t.roadmap[16].tag}</span>
+								</li>
 							</ol>
 						</details>
 					</div>
 					<div class="rm-group rm-g-now">
 						<h3 class="rm-h" data-reveal>{t.groups.now}</h3>
-						<ol class="rm">
-							<li class="rm-row" data-reveal>
-								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3.2 4.2-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-2.8-6.8-6-11z"></path></svg>
-									<span class="rm-more rm-dim">{t.roadmap[15].title}</span>
-								</span>
-								<span class="rm-copy"><strong>{t.roadmap[15].title}</strong><span>{t.roadmap[15].text}</span></span>
-								<span class="rm-tag rm-next">{t.roadmap[15].tag}</span>
-							</li>
-							<li class="rm-row" data-reveal>
-								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"></path></svg>
-									<span class="rm-more rm-dim">{t.roadmap[16].title}</span>
-								</span>
-								<span class="rm-copy"><strong>{t.roadmap[16].title}</strong><span>{t.roadmap[16].text}</span></span>
-								<span class="rm-tag rm-next">{t.roadmap[16].tag}</span>
-							</li>
-						</ol>
-					</div>
-					<div class="rm-group rm-g-next">
-						<h3 class="rm-h" data-reveal>{t.groups.next}</h3>
 						<ol class="rm">
 							<li class="rm-row" data-reveal>
 								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
@@ -305,6 +311,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 								<span class="rm-copy"><strong>{t.roadmap[17].title}</strong><span>{t.roadmap[17].text}</span></span>
 								<span class="rm-tag rm-next">{t.roadmap[17].tag}</span>
 							</li>
+						</ol>
+					</div>
+					<div class="rm-group rm-g-next">
+						<h3 class="rm-h" data-reveal>{t.groups.next}</h3>
+						<ol class="rm">
 							<li class="rm-row" data-reveal>
 								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
 									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
@@ -680,6 +691,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 				entries.forEach((e) => (e.target as HTMLElement).style.setProperty('--fit', String(e.contentRect.width / 480))),
 			);
 			document.querySelectorAll('.fits').forEach((el) => fits.observe(el));
+			// The settings window keeps its 880 × 600 and scales down to a narrower page, never up.
+			const windows = new ResizeObserver((entries) =>
+				entries.forEach((e) => (e.target as HTMLElement).style.setProperty('--win', String(Math.min(1, e.contentRect.width / 880)))),
+			);
+			document.querySelectorAll('.tune-window').forEach((el) => windows.observe(el));
 
 			// The command bar, played once by the app's own island when it comes into view: an app, a timer, a question.
 			// It rests on the question and the chip that answers it, as it does with reduced motion. It holds still under
@@ -1318,6 +1334,36 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 		max-width: 34ch;
 		margin: 10px 0 0;
 		text-wrap: balance;
+	}
+	/* The settings window, the app's own, on the painting as on a desktop: at its 880 × 600, scaled down to fit. */
+	.tune-stage {
+		position: relative;
+		overflow: hidden;
+		margin-top: 48px;
+		padding: clamp(16px, 6vw, 72px) clamp(12px, 5vw, 64px);
+		border-radius: 24px;
+		background: var(--paper-2);
+	}
+	.tune-window {
+		position: relative;
+		max-width: 880px;
+		height: calc(600px * var(--win, 1));
+		margin-inline: auto;
+	}
+	.tune-window iframe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 880px;
+		height: 600px;
+		border: 0;
+		border-radius: 8px;
+		scale: var(--win, 1);
+		transform-origin: 0 0;
+		color-scheme: normal;
+		box-shadow:
+			0 30px 70px rgb(11 11 15 / 0.26),
+			0 3px 10px rgb(11 11 15 / 0.12);
 	}
 	/* A screen's top edge, played by the app's own island at its size: the island stays centred, the line flush with
 	   the edge. The frame is wider than the screen and lets the cursor through. */

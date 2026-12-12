@@ -8,7 +8,9 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{
+    AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
 
 use crate::{apps, bar, clipboard, island, power, startup, thermal, weather};
 
@@ -329,33 +331,44 @@ pub fn settings_record(app: AppHandle, recording: bool) {
     }
 }
 
-/// Opens the window from the command bar or `Ctrl+,`, which let the focus go to it, or gives it back if it can't open.
-/// Async: a window built in a command that isn't deadlocks on Windows.
+/// Opens the window from the command bar, `Ctrl+,` or the welcome's news, which let the focus go to it, on `page` when
+/// one is given, or gives the focus back if it can't open. Async: a window built in a command that isn't deadlocks on
+/// Windows.
 #[tauri::command]
-pub async fn settings_open(window: WebviewWindow) {
+pub async fn settings_open(window: WebviewWindow, page: Option<String>) {
     bar::let_go(&window);
-    if !open(window.app_handle()) {
+    if !open(window.app_handle(), page.as_deref()) {
         bar::give_back(&window);
     }
 }
 
 /// Shows the window, or builds it from tauri.conf.json, where it isn't created at start. Closed, it is gone: nothing
-/// of it stays in memory. False when it can't open.
-pub fn open(app: &AppHandle) -> bool {
+/// of it stays in memory. False when it can't open. A `page` of lowercase letters is the one it shows: in the URL's
+/// fragment when it is built, and through settings://page when it is already open.
+pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
+    let page = page
+        .filter(|p| !p.is_empty() && p.len() <= 16 && p.bytes().all(|b| b.is_ascii_lowercase()));
     if let Some(window) = app.get_webview_window("settings") {
+        if let Some(page) = page {
+            let _ = window.emit("settings://page", page);
+        }
         let _ = window.unminimize();
         return window.set_focus().is_ok();
     }
-    let Some(config) = app
+    let Some(mut config) = app
         .config()
         .app
         .windows
         .iter()
         .find(|w| w.label == "settings")
+        .cloned()
     else {
         return false;
     };
-    let Ok(window) = WebviewWindowBuilder::from_config(app, config).and_then(|b| b.build()) else {
+    if let (Some(page), WebviewUrl::App(path)) = (page, &config.url) {
+        config.url = WebviewUrl::App(format!("{}#{page}", path.display()).into());
+    }
+    let Ok(window) = WebviewWindowBuilder::from_config(app, &config).and_then(|b| b.build()) else {
         return false;
     };
     // Closed while it recorded a shortcut, the shortcuts come back.

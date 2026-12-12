@@ -16,13 +16,13 @@ export function side(screen: Screen, main: Screen): 'left' | 'right' | 'upper' |
   return y < my ? 'upper' : 'lower'
 }
 
-/** A screen as the card names it: the main one as such, another by its own name or else by where it is, then its size. */
-export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): string {
+/** A screen as the card names it: the main one as such, another by its own name or else by where it is, and its size. */
+export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): [string, string] {
   const words = WORDS[lang].screens
   const main = screens.find((s) => s.main) ?? screens[0]
   const [left, top, right, bottom] = screen.bounds
   const name = screen === main ? words.main : screen.name || words[side(screen, main)]
-  return `${name}, ${right - left} × ${bottom - top}`
+  return [name, `${right - left} × ${bottom - top}`]
 }
 
 /**
@@ -92,17 +92,25 @@ export function recorded(
   return [...held.filter(Boolean), key].join('+')
 }
 
-/** The rail's glyphs, and the units each is drawn on: the clipboard's and the weather's are the island's own. */
+/** The nav's glyphs, and the units each is drawn on: the clipboard's and the weather's are the island's own. */
 export const GLYPHS = {
   general: [SLIDERS, 16],
   activities: ['M4 3.5h8M5 7.5h6a2.5 2.5 0 0 1 0 5H5a2.5 2.5 0 0 1 0-5z', 16],
   command: ['M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.5 10.5l3 3', 16],
   clipboard: [ITEMS.clip, 16],
   weather: [DRAWINGS.cloud, 24],
+  news: ['M8 2.3c2.3 3 4.2 5.4 4.2 7.6a4.2 4.2 0 0 1-8.4 0c0-2.2 1.9-4.6 4.2-7.6z', 16],
   about: ['M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8 7.5v3.5M8 5.2v.1', 16],
 } as const satisfies Record<string, readonly [string, number]>
 
 export type Page = keyof typeof GLYPHS
+
+/** The release the What's new page tells, and what it brings, each shown on the island above it. */
+export const NEWS = { release: '0.13', items: ['ink', 'calc'] } as const
+
+/** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
+export const CAPTURE =
+  'M3 5.5V4a1 1 0 0 1 1-1h1.5M10.5 3H12a1 1 0 0 1 1 1v1.5M13 10.5V12a1 1 0 0 1-1 1h-1.5M5.5 13H4a1 1 0 0 1-1-1v-1.5M8 6.2v3.6M6.2 8h3.6'
 
 export const WORDS = {
   en: {
@@ -113,6 +121,7 @@ export const WORDS = {
       command: 'Command bar',
       clipboard: 'Clipboard',
       weather: 'Weather',
+      news: 'What’s new',
       about: 'About',
     },
     minimize: 'Minimize',
@@ -122,6 +131,7 @@ export const WORDS = {
     languages: { system: 'System', en: 'English', fr: 'Français' },
     screen: 'Screen',
     mapMain: 'Main',
+    hello: 'Hello',
     screens: {
       main: 'Main screen',
       left: 'Left screen',
@@ -155,6 +165,7 @@ export const WORDS = {
     hotFor: 'Recommended: the limit each part gives, or 85 °C for a graphics card and 70 °C for a drive.',
     recommended: 'Recommended',
     shortcuts: 'Shortcuts',
+    bar: 'Timer, app, question…',
     which: { bar: 'Open the command bar', clipboard: 'Clipboard history', capture: 'Capture' },
     none: 'None',
     press: 'Press keys',
@@ -169,12 +180,23 @@ export const WORDS = {
     clear: 'Clear',
     clearAll: 'Clear the history',
     cleared: 'Deletes every item.',
+    sample: 'Meeting Thursday at 2 pm, map room',
     format: 'Colour format',
     formatFor: 'For a colour you click during a capture.',
     city: 'Your city and your yes',
     kept: 'Kept on this PC, encrypted.',
     nothing: 'Nothing kept.',
     forget: 'Forget',
+    news: {
+      title: (release: string) => `New in ${release}`,
+      start: 'Getting started',
+      try: 'Try it',
+      items: {
+        ink: ['Settings in ink', 'Each page shows on the island what it changes, and the ink follows your choices.'],
+        calc: ['Calculations in the bar', 'Type 12*7 or 5 km in mi: the answer shows, Enter copies it. Start with large to see it in big type.'],
+      },
+      sum: '5 km in mi',
+    },
     licence: 'Free and open source, MIT licence.',
     code: 'Source code',
     bug: 'Report a bug',
@@ -191,6 +213,7 @@ export const WORDS = {
       command: 'Barre de commande',
       clipboard: 'Presse-papiers',
       weather: 'Météo',
+      news: 'Nouveautés',
       about: 'À propos',
     },
     minimize: 'Réduire',
@@ -200,6 +223,7 @@ export const WORDS = {
     languages: { system: 'Système', en: 'English', fr: 'Français' },
     screen: 'Écran',
     mapMain: 'Principal',
+    hello: 'Bonjour',
     screens: {
       main: 'Écran principal',
       left: 'Écran de gauche',
@@ -233,6 +257,7 @@ export const WORDS = {
     hotFor: 'Recommandé : la limite que donne chaque pièce, ou 85 °C pour une carte graphique et 70 °C pour un SSD.',
     recommended: 'Recommandé',
     shortcuts: 'Raccourcis',
+    bar: 'Minuteur, app, question…',
     which: { bar: 'Ouvrir la barre de commande', clipboard: 'Historique du presse-papiers', capture: 'Capture' },
     none: 'Aucun',
     press: 'Appuyez sur les touches',
@@ -247,12 +272,23 @@ export const WORDS = {
     clear: 'Effacer',
     clearAll: 'Effacer l’historique',
     cleared: 'Supprime tous les éléments.',
+    sample: 'Rendez-vous jeudi à 14 h, salle des cartes',
     format: 'Format des couleurs',
     formatFor: 'Pour une couleur cliquée pendant une capture.',
     city: 'Votre ville et votre accord',
     kept: 'Gardés sur ce PC, chiffrés.',
     nothing: 'Rien n’est gardé.',
     forget: 'Oublier',
+    news: {
+      title: (release: string) => `Nouveautés de la ${release}`,
+      start: 'Prise en main',
+      try: 'Essayer',
+      items: {
+        ink: ['Des réglages à l’encre', 'Chaque page montre sur l’île ce qu’elle change, et l’encre suit vos choix.'],
+        calc: ['Des calculs dans la barre', 'Tapez 12*7 ou 5 km en mi : la réponse s’affiche, Entrée la copie. Commencez par grand pour la voir en très gros.'],
+      },
+      sum: '5 km en mi',
+    },
     licence: 'Gratuit et open source, licence MIT.',
     code: 'Code source',
     bug: 'Signaler un bug',

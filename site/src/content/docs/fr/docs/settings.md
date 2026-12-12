@@ -5,7 +5,7 @@ description: Choisissez la langue, l'écran, ce qui se range seul, le carillon d
 
 Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
 
-Avec un grand texte, la liste des pages se replie sur ses icônes. Posez le curseur sur une icône pour le nom de sa page.
+Les pages sont des icônes dans une pilule en haut ; la page ouverte dit son nom. Posez le curseur sur une autre icône pour le nom de sa page. Sous la pilule, l'île montre ce que change la page, et bouge quand vous le changez.
 
 ## Les ouvrir
 
@@ -44,6 +44,10 @@ Changez le raccourci de la barre de commande, de l'historique du presse-papiers 
 ## Météo
 
 **Oublier** efface votre accord et la dernière ville demandée, comme **Oublier la météo** dans le menu de l'icône. Voir [Météo](../weather/).
+
+## Nouveautés
+
+Ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les trois raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers ou la capture, comme le font ses touches. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
 
 ## À propos
 

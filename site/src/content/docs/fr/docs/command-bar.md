@@ -1,6 +1,6 @@
 ---
 title: Barre de commande
-description: Appuyez sur Win+Alt+S et tapez un minuteur, le nom d'une app ou une question.
+description: Appuyez sur Win+Alt+S et tapez un minuteur, un calcul, le nom d'une app ou une question.
 ---
 
 Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille à droite, puis appuyez sur Entrée. Appuyez à nouveau sur le raccourci ou sur Échap pour la refermer. Si une autre app l'utilise déjà, le raccourci est `Alt+Maj+S`. Vous pouvez en choisir un autre dans les [réglages](../settings/).
@@ -8,6 +8,9 @@ Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille
 ## Que taper
 
 - **Un minuteur** : `25m`, `90s`, `1h30`, `minuteur 10m` ou `mets un minuteur d'une demi-heure`. La barre se replie en minuteur : voir [Minuteurs](../timers/).
+- **Un calcul** : `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20 %` ou `15 % de 80`. La pastille donne la réponse, et Entrée la copie. La virgule sert de séparateur décimal, le point aussi.
+- **Une conversion** : un nombre, une unité, puis `en`, `in` ou `to` et une autre unité : `5 km en mi`, `100 °F en °C`, `2 h en min`, `1 Go en Mio`. Longueurs, masses, volumes, vitesses, durées, données, températures et surfaces. La pastille donne la réponse, et Entrée la copie avec son unité.
+- **En très gros** : `grand`, puis n'importe quoi : `grand 12*7` affiche 84 en très gros sur l'île, `grand quelle heure est-il` l'heure, et `grand` suivi d'un autre texte ce texte, pour qu'on le lise de loin. Un clic dessus, Échap ou un clic ailleurs le ferme.
 - **Une app** : son nom tel que le menu Démarrer l'affiche, comme `Discord`, ses quatre premières lettres ou plus, comme `disc`, ou un verbe et son nom, comme `lance spotify` ou `ouvre les paramètres`. Un accent oublié ne gêne pas, et après un verbe, une faute de frappe non plus.
 - **L'heure ou la date** : `quelle heure est-il` ou `on est quel jour`. La pastille donne la réponse, et Entrée l'affiche dans l'île avec la date.
 - **La batterie** : `batterie`, `autonomie` ou `niveau de batterie`, ou juste leur début, `bat`. La pastille donne le niveau, d'où vient le courant et vos appareils connectés, et Entrée ouvre le panneau des batteries. Voir [Batterie](../battery/).

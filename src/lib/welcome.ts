@@ -20,6 +20,12 @@ export const WORDS = {
   },
 } satisfies Record<Lang, Record<string, string>>
 
+/** The welcome's line after an update to another release: what's new in it, a click away. */
+export function newsLine(version: string, lang: Lang): string {
+  const release = version.split('.').slice(0, 2).join('.')
+  return lang === 'fr' ? `Nouveau dans Sumi ${release} : cliquez pour voir.` : `New in Sumi ${release}: click to see.`
+}
+
 /** The keycaps for the shortcut Rust registered, as `Win+Alt+S`, in the reader's language. None without a shortcut. */
 export function keysOf(shortcut: string | undefined, lang: Lang): string[] | undefined {
   return shortcut?.split('+').map((key) => (key === 'Shift' ? WORDS[lang].shift : key))

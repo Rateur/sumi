@@ -23,8 +23,8 @@
 
   /**
    * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a thermometer, a meter for the
-   * usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, or the timer's amber
-   * ring. `drawing` is a path on 16 units.
+   * usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, an equals sign for a
+   * sum, a letter for big type, or the timer's amber ring. `drawing` is a path on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -42,6 +42,8 @@
     if (choice.kind === 'settings') return { drawing: SLIDERS }
     if (choice.kind === 'temperature') return { drawing: THERMOMETER }
     if (choice.kind === 'usage') return { drawing: METER }
+    if (choice.kind === 'calc') return { drawing: 'M3.5 6h9M3.5 10h9' }
+    if (choice.kind === 'large') return { drawing: 'M3 13.5 8 2.5l5 11M4.8 9.5h6.4' }
     return {}
   }
 </script>
