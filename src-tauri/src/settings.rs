@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
-use crate::{apps, bar, clipboard, power, startup, weather};
+use crate::{apps, bar, clipboard, power, startup, thermal, weather};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
@@ -19,6 +19,8 @@ const NEXT: &str = "settings.json.tmp";
 const FILE_BYTES: u64 = 16 * 1024;
 /// The levels the low battery peek may fire at. Above 20 %, a ring wouldn't be red yet as it warned.
 const LOWS: [u8; 3] = [10, 15, power::LOW];
+/// The temperatures, in °C, the hot warning may fire at instead of each part's own (thermal.rs).
+const HOTS: [u8; 3] = [70, 80, 90];
 
 const CODE: &str = "https://github.com/Rateur/sumi";
 const BUG: &str = "https://github.com/Rateur/sumi/issues/new?template=bug_report.yml";
@@ -103,6 +105,10 @@ pub struct Settings {
     pub chime: bool,
     /// The battery level the low peek fires at, one of `LOWS` (power.rs).
     pub low: u8,
+    /// Whether the hot warning is on, and the temperature it fires at, one of `HOTS`, or `None` for each part's own
+    /// (thermal.rs).
+    pub heat: bool,
+    pub hot: Option<u8>,
 }
 
 impl Default for Settings {
@@ -114,6 +120,8 @@ impl Default for Settings {
             colour: Colour::default(),
             chime: true,
             low: power::LOW,
+            heat: true,
+            hot: None,
         }
     }
 }
@@ -126,12 +134,13 @@ impl Settings {
             .unwrap_or_default()
     }
 
-    /// A shortcut that doesn't read as one, or a battery level the window doesn't offer, goes back to its default
-    /// alone.
+    /// A shortcut that doesn't read as one, or a battery level or a temperature the window doesn't offer, goes back to
+    /// its default alone.
     fn checked(mut self) -> Self {
         if !LOWS.contains(&self.low) {
             self.low = power::LOW;
         }
+        self.hot = self.hot.filter(|hot| HOTS.contains(hot));
         for shortcut in self.shortcuts.each_mut() {
             if shortcut
                 .as_deref()
@@ -247,6 +256,7 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> View {
     if let Ok(dir) = app.path().app_data_dir() {
         let _ = settings.save(&dir);
     }
+    thermal::watch(&app, settings.heat);
     let _ = app.emit("settings://changed", &settings);
     view(&app)
 }
@@ -338,7 +348,7 @@ pub fn open(app: &AppHandle) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -358,7 +368,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
@@ -369,6 +379,8 @@ mod tests {
         assert_eq!(settings.colour, Colour::Hsl);
         assert!(!settings.chime);
         assert_eq!(settings.low, 10);
+        assert!(!settings.heat);
+        assert_eq!(settings.hot, Some(80));
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 
@@ -383,6 +395,8 @@ mod tests {
             r#"{"colour":42}"#,
             r#"{"low":-5}"#,
             r#"{"chime":"yes"}"#,
+            r#"{"hot":"own"}"#,
+            r#"{"heat":1}"#,
             "{\"language\":\"fr\"",
         ] {
             assert_eq!(
@@ -413,6 +427,20 @@ mod tests {
         for (low, kept) in [(10, 10), (15, 15), (20, 20), (5, 20), (30, 20), (0, 20)] {
             let text = format!(r#"{{"low":{low}}}"#);
             assert_eq!(Settings::parse(text.as_bytes()).low, kept);
+        }
+    }
+
+    #[test]
+    fn a_temperature_the_window_doesnt_offer_goes_back_to_each_parts_own() {
+        for (hot, kept) in [
+            ("70", Some(70)),
+            ("90", Some(90)),
+            ("null", None),
+            ("85", None),
+            ("0", None),
+        ] {
+            let text = format!(r#"{{"hot":{hot}}}"#);
+            assert_eq!(Settings::parse(text.as_bytes()).hot, kept);
         }
     }
 

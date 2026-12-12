@@ -9,6 +9,7 @@
 
 import { formatLongDate, formatTime } from './clock'
 import { answer, type Battery } from './power'
+import { answer as heat, type Part } from './thermal'
 import { chip } from './weather'
 
 export type Lang = 'fr' | 'en'
@@ -45,6 +46,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'clock'; what: 'time' | 'date' }
   // The answer is the label too: « 47 % · sur secteur ».
   | { kind: 'battery' }
+  // And here: « Carte graphique 57 °C · SSD 54 °C ».
+  | { kind: 'temperature' }
   // Today (0) or tomorrow (1), in the city typed, as typed, or without one in the session's: « Météo Lyon demain ».
   | { kind: 'weather'; city?: string; day: 0 | 1 }
   // The clipboard history, which opens in the bar: « Presse-papiers ».
@@ -70,6 +73,8 @@ export interface Options<A extends App> {
   order?: readonly Assistant[]
   /** The battery, read from Rust as the bar opened. */
   battery?: Battery
+  /** The temperatures, read from Rust as the bar opened. */
+  parts?: readonly Part[]
   /** The city the weather last found, kept across restarts, for a bare « météo ». */
   city?: string
 }
@@ -849,6 +854,11 @@ const DATE = new RegExp(
 // Whole lines only, as for the time: 'batterie faible que faire' stays a question.
 const BATTERY = /^(?:batterie|battery|battery level|autonomie|niveau de batterie)$/
 
+// --- The temperatures ---
+
+// Whole lines only, as for the battery: « température », 'temps', 'heat'. 'pc qui chauffe' stays a question.
+const TEMPERATURE = /^(?:temps?|temperatures?|chaleur|heat)$/
+
 // --- The clipboard history ---
 
 // Whole lines only, as for the battery: 'presse-papiers', 'historique', 'clipboard history'. People type 'copies'
@@ -888,11 +898,14 @@ const NOT_CITY = new RegExp(
 // --- The bar's own words, on their way ---
 
 // The words that answer alone, folded, by what they ask. A timer needs a length, so 'minuteur' and 'timer' aren't here.
-type Own = 'battery' | 'time' | 'date' | 'weather' | 'clipboard' | 'capture'
+type Own = 'battery' | 'temperature' | 'time' | 'date' | 'weather' | 'clipboard' | 'capture'
 const OWN: [string, Own][] = [
   ['batterie', 'battery'],
   ['battery', 'battery'],
   ['autonomie', 'battery'],
+  ['temperature', 'temperature'],
+  ['chaleur', 'temperature'],
+  ['heat', 'temperature'],
   ['heure', 'time'],
   ['time', 'time'],
   ['date', 'date'],
@@ -910,16 +923,19 @@ const OWN: [string, Own][] = [
 
 /**
  * What a word alone on the line, 3 letters or more, asks for when it starts one of the bar's own words, and only
- * words of one kind: 'bat' and 'batte' are the battery, 'heu' the time, 'mét' and 'weat' the weather, 'pres' and
- * 'histo' the clipboard history, 'cap' and 'pip' the screen capture. Never inside a longer line, so 'batman' and 'time management' stay questions. `raw`
- * is the word as typed: the weather takes 4 letters, or 'mét' with its accent, as 'met' is French for « puts » ('met
- * un minuteur').
+ * words of one kind: 'bat' and 'batte' are the battery, 'tem' and 'hea' the temperatures, 'heu' the time, 'mét' and
+ * 'weat' the weather, 'pres' and 'histo' the clipboard history, 'cap' and 'pip' the screen capture. Never inside a
+ * longer line, so 'batman' and 'time management' stay questions. `raw` is the word as typed: the weather takes 4
+ * letters, or 'mét' with its accent, as 'met' is French for « puts » ('met un minuteur'), and so does « chaleur », as
+ * 'cha' starts « chat » and ChatGPT.
  */
 export function own(text: string, raw = text): Own | undefined {
   if (text.length < 3 || text.includes(' ')) return
   const short = text.length < 4 && !/é/i.test(raw)
   const asks = new Set(
-    OWN.filter(([word, what]) => word.startsWith(text) && !(short && what === 'weather')).map(([, what]) => what),
+    OWN.filter(([word, what]) => word.startsWith(text) && !(short && (what === 'weather' || word === 'chaleur'))).map(
+      ([, what]) => what,
+    ),
   )
   return asks.size === 1 ? [...asks][0] : undefined
 }
@@ -981,6 +997,7 @@ const BARE = [...OPEN, ...SETS, ...KEYWORDS, ...ORDER, 'gpt', 'google', 'affiche
   .concat(['donne', 'donner', 'peux', 'pourrais', 'what', 'whats', 'which', 'where', 'when', 'explain', 'translate'])
   .concat(['summarize', 'summarise', 'write', 'help', 'give', 'could', 'would', 'should', 'please'])
   .concat(['batterie', 'battery', 'autonomie', 'niveau', 'meteo', 'weather'])
+  .concat(['temps', 'temperature', 'temperatures', 'chaleur', 'heat'])
   .concat(['presse', 'presse-papiers', 'historique', 'copies', 'clipboard', 'capture', 'capturer', 'pipette'])
   .concat(['eyedropper', 'reglages', 'parametres', 'settings'])
 // The first group opens what it names, or says no app aloud. 'montre', 'show' or 'run' takes an exact name: without
@@ -1108,11 +1125,13 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       return { kind: 'clock', what: 'date', label: day[0].toUpperCase() + day.slice(1) }
     }
     const battery = (): Choice<A> => ({ kind: 'battery', label: answer(options.battery, lang) })
+    const temperature = (): Choice<A> => ({ kind: 'temperature', label: heat(options.parts, lang) })
     const clipboard = (): Choice<A> => ({ kind: 'clipboard', label: WORDS[lang].clipboard })
     const capture = (): Choice<A> => ({ kind: 'capture', label: WORDS[lang].capture })
     if (TIME.test(text) || TIME.test(cut)) return [time(), typed]
     if (DATE.test(text) || DATE.test(cut)) return [date(), typed]
     if (BATTERY.test(text) || BATTERY.test(cut)) return [battery(), typed]
+    if (TEMPERATURE.test(text) || TEMPERATURE.test(cut)) return [temperature(), typed]
     if (CLIPBOARD.test(text) || CLIPBOARD.test(cut)) return [clipboard(), typed]
     if (CAPTURE.test(text) || CAPTURE.test(cut)) return [capture(), typed]
     // One of the bar's own words on its way comes first; an app the word also starts is one Tab away.
@@ -1120,7 +1139,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     if (asked) {
       const app = starts(index, key(whole.text, true), tied)
       if (app) tied.unshift(app)
-      const answers = { battery, time, date, clipboard, capture, weather: () => sky() }
+      const answers = { battery, temperature, time, date, clipboard, capture, weather: () => sky() }
       return [answers[asked](), typed]
     }
     const by = BY_NAME.exec(text)

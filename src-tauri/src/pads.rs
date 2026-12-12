@@ -1,10 +1,11 @@
-//! The battery of Nintendo's Switch Pro Controller and Sony's DualShock 4 and DualSense on Bluetooth, which give
-//! Windows none. They are read from their HID reports, shared with every other app: Steam and games keep theirs.
-//! Nothing that changes how a controller works is ever sent. The Pro Controller is asked for its "device info",
-//! whose reply carries the level; a PlayStation controller is only listened to, and its level is in the full reports
-//! Steam or a game turns on: without them, it stays without a level. A controller is read as it connects and every 5
-//! minutes while it stays. With none, the thread sleeps. Byte layouts from dekuNukem's Nintendo Switch reverse
-//! engineering notes and the facts in Linux's hid-playstation driver, with no code taken.
+//! The battery of Nintendo's Switch Pro Controller and Sony's DualShock 4 and DualSense on Bluetooth, and of
+//! Razer's wireless mice on their receiver (razer.rs), which give Windows none. They are read from their HID
+//! reports, shared with every other app: Steam, games and Synapse keep theirs. Nothing that changes how a device
+//! works is ever sent. The Pro Controller is asked for its "device info", whose reply carries the level; a
+//! PlayStation controller is only listened to, and its level is in the full reports Steam or a game turns on:
+//! without them, it stays without a level. A device is read as it connects and every 5 minutes while it stays. With
+//! none, the thread sleeps. Byte layouts from dekuNukem's Nintendo Switch reverse engineering notes and the facts in
+//! Linux's hid-playstation driver, with no code taken.
 
 use std::time::Duration;
 
@@ -69,7 +70,7 @@ pub use win::watch;
 mod win {
     use std::ptr::{null, null_mut};
     use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
     use windows::Devices::Enumeration::{
         DeviceInformation, DeviceInformationKind, DeviceInformationUpdate, DeviceWatcher,
@@ -78,7 +79,8 @@ mod win {
     use windows::core::{HSTRING, IInspectable, Interface};
     use windows_collections::{IIterable, IMapView};
     use windows_sys::Win32::Devices::HumanInterfaceDevice::{
-        HIDP_CAPS, HIDP_STATUS_SUCCESS, HidD_FreePreparsedData, HidD_GetPreparsedData, HidP_GetCaps,
+        HIDP_CAPS, HIDP_STATUS_SUCCESS, HidD_FreePreparsedData, HidD_GetFeature,
+        HidD_GetPreparsedData, HidD_SetFeature, HidP_GetCaps,
     };
     use windows_sys::Win32::Foundation::{
         CloseHandle, ERROR_IO_PENDING, GENERIC_READ, GENERIC_WRITE, GetLastError, HANDLE,
@@ -92,10 +94,17 @@ mod win {
     use windows_sys::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
 
     use super::{DEVICE_INFO, EVERY, NINTENDO, PLAYSTATION, PRO, SETTLE, SONY, playstation, pro};
-    use crate::power::{Msg, address};
+    use crate::power::{Kind, Msg, address};
+    use crate::razer::{self, LEN, Mouse, RAZER, RETRY, Reply, TRIES};
 
     const VENDOR: &str = "System.DeviceInterface.Hid.VendorId";
     const PRODUCT: &str = "System.DeviceInterface.Hid.ProductId";
+    const USAGE_PAGE: &str = "System.DeviceInterface.Hid.UsagePage";
+    const USAGE: &str = "System.DeviceInterface.Hid.UsageId";
+    /// A mouse's HID usage page and usage: the collection a Razer receiver answers on.
+    /// shortcut: only that collection is asked; a receiver that answers on another stays without a level, add a
+    /// fallback when a tester reports one.
+    const MOUSE: (u16, u16) = (0x01, 0x02);
     const INSTANCE: &str = "System.Devices.DeviceInstanceId";
     /// A device's parent (DEVPKEY_Device_Parent), where a Bluetooth controller's address is.
     const PARENT: &str = "{4340a6c5-93fa-4706-972c-7b648008a5a7} 8";
@@ -103,12 +112,21 @@ mod win {
     const WAIT: u32 = 500;
     const READS: usize = 8;
 
-    /// A connected controller: its HID path, its Bluetooth address, and when to read it next.
+    /// A connected device: its HID path, its Bluetooth address or a receiver's id, how it's read, whether power.rs
+    /// heard of a receiver's mouse, and when to read it next.
     struct Pad {
         path: String,
         address: String,
-        pro: bool,
+        how: How,
+        shown: bool,
         next: Instant,
+    }
+
+    #[derive(Clone, Copy)]
+    enum How {
+        Pro,
+        PlayStation,
+        Razer(&'static Mouse),
     }
 
     enum Heard {
@@ -117,6 +135,7 @@ mod win {
             instance: String,
             vendor: u16,
             product: u16,
+            usage: (u16, u16),
         },
         Removed(String),
     }
@@ -155,36 +174,79 @@ mod win {
                     instance,
                     vendor,
                     product,
+                    usage,
                 }) => {
-                    let known = (vendor, product) == (NINTENDO, PRO)
-                        || vendor == SONY && PLAYSTATION.contains(&product);
-                    // On a cable, it charges and isn't Bluetooth: there's no address to file it under.
-                    if known && let Some(address) = bluetooth(&instance) {
+                    let how = match (vendor, product) {
+                        (NINTENDO, PRO) => Some(How::Pro),
+                        (SONY, p) if PLAYSTATION.contains(&p) => Some(How::PlayStation),
+                        (RAZER, p) if usage == MOUSE => razer::mouse(p)
+                            .filter(|m| razer::interface(&instance) == Some(m.interface))
+                            .map(How::Razer),
+                        _ => None,
+                    };
+                    // A controller on a cable charges and isn't Bluetooth: there's no address to file it under. A
+                    // receiver has none either: it's filed under its own id.
+                    let address = match how {
+                        Some(How::Razer(_)) => Some(format!("razer {instance}")),
+                        Some(_) => bluetooth(&instance),
+                        None => None,
+                    };
+                    if let (Some(how), Some(address)) = (how, address) {
                         pads.retain(|p| p.path != path);
                         pads.push(Pad {
                             path,
                             address,
-                            pro: product == PRO,
+                            how,
+                            shown: false,
                             next: Instant::now() + SETTLE,
                         });
                     }
                 }
-                Some(Heard::Removed(path)) => pads.retain(|p| p.path != path),
+                Some(Heard::Removed(path)) => {
+                    // A receiver's mouse leaves as a Bluetooth device does, then it's forgotten, as in xbox.rs.
+                    for pad in pads.iter().filter(|p| p.path == path && p.shown) {
+                        let left = power
+                            .send(Msg::Endpoint {
+                                address: pad.address.clone(),
+                                name: None,
+                                kind: None,
+                                connected: Some(false),
+                            })
+                            .and_then(|()| power.send(Msg::Gone(pad.address.clone())));
+                        if left.is_err() {
+                            return;
+                        }
+                    }
+                    pads.retain(|p| p.path != path);
+                }
                 None => {}
             }
             let now = Instant::now();
             for pad in pads.iter_mut().filter(|p| p.next <= now) {
                 pad.next = now + EVERY;
-                let level = if pad.pro {
-                    ask(&pad.path)
-                } else {
-                    listen(&pad.path)
+                let level = match pad.how {
+                    How::Pro => ask(&pad.path),
+                    How::PlayStation => listen(&pad.path),
+                    How::Razer(mouse) => razer(&pad.path, mouse),
                 };
-                if let Some(level) = level
-                    && power
-                        .send(Msg::Own(pad.address.clone(), level, None))
-                        .is_err()
+                let Some(level) = level else { continue };
+                let mut sent = power.send(Msg::Own(pad.address.clone(), level, None));
+                // A receiver's mouse has no endpoint for power.rs to hear: it's posted with its first level, and keeps
+                // the last one while it sleeps.
+                if let How::Razer(mouse) = pad.how
+                    && !pad.shown
                 {
+                    pad.shown = true;
+                    sent = sent.and_then(|()| {
+                        power.send(Msg::Endpoint {
+                            address: pad.address.clone(),
+                            name: Some(mouse.name.to_string()),
+                            kind: Some(Some(Kind::Mouse)),
+                            connected: Some(true),
+                        })
+                    });
+                }
+                if sent.is_err() {
                     return;
                 }
             }
@@ -211,7 +273,7 @@ mod win {
 
     /// The Pro Controller: asks for its device info and reads the level in what comes back.
     fn ask(path: &str) -> Option<u8> {
-        let hid = Hid::open(path, true)?;
+        let hid = Hid::open(path, GENERIC_READ | GENERIC_WRITE)?;
         let (input, output) = hid.sizes()?;
         let mut device_info = vec![0; output];
         device_info
@@ -223,9 +285,27 @@ mod win {
 
     /// A PlayStation controller: reads what it sends anyway.
     fn listen(path: &str) -> Option<u8> {
-        let hid = Hid::open(path, false)?;
+        let hid = Hid::open(path, GENERIC_READ)?;
         let (input, _) = hid.sizes()?;
         hid.find(input, playstation)
+    }
+
+    /// A Razer receiver: asks for its mouse's battery, again while it says it's busy. Opened without read or write
+    /// access, which Windows keeps for itself on a mouse: a feature report needs neither.
+    fn razer(path: &str, mouse: &Mouse) -> Option<u8> {
+        let hid = Hid::open(path, 0)?;
+        let request = razer::request(mouse);
+        let wait = Duration::from_micros(mouse.wait_us.into());
+        let mut answer = [0; LEN];
+        for _ in 0..TRIES {
+            hid.feature(&request, &mut answer, wait)?;
+            match razer::reply(&answer) {
+                Reply::Level(level) => return Some(level),
+                Reply::No => return None,
+                Reply::Again => std::thread::sleep(RETRY),
+            }
+        }
+        None
     }
 
     /// A HID device opened for overlapped reads and writes, shared with every app that has it open too. Exclusive
@@ -239,13 +319,8 @@ mod win {
     }
 
     impl Hid {
-        fn open(path: &str, write: bool) -> Option<Hid> {
+        fn open(path: &str, access: u32) -> Option<Hid> {
             let path: Vec<u16> = path.encode_utf16().chain([0]).collect();
-            let access = if write {
-                GENERIC_READ | GENERIC_WRITE
-            } else {
-                GENERIC_READ
-            };
             // SAFETY: `path` is a NUL-terminated UTF-16 string that outlives the call.
             let handle = unsafe {
                 CreateFileW(
@@ -277,6 +352,22 @@ mod win {
                     usize::from(caps.OutputReportByteLength),
                 )
             })
+        }
+
+        /// Sends a feature report, gives the device `wait` to answer, and reads its answer.
+        fn feature(
+            &self,
+            request: &[u8; LEN],
+            answer: &mut [u8; LEN],
+            wait: Duration,
+        ) -> Option<()> {
+            // SAFETY: `request` is LEN bytes and outlives the call, which only reads it.
+            if !unsafe { HidD_SetFeature(self.0, request.as_ptr().cast(), LEN as u32) } {
+                return None;
+            }
+            std::thread::sleep(wait);
+            // SAFETY: `answer` is LEN bytes and outlives the call, which only fills it.
+            unsafe { HidD_GetFeature(self.0, answer.as_mut_ptr().cast(), LEN as u32) }.then_some(())
         }
 
         fn write(&self, report: &[u8]) -> Option<usize> {
@@ -338,21 +429,24 @@ mod win {
             instance: value(&props, INSTANCE)?.GetString().ok()?.to_string(),
             vendor: number(VENDOR)?,
             product: number(PRODUCT)?,
+            usage: (number(USAGE_PAGE).unwrap_or(0), number(USAGE).unwrap_or(0)),
         })
     }
 
-    /// The controllers' HID devices as they come and go. Handlers run on Windows' thread pool: they read what came
-    /// with the event and post it, nothing more.
+    /// The controllers' and receivers' HID devices as they come and go. Handlers run on Windows' thread pool: they
+    /// read what came with the event and post it, nothing more.
     fn watcher(tx: &Sender<Heard>) -> windows::core::Result<DeviceWatcher> {
         let aqs = format!(
             "System.Devices.InterfaceClassGuid:=\"{{4d1e55b2-f16f-11cf-88cb-001111000030}}\" AND \
              System.Devices.InterfaceEnabled:=System.StructuredQueryType.Boolean#True AND \
-             ({VENDOR}:={NINTENDO} OR {VENDOR}:={SONY})"
+             ({VENDOR}:={NINTENDO} OR {VENDOR}:={SONY} OR {VENDOR}:={RAZER})"
         );
         let keys = IIterable::from(vec![
             HSTRING::from(VENDOR),
             HSTRING::from(PRODUCT),
             HSTRING::from(INSTANCE),
+            HSTRING::from(USAGE_PAGE),
+            HSTRING::from(USAGE),
         ]);
         let watcher = DeviceInformation::CreateWatcherAqsFilterAndAdditionalProperties(
             &HSTRING::from(aqs),

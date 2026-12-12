@@ -41,7 +41,8 @@ export const home = {
 			{ title: 'Battery', text: 'Your PC and your Bluetooth devices in one panel, even ones Windows can’t read.', tag: '0.8.0' },
 			{ title: 'Clipboard and capture', text: 'Win + Alt + V opens your clipboard history. Win + Alt + C copies a color, text or a QR code off the screen.', tag: '0.9.0' },
 			{ title: 'Settings', text: 'Choose the language, the shortcuts and what tucks itself away. Right-click the island to open them.', tag: '0.10.0' },
-			{ title: 'Your screen', text: 'Choose the screen the island sits on.', tag: '0.11.0' },
+			{ title: 'Your PC', text: 'Type temp to see its temperatures, with a warning when it runs too hot, or cpu to see what it uses, live. And the batteries of mice and controllers on a USB receiver.', tag: '0.11.0' },
+			{ title: 'Your screen', text: 'Choose the screen the island sits on.', tag: '0.12.0' },
 		],
 		quietTitle: 'Never in the way.',
 		quiet: [
@@ -108,7 +109,8 @@ export const home = {
 			{ title: 'Batterie', text: 'Votre PC et vos appareils Bluetooth dans un panneau, même ceux que Windows ne sait pas lire.', tag: '0.8.0' },
 			{ title: 'Presse-papiers et capture', text: 'Win + Alt + V ouvre l’historique du presse-papiers. Win + Alt + C copie une couleur, un texte ou un code QR depuis l’écran.', tag: '0.9.0' },
 			{ title: 'Réglages', text: 'Choisissez la langue, les raccourcis et ce qui se range seul. Faites un clic droit sur l’île pour les ouvrir.', tag: '0.10.0' },
-			{ title: 'Votre écran', text: 'Choisissez l’écran où se trouve l’île.', tag: '0.11.0' },
+			{ title: 'Votre PC', text: 'Tapez temp pour voir ses températures, avec une alerte quand il chauffe trop, ou cpu pour voir ce qu’il utilise, en direct. Et la batterie des souris et manettes sur dongle USB.', tag: '0.11.0' },
+			{ title: 'Votre écran', text: 'Choisissez l’écran où se trouve l’île.', tag: '0.12.0' },
 		],
 		quietTitle: 'Jamais encombrante.',
 		quiet: [
