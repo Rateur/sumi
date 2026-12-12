@@ -1,12 +1,13 @@
 /**
  * What a line typed in the command bar does: a timer, an app, the time or a question. Local rules only, so the same
  * text always gives the same chip, and nothing is sent anywhere while typing. The line is read once, the same way
- * every time (folded, elisions and clitics split, politeness off its ends), then the first rule that matches wins: a
- * timer, the weather, an app's exact name or alias as typed, the time or the date, an assistant by name, a search, a
+ * every time (folded, elisions and clitics split, politeness off its ends), then the first rule that matches wins:
+ * big type, a sum or a conversion, a timer, the weather, an app's exact name or alias as typed, the time or the date, an assistant by name, a search, a
  * verb and an app, a word alone that starts one app's name, then the default target. When in doubt the line is a
  * question: acting wrongly costs more than not acting.
  */
 
+import { calculate } from './calc'
 import { formatLongDate, formatTime } from './clock'
 import { answer, type Battery } from './power'
 import { answer as heat, type Part } from './thermal'
@@ -40,6 +41,10 @@ export type Target = Assistant | 'search'
 
 export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'timer'; ms: number; name?: string }
+  // A sum or a conversion: the label shows its answer, Enter copies `copied` and the island says `peek`.
+  | { kind: 'calc'; copied: string; peek: string }
+  // 'grand' or 'large' before a line: its answer in big type on the island.
+  | { kind: 'large'; text: string }
   | { kind: 'add'; id: string; ms: number }
   | { kind: 'pause' | 'resume' | 'stop'; id: string }
   | { kind: 'app'; app: A }
@@ -109,6 +114,8 @@ const WORDS = {
     capture: 'Capture',
     settings: 'Réglages de Sumi',
     none: (q: string) => `Aucune app « ${q} »`,
+    copied: (v: string) => `${v} copié`,
+    large: (t: string) => `En grand · ${t}`,
     time: (t: string) => `Il est ${t}`,
     pause: ['Pause', 'Mettre en pause'],
     resume: ['Reprendre', 'Reprendre'],
@@ -124,6 +131,8 @@ const WORDS = {
     capture: 'Capture',
     settings: 'Sumi settings',
     none: (q: string) => `No app "${q}"`,
+    copied: (v: string) => `Copied ${v}`,
+    large: (t: string) => `Large · ${t}`,
     time: (t: string) => `It's ${t}`,
     pause: ['Pause', 'Pause the timer'],
     resume: ['Resume', 'Resume the timer'],
@@ -913,6 +922,9 @@ const CAPTURE = /^(?:capture|capturer|pipette|eyedropper|colou?r picker)$/
 
 // Whole lines only, as for the battery: « réglages », « paramètres de Sumi », 'sumi settings'. Windows' own app,
 // called by these words too, is one Tab away.
+/** Big type: 'grand', 'en grand', 'large' or 'big', then the line whose answer it shows. */
+const LARGE = /^(?:en grand|grand|large|big)\s+(.+)$/i
+
 const SETTINGS = /^(?:(?:reglages?|parametres?|settings?)(?:(?: de)? sumi)?|sumi (?:settings|reglages|parametres))$/
 
 // --- The weather ---
@@ -1117,8 +1129,24 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
 
   // The top guess, and the question the alternatives pass on: a named assistant's own, or the whole line.
   const [top, question] = ((): [Choice<A>, string] => {
+    // Big type shows the line's own answer: a sum or a conversion, the time, else the line itself. An app named so
+    // still opens, as 'Grand Theft Auto V' typed whole.
+    const big = LARGE.exec(typed)
+    if (big && !exactly(index, whole.text)) {
+      const inner = choices(big[1], options)[0]
+      const text =
+        inner?.kind === 'calc'
+          ? inner.label.slice(2)
+          : inner?.kind === 'clock' && inner.what === 'time'
+            ? formatTime(new Date(now), locale)
+            : big[1]
+      return [{ kind: 'large', text, label: WORDS[lang].large(text) }, big[1]]
+    }
     const action = timers.length ? timerAction<A>(typed, timers, now, lang) : undefined
     if (action) return [action, typed]
+    // A sum or a conversion, read whole, before a timer: '5 min en s' converts.
+    const sum = calculate(typed, lang)
+    if (sum) return [{ kind: 'calc', copied: sum.copied, peek: WORDS[lang].copied(sum.shown), label: `= ${sum.shown}` }, typed]
     const timer = parseTimer(typed)
     if (timer) {
       const label = `${WORDS[lang].timer} ${formatDuration(timer.ms)}${timer.label ? ` · ${timer.label}` : ''}`

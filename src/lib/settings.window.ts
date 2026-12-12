@@ -106,7 +106,7 @@ export const GLYPHS = {
 export type Page = keyof typeof GLYPHS
 
 /** The release the What's new page tells, and what it brings, each shown on the island above it. */
-export const NEWS = { release: '0.13', items: ['ink'] } as const
+export const NEWS = { release: '0.13', items: ['ink', 'calc'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 export const CAPTURE =
@@ -191,7 +191,11 @@ export const WORDS = {
       title: (release: string) => `New in ${release}`,
       start: 'Getting started',
       try: 'Try it',
-      items: { ink: ['Settings in ink', 'Each page shows on the island what it changes, and the ink follows your choices.'] },
+      items: {
+        ink: ['Settings in ink', 'Each page shows on the island what it changes, and the ink follows your choices.'],
+        calc: ['Calculations in the bar', 'Type 12*7 or 5 km in mi: the answer shows, Enter copies it. Start with large to see it in big type.'],
+      },
+      sum: '5 km in mi',
     },
     licence: 'Free and open source, MIT licence.',
     code: 'Source code',
@@ -279,7 +283,11 @@ export const WORDS = {
       title: (release: string) => `Nouveautés de la ${release}`,
       start: 'Prise en main',
       try: 'Essayer',
-      items: { ink: ['Des réglages à l’encre', 'Chaque page montre sur l’île ce qu’elle change, et l’encre suit vos choix.'] },
+      items: {
+        ink: ['Des réglages à l’encre', 'Chaque page montre sur l’île ce qu’elle change, et l’encre suit vos choix.'],
+        calc: ['Des calculs dans la barre', 'Tapez 12*7 ou 5 km en mi : la réponse s’affiche, Entrée la copie. Commencez par grand pour la voir en très gros.'],
+      },
+      sum: '5 km en mi',
     },
     licence: 'Gratuit et open source, licence MIT.',
     code: 'Code source',

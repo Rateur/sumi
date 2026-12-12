@@ -7,6 +7,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
   import logo from './assets/logo.svg'
+  import { calculate } from './lib/calc'
   import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from './lib/clipboard'
   import { Ink, clip, corner, paces, type Box } from './lib/ink'
   import { percent } from './lib/power'
@@ -171,9 +172,10 @@
   // --- Nouveautés: what the release brings, then the shortcuts to try; the island shows the one pointed at ---
 
   let told = $state<(typeof NEWS.items)[number] | Which>(NEWS.items[0])
+  const shortcut = (what: typeof told): what is Which => (SHORTCUTS as readonly string[]).includes(what)
   const tell = (what: typeof told) => {
     told = what
-    if (what !== 'ink') shown = what
+    if (shortcut(what)) shown = what
   }
   // Tried from here, a shortcut's own event opens what it opens, as the keys would.
   const tryIt = (which: Which) => tauri && emit(`${which}://toggle`).catch(console.error)
@@ -802,6 +804,12 @@
                         {#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}
                         <span class="demo-ink" aria-hidden="true">{#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}</span>
                       </div>
+                    {:else if told === 'calc'}
+                      <!-- A conversion typed in the bar, its answer on the chip. -->
+                      <div class="bar pc" out:scale={LEAVE}>
+                        {@render glyph(GLYPHS.command[0], 16, 16)}<span class="typed">{words.news.sum}</span>
+                        <span class="sum">= {calculate(words.news.sum, lang)?.shown}</span>
+                      </div>
                     {:else}
                       <div class="bar pc" out:scale={LEAVE}>
                         {@render glyph(BAR[told][0], 16, 16)}<span>{BAR[told][1]}</span>
@@ -823,7 +831,7 @@
               </div>
             {/key}
           </div>
-          {#if page === 'command' || (page === 'news' && told !== 'ink')}
+          {#if page === 'command' || (page === 'news' && shortcut(told))}
             <div class="keys">
               {#key `${shown}${shownKeys?.join()}`}
                 {#each shownKeys ?? [words.none] as key, k (k)}<kbd style:--i={k}>{key}</kbd>{/each}
@@ -2114,6 +2122,22 @@
   .field svg,
   .crow svg {
     color: rgb(233 227 213 / 0.78);
+  }
+
+  .typed {
+    color: var(--on);
+  }
+
+  .sum {
+    margin: 0 8px 0 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    border-radius: 14px;
+    background: rgb(233 227 213 / 0.16);
+    font: 600 12.5px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+    color: var(--on);
   }
 
   .keys {
