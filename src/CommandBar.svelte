@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import { CAPTURE_GLYPHS } from './lib/capture'
   import { GLYPHS } from './lib/clipboard'
-  import { ASSISTANTS, type App, type Choice, type Lang, type Target } from './lib/intent'
+  import { ASSISTANTS, keyOf, type App, type Choice, type Lang, type Target } from './lib/intent'
   import { SLIDERS } from './lib/settings'
   import { THERMOMETER } from './lib/thermal'
   import { METER } from './lib/usage'
@@ -52,8 +52,9 @@
   import { Spring } from './lib/spring'
   import { paintIcon } from './PrivacyCard.svelte'
 
-  // The command bar's content: the field, and one chip that says what Enter will do. The bar's shape stays in
-  // Island.svelte, which lends its content transitions; the chip's own small springs run here, only while they move.
+  // The command bar's content: the field, and one chip that says what Enter, or a click on it, will do. The bar's
+  // shape stays in Island.svelte, which lends its content transitions; the chip's own small springs run here, only
+  // while they move.
   let {
     line = $bindable(),
     choices,
@@ -147,12 +148,37 @@
     })
   })
 
+  // The chip gives under Enter or a press.
+  function give() {
+    if (reduced) return
+    const t = performance.now()
+    scale.to(100, 0.3, 0.3, t)
+    scale.kick(-80, t)
+    wake()
+  }
+
+  // Enter, or a click on the chip: the bar folds into the answer 110 ms after the chip gives. A press already gave.
   let running = false
+  function run(press: boolean) {
+    if (!choice || running) return
+    running = true
+    const picked = choice
+    if (press) give()
+    // The bar may stay open, as for the weather's consent: the next Enter counts.
+    setTimeout(() => {
+      onrun(picked)
+      running = false
+    }, reduced ? 0 : 110)
+  }
+
   function keydown(event: KeyboardEvent) {
-    if (event.key === 'Tab') {
-      event.preventDefault()
-      if (choices.length < 2) return
-      turn = event.shiftKey ? -1 : 1
+    const key = keyOf(event)
+    if (!key) return
+    event.preventDefault()
+    if (key === 'run') run(true)
+    else if (key === 'close') onclose()
+    else if (choices.length > 1) {
+      turn = key === 'previous' ? -1 : 1
       pick = (pick + turn + choices.length) % choices.length
       if (reduced) return
       // The chip gives a little sideways, as a page turns.
@@ -160,26 +186,6 @@
       nudge.to(0, 0.36, 0.35, t)
       nudge.kick(-90 * turn, t)
       wake()
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      if (!choice || running) return
-      running = true
-      const picked = choice
-      // The chip gives under the key, then the bar folds into the answer.
-      if (!reduced) {
-        const t = performance.now()
-        scale.to(100, 0.3, 0.3, t)
-        scale.kick(-80, t)
-        wake()
-      }
-      // The bar may stay open, as for the weather's consent: the next Enter counts.
-      setTimeout(() => {
-        onrun(picked)
-        running = false
-      }, reduced ? 0 : 110)
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      onclose()
     }
   }
 
@@ -234,35 +240,39 @@
     <span>{question[0]}</span><span class="city">{question[1]}</span><span>{question[2]}</span>
   </span>
 {/if}
-<span
+<!-- A click does what Enter does; a double click's second one doesn't count, so it never says the weather's yes. The
+     field keeps the focus, so the chip is never a Tab stop: Tab turns it. Its name is the whole label, even cut. -->
+<button
+  type="button"
   class="chip"
-  role="status"
+  tabindex="-1"
+  aria-label={shown?.label}
   style:width="{drawn.width}px"
   style:translate="{drawn.nudge}px 0"
   style:scale={drawn.scale / 100}
   in:enter|global={{ step: 1 }}
   out:exit|global
+  onpointerdown={(event) => event.button === 0 && choice && !running && give()}
+  onclick={(event) => event.detail < 2 && run(false)}
 >
   {#if shown && mark}
     <!-- The ellipsis waits for the chip to settle, so a growing label is revealed, not cut. -->
     <span class="row" class:moving={drawn.moving}>{@render face(shown, mark)}</span>
     <!-- Laid out at its own width, out of sight: the chip springs to it. -->
-    <!-- The battery's, the temperatures' and the usage's answers may list several: they may take room from the field. -->
-    <span
-      class="row ghost"
-      class:wide={['battery', 'temperature', 'usage'].includes((choice ?? shown).kind)}
-      aria-hidden="true"
-      bind:offsetWidth={natural}
-    >
+    <span class="row ghost" aria-hidden="true" bind:offsetWidth={natural}>
       {@render face(choice ?? shown, mark)}
     </span>
   {/if}
-</span>
+</button>
+<!-- What a screen reader hears as the chip changes. -->
+<span class="spoken" role="status">{choice?.label}</span>
 
 <style>
+  /* The field takes the room the chip leaves, up to 12 px before it, as a question does. */
   .field {
-    flex: 0 1 240px;
+    flex: 1 1 auto;
     min-width: 0;
+    margin: 0 12px 0 0;
     padding: 0;
     border: 0;
     outline: none;
@@ -304,16 +314,26 @@
     text-overflow: ellipsis;
   }
 
-  /* The chip has no padding of its own, so it can spring down to nothing. */
+  /* The chip has no padding of its own, so it can spring down to nothing. It lights up under the cursor. */
   .chip {
     position: relative;
     flex: none;
     height: 28px;
+    padding: 0;
     overflow: hidden;
+    border: 0;
     border-radius: 14px;
     background: rgb(255 255 255 / 0.14);
+    color: inherit;
+    font: inherit;
     font-size: 13px;
     font-weight: 500;
+    cursor: default;
+    transition: background-color 0.2s;
+  }
+
+  .chip:hover {
+    background: rgb(255 255 255 / 0.2);
   }
 
   .row {
@@ -326,17 +346,14 @@
     padding: 0 10px 0 6px;
   }
 
+  /* One rule for every answer: 300 px at most, which leaves the field about 140 px of the bar's 480. */
   .ghost {
     position: absolute;
     top: 0;
     left: 0;
     width: max-content;
-    max-width: 200px;
-    visibility: hidden;
-  }
-
-  .ghost.wide {
     max-width: 300px;
+    visibility: hidden;
   }
 
   .mark {
@@ -408,5 +425,14 @@
     .mark {
       forced-color-adjust: none;
     }
+  }
+
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

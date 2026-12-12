@@ -1234,3 +1234,20 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     return true
   })
 }
+
+/** The apps a line offers, on the chip and on Tab: each one shows its icon. */
+export function appsOf<A extends App>(list: readonly Choice<A>[]): A[] {
+  return list.flatMap((choice) => (choice.kind === 'app' ? [choice.app] : []))
+}
+
+/**
+ * What a key does in the bar's field: run what the chip shows, turn it, or close the bar. While an IME composes, Enter,
+ * Tab and Esc are its own: they pick, move through and drop its words.
+ */
+export function keyOf(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'isComposing'>) {
+  if (event.isComposing) return undefined
+  if (event.key === 'Enter') return 'run'
+  if (event.key === 'Tab') return event.shiftKey ? 'previous' : 'next'
+  if (event.key === 'Escape') return 'close'
+  return undefined
+}

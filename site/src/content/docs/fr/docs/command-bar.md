@@ -27,6 +27,7 @@ Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa r�
 
 La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle ne devine rien d'après vos habitudes : la même ligne donne toujours la même pastille.
 
+- **Entrée**, ou un clic sur la pastille, fait ce qu'elle dit.
 - **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
 - **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
