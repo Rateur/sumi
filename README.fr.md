@@ -26,7 +26,7 @@ L'installateur n'est pas encore signé. Votre navigateur peut le retenir comme p
 
 ## Feuille de route
 
-Chaque étape sort dans sa propre version. La 1.0 sera prête quand toutes les cases seront cochées.
+Chaque étape sort dans sa propre version. La 0.11 est en cours, et les 0.12 à 0.14 suivent. Les étapes plus lointaines n'ont pas encore de numéro. La 1.0 peut sortir avant que toutes les cases soient cochées, et ce qui reste viendra après.
 
 - [x] L'île en haut de l'écran, avec l'heure (0.1.0)
 - [x] Les animations à ressort : posez le curseur sur l'île et elle s'élargit, cliquez et elle s'ouvre (0.2.0)
@@ -39,7 +39,18 @@ Chaque étape sort dans sa propre version. La 1.0 sera prête quand toutes les c
 - [x] L'historique du presse-papiers dans la barre de commande (`Win+Alt+V`), chaque élément collé là où vous étiez, avec son action sur Tab ; une capture (`Win+Alt+C`) qui copie une couleur, un texte ou un code QR depuis l'écran (0.9.0)
 - [x] Les réglages (langue, raccourcis, lancement avec Windows, ce qui se range seul, le carillon du minuteur, l'alerte de batterie) (0.10.0)
 - [ ] Plus de batteries (souris, claviers et manettes sur dongle USB, plus d'enceintes), les températures du PC avec une alerte quand il chauffe trop, et ce qu'il utilise, en direct (0.11)
-- [ ] Le choix de l'écran où se trouve l'île (0.12)
+- [ ] Choisir l'écran où se trouve l'île, la cacher des partages d'écran, et la masquer quand une app de votre choix est au premier plan (0.12)
+- [ ] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13)
+- [ ] La barre vide montre vos dernières lignes, et `?` ce qu'elle comprend ; `Ctrl+K` liste toutes les actions (0.14)
+- [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île
+- [ ] Verrouiller, mettre en veille, redémarrer ou éteindre depuis la barre, et les outils de Windows par leur nom : `emoji`, `dictée`, `capture d'écran`
+- [ ] Les images dans l'historique du presse-papiers : les coller n'importe où, copier leur texte ou les enregistrer ([#146](https://github.com/Rateur/sumi/issues/146))
+- [ ] Une app déjà ouverte revient au lieu de s'ouvrir deux fois, et la barre s'ouvre sur le texte sélectionné
+- [ ] Vos propres mots-clés : `yt lofi` cherche sur YouTube, `proj` ouvre un dossier ; choisissez l'assistant par défaut
+- [ ] Rappels à heure dite : `demain 9h dentiste`
+- [ ] Fichiers et dossiers par leur nom : `f rapport`, `dossier Projets`
+- [ ] Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre pour y aller
+- [ ] Une étagère : déposez des fichiers sur l'île, ressortez-les ou partagez-les plus tard
 - [ ] Les mises à jour automatiques et le Microsoft Store (1.0)
 
 ## Comment c'est fait
