@@ -62,6 +62,10 @@ export const home = {
 			{ title: 'The shelf', text: 'Drop files on the island. Drag them out or share them later.', group: 'later' },
 			{ title: 'More batteries', text: 'Keyboards and mice on a Logitech receiver, and more JBL speakers, such as the Charge 5 and the Clip 5.', group: 'later' },
 		],
+		tuneTitle: 'Set it your way.',
+		tuneLine: 'Right-click the island, then Settings. Its screen, its language, what tucks itself away, the warnings, the shortcuts: each page shows on the island what it changes.',
+		tuneNote: 'This is the real settings window, running in your browser. What you change here stays in this page.',
+		tuneFrame: 'Sumi’s settings window, live',
 		quietTitle: 'Never in the way.',
 		quiet: [
 			{
@@ -148,6 +152,10 @@ export const home = {
 			{ title: 'L’étagère', text: 'Déposez des fichiers sur l’île. Ressortez-les ou partagez-les plus tard.', group: 'later' },
 			{ title: 'Plus de batteries', text: 'Les claviers et souris sur un récepteur Logitech, et plus d’enceintes JBL, comme la Charge 5 et la Clip 5.', group: 'later' },
 		],
+		tuneTitle: 'Réglée comme vous voulez.',
+		tuneLine: 'Clic droit sur l’île, puis Réglages. Son écran, sa langue, ce qui se range seul, les alertes, les raccourcis : chaque page montre sur l’île ce qu’elle change.',
+		tuneNote: 'C’est la vraie fenêtre des réglages, qui tourne dans votre navigateur. Ce que vous changez ici reste dans cette page.',
+		tuneFrame: 'La fenêtre des réglages de Sumi, en vrai',
 		quietTitle: 'Jamais encombrante.',
 		quiet: [
 			{

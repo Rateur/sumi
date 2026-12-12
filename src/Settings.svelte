@@ -28,7 +28,7 @@
     startup: true,
     clipboard: [true, true],
     weather: true,
-    version: 'dev',
+    version: import.meta.env.VITE_VERSION,
     // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
     screens: [
       { id: 'laptop', name: '', main: true, bounds: [0, 0, 1920, 1080], work: [0, 0, 1920, 1032] },
