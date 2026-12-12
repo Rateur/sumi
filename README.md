@@ -11,12 +11,12 @@
   <p><b>English</b> · <a href="README.fr.md">Français</a></p>
 </div>
 
-![Sumi at the top of the screen: the time, the date under the cursor, a song and its player with the volume, the paused song in the bubble and a click that plays it, the microphone's disc and its card, the command bar starting a timer, the island swiped up into a line and brought back, the batteries panel and then the temperatures and usage panel from the command bar, the clipboard history with a color turned to RGB with Tab and pasted, then the settings from the command bar](.github/assets/demo.gif)
+![Sumi at the top of the screen: the time, the date under the cursor, a song and its player with the volume, the paused song in the bubble and a click that plays it, the microphone's disc and its card, the command bar starting a timer, the island swiped up into a line and brought back, the batteries panel and then the temperatures and usage panel from the command bar, the clipboard history with a color turned to RGB with Tab and pasted, 12*7 typed in the command bar and its answer copied, 84 in big type, then the settings from the command bar](.github/assets/demo.gif)
 
 Sumi puts a small black pill at the top of your screen. It shows the time, then changes when something happens: a song starts, an app turns on your microphone, a timer runs out. Click it for controls.
 
 > [!NOTE]
-> Sumi is in early development. Version 0.12.0 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, an app, the weather or a question, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, and keep it out of screen sharing. Watch the repository (Custom → Releases) to hear about new versions.
+> Sumi is in early development. Version 0.13.0 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, a calculation, a unit conversion, an app, the weather or a question, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, drawn in Sumi's ink, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, keep it out of screen sharing, and see what's new after each update. Watch the repository (Custom → Releases) to hear about new versions.
 
 ## Download
 
@@ -26,7 +26,7 @@ The installer isn't signed yet. Your browser may hold it as rarely downloaded: k
 
 ## Roadmap
 
-Each step ships as its own version. 0.13 is under way, and 0.14 and 0.15 come next. Steps further out don't have a number yet. Version 1.0 can come before every box is checked, and what's left comes after it.
+Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Steps further out don't have a number yet. Version 1.0 can come before every box is checked, and what's left comes after it.
 
 - [x] The island at the top of the screen, with the time (0.1.0)
 - [x] Spring animations: rest the cursor on the island and it widens, click it and it opens (0.2.0)
@@ -40,8 +40,8 @@ Each step ships as its own version. 0.13 is under way, and 0.14 and 0.15 come ne
 - [x] Settings (language, shortcuts, start with Windows, what tucks itself away, the timer's chime, the battery warning) (0.10.0)
 - [x] Your PC's usage, live, and its temperatures, from the command bar (`cpu`, `temp`), with a warning when a part runs too hot; the battery of Razer mice on their USB receiver (0.11.0)
 - [x] Choose the screen the island sits on, and keep it out of screen sharing (0.12.0)
-- [ ] Settings in Sumi's ink: a drop falls into the page you open, and jumps to the screen you pick; what's new after each update (0.13)
-- [ ] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13)
+- [x] Settings in Sumi's ink: a drop falls into the page you open, and jumps to the screen you pick; what's new after each update (0.13.0)
+- [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [ ] An empty command bar shows your last lines and `?` what it understands; `Ctrl+K` lists every action (0.14)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))

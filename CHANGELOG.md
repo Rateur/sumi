@@ -4,6 +4,38 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
+Settings in Sumi's ink, calculations in the command bar, and what's new after each update.
+
+### Added
+
+- **Settings, redone in Sumi's ink.** The pages sit in a pill at the top, and the island opens under it onto what each page changes: your screens with the island greeting on its own, the music, timer and time tucking themselves, the command bar and its keys, the clipboard history in the color format you pick, the weather. Change page and the ink runs to it and says its name. Pick a choice and its ink runs from the old one to the new one. Pick a screen and a drop flies to it on the map.
+- **What's new**, a page in Settings: what the version brings, each shown on the island, then the three shortcuts with their keys and a **Try it** button. After an update, the island says what's new once. Click it to open that page.
+- **Calculations** in the command bar: `12*7`, `12 × 7`, `2^10`, `√16`, `(1+2)*3`, `80 + 20%` or `15% of 80`. The chip gives the answer as you type, and Enter copies it.
+- **Unit conversions**: `5 km in mi`, `100 °F to °C`, `2 h in min`, `1 GB in MiB`. Lengths, weights, volumes, speeds, durations, data, temperatures and areas, in English or French. Enter copies the answer with its unit.
+- **Big type**: `large`, then anything, shows it in big type on the island, to read from across the room. `large 12*7` shows the answer. A click, Esc or a click elsewhere closes it.
+- On the site's home page, the real settings window, live: click through it in your browser.
+
+### Changed
+
+- The settings' paper is warmer and their cream softer on the eyes, in light and dark.
+- Pointing at a screen on the map lights its name below it, and the other way round.
+- The roadmap: 0.14 is under way, with an empty command bar that shows your last lines and what it understands.
+
+### Known limits
+
+- Conversions don't cover currencies, which would need the network.
+- No processor temperature. Reading it takes a kernel driver, and Sumi never installs one.
+- SATA drives, hard drives and USB drives give no temperature.
+- A laptop's graphics card isn't shown while it sleeps. Sumi never wakes it up to read it.
+- The processor's usage can differ a little from Task Manager's.
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
+- Hiding from screen sharing keeps the island out of what Windows captures. A camera or a capture card still sees your screen.
+- No automatic updates. Install new versions by hand.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
+
 ## [0.12.0] - 2026-12-12
 
 Choose the screen the island sits on, and keep it out of screen sharing.
@@ -367,7 +399,9 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/Rateur/sumi/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/Rateur/sumi/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Rateur/sumi/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/Rateur/sumi/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/Rateur/sumi/compare/v0.10.0...v0.10.1

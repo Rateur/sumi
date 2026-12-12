@@ -41,7 +41,8 @@ export type Target = Assistant | 'search'
 
 export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'timer'; ms: number; name?: string }
-  // A sum or a conversion: the label shows its answer, Enter copies `copied` and the island says `peek`.
+  // A sum or a conversion: the label is its answer, after the chip's equals sign; Enter copies `copied` and the
+  // island says `peek`.
   | { kind: 'calc'; copied: string; peek: string }
   // 'grand' or 'large' before a line: its answer in big type on the island.
   | { kind: 'large'; text: string }
@@ -1136,7 +1137,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       const inner = choices(big[1], options)[0]
       const text =
         inner?.kind === 'calc'
-          ? inner.label.slice(2)
+          ? inner.label
           : inner?.kind === 'clock' && inner.what === 'time'
             ? formatTime(new Date(now), locale)
             : big[1]
@@ -1146,7 +1147,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     if (action) return [action, typed]
     // A sum or a conversion, read whole, before a timer: '5 min en s' converts.
     const sum = calculate(typed, lang)
-    if (sum) return [{ kind: 'calc', copied: sum.copied, peek: WORDS[lang].copied(sum.shown), label: `= ${sum.shown}` }, typed]
+    if (sum) return [{ kind: 'calc', copied: sum.copied, peek: WORDS[lang].copied(sum.shown), label: sum.shown }, typed]
     const timer = parseTimer(typed)
     if (timer) {
       const label = `${WORDS[lang].timer} ${formatDuration(timer.ms)}${timer.label ? ` · ${timer.label}` : ''}`
