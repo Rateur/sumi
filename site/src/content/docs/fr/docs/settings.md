@@ -5,7 +5,7 @@ description: Choisissez la langue, l'écran, ce qui se range seul, le carillon d
 
 Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
 
-Avec un grand texte, la liste des pages se replie sur ses icônes. Posez le curseur sur une icône pour le nom de sa page.
+Les pages sont des icônes dans une pilule en haut ; la page ouverte dit son nom. Posez le curseur sur une autre icône pour le nom de sa page. Sous la pilule, l'île montre ce que change la page, et bouge quand vous le changez.
 
 ## Les ouvrir
 

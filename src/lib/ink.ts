@@ -64,9 +64,9 @@ export class Ink {
     this.frame(box, performance.now())
   }
 
-  /** Heads for `box`, each edge in its own `seconds`, keeping the speed it has. */
-  to(box: Box, now: number, seconds: Box, bounce: number) {
-    this.edges.forEach((e, i) => e.target !== box[i] && e.to(box[i], seconds[i], bounce, now))
+  /** Heads for `box`, each edge in its own `seconds` and with its own `bounce` or one for all, keeping its speed. */
+  to(box: Box, now: number, seconds: Box, bounce: number | Box) {
+    this.edges.forEach((e, i) => e.target !== box[i] && e.to(box[i], seconds[i], typeof bounce === 'number' ? bounce : bounce[i], now))
     this.#raf ||= requestAnimationFrame(this.#tick)
   }
 

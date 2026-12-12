@@ -5,7 +5,7 @@ description: Pick the language, the screen, what tucks itself, the timer's chime
 
 Each change applies at once. There is no Save button.
 
-With large text, the list of pages folds to its icons. Rest the cursor on an icon for its page's name.
+The pages are icons in a pill at the top; the page you're on says its name. Rest the cursor on another icon for its page's name. Under the pill, the island shows what the page changes, and moves as you change it.
 
 ## How to open
 

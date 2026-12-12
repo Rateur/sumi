@@ -18,11 +18,11 @@ const SCREENS = [LAPTOP, WIDE, TALL]
 describe('screens', () => {
   it('names the main one, then each by its own name or where it is, with its size', () => {
     expect(SCREENS.map((s) => screenName(s, SCREENS, 'en'))).toEqual([
-      'Main screen, 1920 × 1080',
-      'DELL U2720Q, 2560 × 1440',
-      'Left screen, 1080 × 1920',
+      ['Main screen', '1920 × 1080'],
+      ['DELL U2720Q', '2560 × 1440'],
+      ['Left screen', '1080 × 1920'],
     ])
-    expect(screenName(TALL, SCREENS, 'fr')).toBe('Écran de gauche, 1080 × 1920')
+    expect(screenName(TALL, SCREENS, 'fr')).toEqual(['Écran de gauche', '1080 × 1920'])
   })
 
   it('places a screen along the axis it is farther along, negative coordinates too', () => {

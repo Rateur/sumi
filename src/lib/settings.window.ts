@@ -16,13 +16,13 @@ export function side(screen: Screen, main: Screen): 'left' | 'right' | 'upper' |
   return y < my ? 'upper' : 'lower'
 }
 
-/** A screen as the card names it: the main one as such, another by its own name or else by where it is, then its size. */
-export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): string {
+/** A screen as the card names it: the main one as such, another by its own name or else by where it is, and its size. */
+export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): [string, string] {
   const words = WORDS[lang].screens
   const main = screens.find((s) => s.main) ?? screens[0]
   const [left, top, right, bottom] = screen.bounds
   const name = screen === main ? words.main : screen.name || words[side(screen, main)]
-  return `${name}, ${right - left} × ${bottom - top}`
+  return [name, `${right - left} × ${bottom - top}`]
 }
 
 /**
@@ -92,7 +92,7 @@ export function recorded(
   return [...held.filter(Boolean), key].join('+')
 }
 
-/** The rail's glyphs, and the units each is drawn on: the clipboard's and the weather's are the island's own. */
+/** The nav's glyphs, and the units each is drawn on: the clipboard's and the weather's are the island's own. */
 export const GLYPHS = {
   general: [SLIDERS, 16],
   activities: ['M4 3.5h8M5 7.5h6a2.5 2.5 0 0 1 0 5H5a2.5 2.5 0 0 1 0-5z', 16],
@@ -103,6 +103,10 @@ export const GLYPHS = {
 } as const satisfies Record<string, readonly [string, number]>
 
 export type Page = keyof typeof GLYPHS
+
+/** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
+export const CAPTURE =
+  'M3 5.5V4a1 1 0 0 1 1-1h1.5M10.5 3H12a1 1 0 0 1 1 1v1.5M13 10.5V12a1 1 0 0 1-1 1h-1.5M5.5 13H4a1 1 0 0 1-1-1v-1.5M8 6.2v3.6M6.2 8h3.6'
 
 export const WORDS = {
   en: {
@@ -122,6 +126,7 @@ export const WORDS = {
     languages: { system: 'System', en: 'English', fr: 'Français' },
     screen: 'Screen',
     mapMain: 'Main',
+    hello: 'Hello',
     screens: {
       main: 'Main screen',
       left: 'Left screen',
@@ -155,6 +160,7 @@ export const WORDS = {
     hotFor: 'Recommended: the limit each part gives, or 85 °C for a graphics card and 70 °C for a drive.',
     recommended: 'Recommended',
     shortcuts: 'Shortcuts',
+    bar: 'Timer, app, question…',
     which: { bar: 'Open the command bar', clipboard: 'Clipboard history', capture: 'Capture' },
     none: 'None',
     press: 'Press keys',
@@ -169,6 +175,7 @@ export const WORDS = {
     clear: 'Clear',
     clearAll: 'Clear the history',
     cleared: 'Deletes every item.',
+    sample: 'Meeting Thursday at 2 pm, map room',
     format: 'Colour format',
     formatFor: 'For a colour you click during a capture.',
     city: 'Your city and your yes',
@@ -200,6 +207,7 @@ export const WORDS = {
     languages: { system: 'Système', en: 'English', fr: 'Français' },
     screen: 'Écran',
     mapMain: 'Principal',
+    hello: 'Bonjour',
     screens: {
       main: 'Écran principal',
       left: 'Écran de gauche',
@@ -233,6 +241,7 @@ export const WORDS = {
     hotFor: 'Recommandé : la limite que donne chaque pièce, ou 85 °C pour une carte graphique et 70 °C pour un SSD.',
     recommended: 'Recommandé',
     shortcuts: 'Raccourcis',
+    bar: 'Minuteur, app, question…',
     which: { bar: 'Ouvrir la barre de commande', clipboard: 'Historique du presse-papiers', capture: 'Capture' },
     none: 'Aucun',
     press: 'Appuyez sur les touches',
@@ -247,6 +256,7 @@ export const WORDS = {
     clear: 'Effacer',
     clearAll: 'Effacer l’historique',
     cleared: 'Supprime tous les éléments.',
+    sample: 'Rendez-vous jeudi à 14 h, salle des cartes',
     format: 'Format des couleurs',
     formatFor: 'Pour une couleur cliquée pendant une capture.',
     city: 'Votre ville et votre accord',

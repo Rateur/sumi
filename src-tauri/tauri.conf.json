@@ -43,7 +43,6 @@
         "decorations": false,
         "shadow": true,
         "transparent": true,
-        "windowEffects": { "effects": ["mica"] },
         "dragDropEnabled": false
       }
     ],
