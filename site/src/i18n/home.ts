@@ -28,7 +28,8 @@ export const home = {
 		gaugesAsk: 'temp',
 		askNote: 'Claude opens in its app if you have it, otherwise in your browser. You send the question yourself.',
 		roadmapTitle: 'Roadmap',
-		groups: { done: 'Already here', now: 'Now', next: 'Next', later: 'Later' },
+		groups: { done: 'Already here', now: 'Now', next: 'Next', later: 'And after' },
+		roadmapAll: 'The whole roadmap',
 		doneSummary: '14 steps, from the time to your PC',
 		roadmap: [
 			{ title: 'The time', text: 'Centered at the top of your main screen.', tag: '0.1.0', group: 'done' },
@@ -111,7 +112,8 @@ export const home = {
 		gaugesAsk: 'temp',
 		askNote: 'Claude s’ouvre dans son app si vous l’avez, sinon dans votre navigateur. C’est vous qui envoyez la question.',
 		roadmapTitle: 'Feuille de route',
-		groups: { done: 'Déjà là', now: 'En ce moment', next: 'Ensuite', later: 'Plus tard' },
+		groups: { done: 'Déjà là', now: 'En ce moment', next: 'Ensuite', later: 'Et après' },
+		roadmapAll: 'Toute la feuille de route',
 		doneSummary: '14 étapes, de l’heure à votre PC',
 		roadmap: [
 			{ title: 'L’heure', text: 'Centrée en haut de votre écran principal.', tag: '0.1.0', group: 'done' },
