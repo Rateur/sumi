@@ -5,7 +5,7 @@ description: Download and install Sumi on Windows 10 or 11.
 
 Sumi runs on Windows 10 and 11, 64-bit.
 
-1. Download [Sumi-setup.exe](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe). If your browser holds it as rarely downloaded, open its downloads list and choose to keep the file.
+1. Download [Sumi-setup.exe](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe). If your browser flags it as rarely downloaded, open its downloads list and choose to keep the file.
 2. Run it. Windows warns about an unknown publisher: select **More info**, then **Run anyway**.
 3. Open Sumi from the Start menu. The island appears at the top of your main screen.
 
@@ -23,7 +23,7 @@ Right-click the Sumi icon in the notification area, then select **Quit Sumi**.
 
 ## Uninstall
 
-**Settings** › **Apps** › **Installed apps** (on Windows 10 and the first Windows 11: **Apps & features**) › **Sumi** › **Uninstall**.
+**Settings** › **Apps** › **Installed apps** (on Windows 10 and early versions of Windows 11: **Apps & features**) › **Sumi** › **Uninstall**.
 
 ## Requirements
 
