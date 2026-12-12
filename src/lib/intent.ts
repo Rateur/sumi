@@ -10,6 +10,7 @@
 import { formatLongDate, formatTime } from './clock'
 import { answer, type Battery } from './power'
 import { answer as heat, type Part } from './thermal'
+import { answer as use, type Load, type Meter } from './usage'
 import { chip } from './weather'
 
 export type Lang = 'fr' | 'en'
@@ -48,6 +49,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'battery' }
   // And here: « Carte graphique 57 °C · SSD 54 °C ».
   | { kind: 'temperature' }
+  // And here: the part asked for, « Carte graphique 37 % », or « Processeur 12 % · Mémoire 9,8 / 32 Go ».
+  | { kind: 'usage'; what?: Meter }
   // Today (0) or tomorrow (1), in the city typed, as typed, or without one in the session's: « Météo Lyon demain ».
   | { kind: 'weather'; city?: string; day: 0 | 1 }
   // The clipboard history, which opens in the bar: « Presse-papiers ».
@@ -75,6 +78,8 @@ export interface Options<A extends App> {
   battery?: Battery
   /** The temperatures, read from Rust as the bar opened. */
   parts?: readonly Part[]
+  /** The usage, sampled by Rust as the bar opened. */
+  load?: Load
   /** The city the weather last found, kept across restarts, for a bare « météo ». */
   city?: string
 }
@@ -859,6 +864,38 @@ const BATTERY = /^(?:batterie|battery|battery level|autonomie|niveau de batterie
 // Whole lines only, as for the battery: « température », 'temps', 'heat'. 'pc qui chauffe' stays a question.
 const TEMPERATURE = /^(?:temps?|temperatures?|chaleur|heat)$/
 
+// --- The usage ---
+
+// Whole lines only, as for the temperatures, folded: each part's words ask for that part, the others for the
+// processor and the memory. 'cpu à 100 %' and 'combien de ram' stay questions.
+const USAGE = new Map<string, Meter | undefined>([
+  ['cpu', 'cpu'],
+  ['processeur', 'cpu'],
+  ['processor', 'cpu'],
+  ['gpu', 'gpu'],
+  ['carte graphique', 'gpu'],
+  ['ram', 'memory'],
+  ['memoire', 'memory'],
+  ['memory', 'memory'],
+  ['disque', 'disk'],
+  ['disk', 'disk'],
+  ['reseau', 'network'],
+  ['network', 'network'],
+  ...['perf', 'performance', 'performances', 'utilisation', 'usage', 'systeme', 'system'].map(
+    (word): [string, undefined] => [word, undefined],
+  ),
+])
+
+// The usage's words of one word, which a word alone may start. « carte graphique » isn't one: « carte » may be on its
+// way to Cartes.
+const ONE_WORD = [...USAGE.keys()].filter((word) => !word.includes(' '))
+
+// The part a word alone asks for when every usage word it starts names that one: 'proc' the processor, 'syst' none.
+function meant(text: string): Meter | undefined {
+  const asked = new Set([...USAGE].filter(([word]) => word.startsWith(text)).map(([, what]) => what))
+  return asked.size === 1 ? [...asked][0] : undefined
+}
+
 // --- The clipboard history ---
 
 // Whole lines only, as for the battery: 'presse-papiers', 'historique', 'clipboard history'. People type 'copies'
@@ -898,8 +935,9 @@ const NOT_CITY = new RegExp(
 // --- The bar's own words, on their way ---
 
 // The words that answer alone, folded, by what they ask. A timer needs a length, so 'minuteur' and 'timer' aren't here.
-type Own = 'battery' | 'temperature' | 'time' | 'date' | 'weather' | 'clipboard' | 'capture'
+type Own = 'battery' | 'temperature' | 'usage' | 'time' | 'date' | 'weather' | 'clipboard' | 'capture'
 const OWN: [string, Own][] = [
+  ...ONE_WORD.map((word): [string, Own] => [word, 'usage']),
   ['batterie', 'battery'],
   ['battery', 'battery'],
   ['autonomie', 'battery'],
@@ -923,19 +961,18 @@ const OWN: [string, Own][] = [
 
 /**
  * What a word alone on the line, 3 letters or more, asks for when it starts one of the bar's own words, and only
- * words of one kind: 'bat' and 'batte' are the battery, 'tem' and 'hea' the temperatures, 'heu' the time, 'mét' and
- * 'weat' the weather, 'pres' and 'histo' the clipboard history, 'cap' and 'pip' the screen capture. Never inside a
- * longer line, so 'batman' and 'time management' stay questions. `raw` is the word as typed: the weather takes 4
- * letters, or 'mét' with its accent, as 'met' is French for « puts » ('met un minuteur'), and so does « chaleur », as
- * 'cha' starts « chat » and ChatGPT.
+ * words of one kind: 'bat' and 'batte' are the battery, 'tem' and 'hea' the temperatures, 'proc' and 'mém' the
+ * usage, 'heu' the time, 'mét' and 'weat' the weather, 'pres' and 'histo' the clipboard history, 'cap' and 'pip' the
+ * screen capture. Never inside a longer line, so 'batman' and 'time management' stay questions. `raw` is the word as
+ * typed: the weather takes 4 letters, or 'mét' with its accent, as 'met' is French for « puts » ('met un minuteur'),
+ * and so do « chaleur », as 'cha' starts « chat » and ChatGPT, and the usage, as 'pro', 'net' and 'dis' start so much.
  */
 export function own(text: string, raw = text): Own | undefined {
   if (text.length < 3 || text.includes(' ')) return
   const short = text.length < 4 && !/é/i.test(raw)
+  const late = (word: string, what: Own) => what === 'weather' || what === 'usage' || word === 'chaleur'
   const asks = new Set(
-    OWN.filter(([word, what]) => word.startsWith(text) && !(short && (what === 'weather' || word === 'chaleur'))).map(
-      ([, what]) => what,
-    ),
+    OWN.filter(([word, what]) => word.startsWith(text) && !(short && late(word, what))).map(([, what]) => what),
   )
   return asks.size === 1 ? [...asks][0] : undefined
 }
@@ -997,7 +1034,7 @@ const BARE = [...OPEN, ...SETS, ...KEYWORDS, ...ORDER, 'gpt', 'google', 'affiche
   .concat(['donne', 'donner', 'peux', 'pourrais', 'what', 'whats', 'which', 'where', 'when', 'explain', 'translate'])
   .concat(['summarize', 'summarise', 'write', 'help', 'give', 'could', 'would', 'should', 'please'])
   .concat(['batterie', 'battery', 'autonomie', 'niveau', 'meteo', 'weather'])
-  .concat(['temps', 'temperature', 'temperatures', 'chaleur', 'heat'])
+  .concat(['temps', 'temperature', 'temperatures', 'chaleur', 'heat', ...ONE_WORD])
   .concat(['presse', 'presse-papiers', 'historique', 'copies', 'clipboard', 'capture', 'capturer', 'pipette'])
   .concat(['eyedropper', 'reglages', 'parametres', 'settings'])
 // The first group opens what it names, or says no app aloud. 'montre', 'show' or 'run' takes an exact name: without
@@ -1126,12 +1163,15 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     }
     const battery = (): Choice<A> => ({ kind: 'battery', label: answer(options.battery, lang) })
     const temperature = (): Choice<A> => ({ kind: 'temperature', label: heat(options.parts, lang) })
+    const usage = (what?: Meter): Choice<A> => ({ kind: 'usage', what, label: use(options.load, what, lang) })
     const clipboard = (): Choice<A> => ({ kind: 'clipboard', label: WORDS[lang].clipboard })
     const capture = (): Choice<A> => ({ kind: 'capture', label: WORDS[lang].capture })
     if (TIME.test(text) || TIME.test(cut)) return [time(), typed]
     if (DATE.test(text) || DATE.test(cut)) return [date(), typed]
     if (BATTERY.test(text) || BATTERY.test(cut)) return [battery(), typed]
     if (TEMPERATURE.test(text) || TEMPERATURE.test(cut)) return [temperature(), typed]
+    const meter = [text, cut].find((line) => USAGE.has(line))
+    if (meter !== undefined) return [usage(USAGE.get(meter)), typed]
     if (CLIPBOARD.test(text) || CLIPBOARD.test(cut)) return [clipboard(), typed]
     if (CAPTURE.test(text) || CAPTURE.test(cut)) return [capture(), typed]
     // One of the bar's own words on its way comes first; an app the word also starts is one Tab away.
@@ -1140,7 +1180,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       const app = starts(index, key(whole.text, true), tied)
       if (app) tied.unshift(app)
       const answers = { battery, temperature, time, date, clipboard, capture, weather: () => sky() }
-      return [answers[asked](), typed]
+      return [asked === 'usage' ? usage(meant(text)) : answers[asked](), typed]
     }
     const by = BY_NAME.exec(text)
     if (by) {
