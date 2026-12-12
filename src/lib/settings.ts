@@ -59,13 +59,14 @@ export const DEFAULTS: Settings = {
 
 /**
  * A screen the island can sit on (`Screen` in island.rs): Windows' path for it, its own name or `''` when it gives
- * none, whether it is the main one, and its left, top, right and bottom in physical pixels.
+ * none, whether it is the main one, and its left, top, right and bottom in physical pixels, then its work area's.
  */
 export interface Screen {
   id: string
   name: string
   main: boolean
   bounds: [number, number, number, number]
+  work: [number, number, number, number]
 }
 
 /**

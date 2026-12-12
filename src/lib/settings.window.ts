@@ -1,6 +1,6 @@
 /**
  * The settings window's words, its rail's glyphs, the shortcut a key press records, and how the screen card names the
- * screens. Only the window loads it.
+ * screens and draws their map. Only the window loads it.
  */
 
 import { GLYPHS as ITEMS } from './clipboard'
@@ -26,15 +26,46 @@ export function screenName(screen: Screen, screens: readonly Screen[], lang: Lan
 }
 
 /**
- * The screen card: the line it says, whether it offers the screens, and the one it checks, from every screen, the
- * path the settings keep (`picked`) and the screen it names now (`chosen`). Following the main screen checks it. A
- * chosen screen that's missing checks none, and still offers the others.
+ * The screen card: the line it says, whether it offers the screens, the one it checks and the one the island is on,
+ * from every screen, the path the settings keep (`picked`) and the screen it names now (`chosen`). Following the main
+ * screen checks it. A chosen screen that's missing checks none, still offers the others, and leaves the island on the
+ * main one, as `pick` in island.rs does.
  */
 export function screenCard(screens: readonly Screen[], picked: string | null, chosen: string | null) {
   const missing = picked !== null && chosen === null
   const line = missing ? 'missing' : screens.length < 2 ? 'one' : picked ? 'picked' : 'follows'
-  const checked = chosen ?? (missing ? '' : (screens.find((s) => s.main)?.id ?? ''))
-  return { line, offers: missing || screens.length > 1, checked } as const
+  const island = chosen ?? (screens.find((s) => s.main) ?? screens[0])?.id ?? ''
+  return { line, offers: missing || screens.length > 1, checked: missing ? '' : island, island } as const
+}
+
+/** Half the map's gap between neighbours, and its smallest side, for the target size. */
+const INSET = 2
+const SMALLEST = 24
+
+/**
+ * The screen card's map: each screen where Windows arranges it, scaled to fit `width` × `height` px and centred, inset
+ * so neighbours show a gap, and never under 24 px a side. `band` is the edge its work area leaves to the taskbar, none
+ * when the taskbar hides itself, and `pill` how far across the screen the island's top centre is, from 0 to 1.
+ */
+export function screenMap(screens: readonly Screen[], width: number, height: number) {
+  const [left, top] = [0, 1].map((i) => Math.min(...screens.map((s) => s.bounds[i])))
+  const [right, bottom] = [2, 3].map((i) => Math.max(...screens.map((s) => s.bounds[i])))
+  const scale = Math.min(width / (right - left), height / (bottom - top))
+  const [x0, y0] = [(width - (right - left) * scale) / 2, (height - (bottom - top) * scale) / 2]
+  return screens.map(({ id, main, bounds: [l, t, r, b], work: [wl, wt, wr, wb] }) => {
+    const w = Math.max((r - l) * scale - 2 * INSET, SMALLEST)
+    const h = Math.max((b - t) * scale - 2 * INSET, SMALLEST)
+    return {
+      id,
+      main,
+      x: Math.round(x0 + ((l + r) / 2 - left) * scale - w / 2),
+      y: Math.round(y0 + ((t + b) / 2 - top) * scale - h / 2),
+      w: Math.round(w),
+      h: Math.round(h),
+      band: wb < b ? 'bottom' : wt > t ? 'top' : wl > l ? 'left' : wr < r ? 'right' : null,
+      pill: ((wl + wr) / 2 - l) / (r - l),
+    }
+  })
 }
 
 const MODIFIERS = new Set(['Control', 'Alt', 'AltGraph', 'Shift', 'Meta', 'OS'])
@@ -90,6 +121,7 @@ export const WORDS = {
     language: 'Language',
     languages: { system: 'System', en: 'English', fr: 'Français' },
     screen: 'Screen',
+    mapMain: 'Main',
     screens: {
       main: 'Main screen',
       left: 'Left screen',
@@ -167,6 +199,7 @@ export const WORDS = {
     language: 'Langue',
     languages: { system: 'Système', en: 'English', fr: 'Français' },
     screen: 'Écran',
+    mapMain: 'Principal',
     screens: {
       main: 'Écran principal',
       left: 'Écran de gauche',

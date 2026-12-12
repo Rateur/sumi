@@ -30,8 +30,7 @@ pub struct Screen {
     pub main: bool,
     /// Left, top, right, bottom, in physical pixels.
     pub bounds: [i32; 4],
-    /// Its work area, without the taskbar, the same way.
-    #[serde(skip)]
+    /// Its work area, without the taskbar, the same way: the settings' map draws the taskbar in the gap.
     pub work: [i32; 4],
     #[serde(skip)]
     pub dpi: u32,
