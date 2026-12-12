@@ -3,6 +3,7 @@
   import { GLYPHS } from './lib/clipboard'
   import { ASSISTANTS, type App, type Choice, type Lang, type Target } from './lib/intent'
   import { SLIDERS } from './lib/settings'
+  import { THERMOMETER } from './lib/thermal'
   import { DRAWINGS, type Glyph } from './lib/weather'
 
   /** An app from the list, with the color of the monogram that stands in until its icon loads. Start's apps have
@@ -20,8 +21,9 @@
   }
 
   /**
-   * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a cloud for the weather, the
-   * clipboard, the capture's loupe, the settings' sliders, or the timer's amber ring. `drawing` is a path on 16 units.
+   * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a thermometer, a cloud for the
+   * weather, the clipboard, the capture's loupe, the settings' sliders, or the timer's amber ring. `drawing` is a path
+   * on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -37,6 +39,7 @@
     if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
     if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
     if (choice.kind === 'settings') return { drawing: SLIDERS }
+    if (choice.kind === 'temperature') return { drawing: THERMOMETER }
     return {}
   }
 </script>
@@ -242,8 +245,13 @@
     <!-- The ellipsis waits for the chip to settle, so a growing label is revealed, not cut. -->
     <span class="row" class:moving={drawn.moving}>{@render face(shown, mark)}</span>
     <!-- Laid out at its own width, out of sight: the chip springs to it. -->
-    <!-- The battery's answer may list devices: it may take room from the field. -->
-    <span class="row ghost" class:wide={(choice ?? shown).kind === 'battery'} aria-hidden="true" bind:offsetWidth={natural}>
+    <!-- The battery's and the temperatures' answers may list devices: they may take room from the field. -->
+    <span
+      class="row ghost"
+      class:wide={['battery', 'temperature'].includes((choice ?? shown).kind)}
+      aria-hidden="true"
+      bind:offsetWidth={natural}
+    >
       {@render face(choice ?? shown, mark)}
     </span>
   {/if}

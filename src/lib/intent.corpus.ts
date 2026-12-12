@@ -1,7 +1,7 @@
 /**
  * Lines as people type them in the command bar, typos, missing accents and politeness included, each with the one
  * chip it must give: [line, language, kind, target]. The target is the app's name, the timer's length in ms, 'time'
- * or 'date', '' for the battery and Sumi's settings, the city as typed or '' for the weather, or where a question
+ * or 'date', '' for the battery, the temperatures and Sumi's settings, the city as typed or '' for the weather, or where a question
  * goes; a question without one goes to the default assistant, Claude. More than half are questions that must stay
  * questions: acting wrongly costs more than not acting. Add every bug report as a row.
  */
@@ -282,6 +282,21 @@ export const corpus: Row[] = [
   ['bateau', 'fr', 'ask'],
   ['heureux', 'fr', 'ask'],
   ['autoroute', 'fr', 'ask'],
+
+  // --- French: the temperatures ---
+  ['température', 'fr', 'temperature', ''],
+  ['températures', 'fr', 'temperature', ''],
+  ['temps', 'fr', 'temperature', ''],
+  ['chaleur', 'fr', 'temperature', ''],
+  ['temp', 'fr', 'temperature', ''],
+  ['température normale du corps', 'fr', 'ask'],
+  ['mon pc chauffe trop', 'fr', 'ask'],
+  ['chaleur ou froid pour une entorse', 'fr', 'ask'],
+  ['température à Lyon', 'fr', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['tempé', 'fr', 'temperature', ''],
+  ['temple', 'fr', 'ask'],
+  ['chat', 'fr', 'ask'],
 
   // --- French: the weather ---
   ['météo', 'fr', 'weather', ''],
@@ -727,6 +742,21 @@ export const corpus: Row[] = [
   ['batman', 'en', 'ask'],
   ['timeline', 'en', 'ask'],
   ['database', 'en', 'ask'],
+
+  // --- English: the temperatures ---
+  ['temperature', 'en', 'temperature', ''],
+  ['Temperatures', 'en', 'temperature', ''],
+  ['heat', 'en', 'temperature', ''],
+  ['temp pls', 'en', 'temperature', ''],
+  ['heat pump vs furnace', 'en', 'ask'],
+  ['why is my laptop so hot', 'en', 'ask'],
+  ['normal cpu temperature', 'en', 'ask'],
+  ['temperature in Paris', 'en', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['hea', 'en', 'temperature', ''],
+  ['tempera', 'en', 'temperature', ''],
+  ['template', 'en', 'ask'],
+  ['heated seats', 'en', 'ask'],
 
   // --- English: the weather ---
   ['weather', 'en', 'weather', ''],

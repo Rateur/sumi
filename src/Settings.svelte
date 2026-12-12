@@ -9,6 +9,7 @@
   import { FORMATS } from './lib/clipboard'
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
+  import { HOTS, degrees } from './lib/thermal'
   import { GLYPHS, WORDS, recorded, type Page } from './lib/settings.window'
   import { keysOf } from './lib/welcome'
 
@@ -300,6 +301,31 @@
                   (id) => set({ low: Number(id) as Settings['low'] }),
                 )}
               </div>
+              <h2>{words.temperatures}</h2>
+              <div class="card">
+                <span class="text">
+                  <span id="heat" class="title">{words.heat}</span>
+                  <span class="caption">{words.heatFor}</span>
+                </span>
+                {@render toggle(view.settings.heat, 'heat', () => set({ heat: !view.settings.heat }))}
+              </div>
+              {#if view.settings.heat}
+                <div class="card">
+                  <span class="text">
+                    <span id="hot" class="title">{words.hot}</span>
+                    <span class="caption">{words.hotFor}</span>
+                  </span>
+                  {@render choice(
+                    'hot',
+                    [
+                      { id: 'own', text: words.recommended },
+                      ...HOTS.map((hot) => ({ id: String(hot), text: degrees(hot) })),
+                    ],
+                    String(view.settings.hot ?? 'own'),
+                    (id) => set({ hot: id === 'own' ? null : (Number(id) as Settings['hot']) }),
+                  )}
+                </div>
+              {/if}
             {:else if page === 'command'}
               <h2>{words.shortcuts}</h2>
               {#each SHORTCUTS as which, i (which)}

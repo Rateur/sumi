@@ -144,6 +144,8 @@ describe('battery peeks', () => {
     expect(sizeOf({ name: 'power', power: { kind: 'device', device } })).toEqual({ width: 200, height: 34 })
     expect(sizeOf({ name: 'power', power: low })).toEqual({ width: 300, height: 56 })
     expect(sizeOf({ name: 'power', power: { kind: 'deviceLow', device } })).toEqual({ width: 300, height: 56 })
+    const part = { name: 'SSD', kind: 'drive', celsius: 82, warning: 81 } as const
+    expect(sizeOf({ name: 'power', power: { kind: 'hot', part } })).toEqual({ width: 300, height: 56 })
   })
 
   it('open the batteries panel at its own size, over everything a panel covers', () => {
@@ -151,6 +153,13 @@ describe('battery peeks', () => {
     expect(resolveView({ ...rest, expanded: true, activity: music, batteries })).toEqual({ name: 'expanded', batteries })
     expect(sizeOf({ name: 'expanded', batteries })).toEqual(batteries)
     expect(resolveView({ ...rest, expanded: false, batteries }).name).toBe('idle')
+  })
+
+  it('open the gauges panel at its own size, as the batteries do', () => {
+    const gauges = { width: 360, height: 104 }
+    expect(resolveView({ ...rest, expanded: true, activity: music, gauges })).toEqual({ name: 'expanded', gauges })
+    expect(sizeOf({ name: 'expanded', gauges })).toEqual(gauges)
+    expect(resolveView({ ...rest, expanded: false, gauges }).name).toBe('idle')
   })
 })
 

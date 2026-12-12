@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: Pick the language, what tucks itself, the timer's chime, the battery warning and the shortcuts. Each choice applies at once.
+description: Pick the language, what tucks itself, the timer's chime, the battery and overheating warnings and the shortcuts. Each choice applies at once.
 ---
 
 Each change applies at once. There is no Save button.
@@ -27,6 +27,8 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 - **Chime when a timer ends**: on by default. Off, a timer that ends still peeks, without a sound. See [Timers](../timers/).
 - **Low battery warning**: at 20 %, 15 % or 10 %, for the PC and Bluetooth devices. 20 % by default. See [Battery](../battery/).
+- **Overheating warning**: on by default, for the graphics card and the drives. While it's on, Sumi reads their temperatures once a minute; off, it reads them only when you ask. See [Temperatures](../temperatures/).
+- **Warn at**: **Recommended**, the default, takes the limit each part gives, or 85 °C for a graphics card and 70 °C for a drive that gives none. Or pick 70, 80 or 90 °C for every part. Shown while the warning is on.
 
 ## Command bar
 

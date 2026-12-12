@@ -135,6 +135,16 @@
     type Kept,
     type Sky,
   } from './lib/weather'
+  import {
+    gauges,
+    gaugesSize,
+    lines as hotLines,
+    opens as readable,
+    readOut as readTemperatures,
+    said as hotSaid,
+    type Hot,
+    type Part,
+  } from './lib/thermal'
   import { WORDS, announce, keysOf } from './lib/welcome'
   import { langFor, type Settings, type View as SettingsView } from './lib/settings'
   import {
@@ -182,6 +192,7 @@
   import CommandBar, { markOf, type Listed } from './CommandBar.svelte'
   import PrivacyCard, { paintIcon } from './PrivacyCard.svelte'
   import Batteries from './Batteries.svelte'
+  import Gauges from './Gauges.svelte'
   import Ring, { BOLT_PATH, glyph as drawing } from './Ring.svelte'
 
   // The hover shape outlives the cursor this long, so a slip past its edge doesn't shrink it.
@@ -247,12 +258,18 @@
   let powerTimer: ReturnType<typeof setTimeout> | undefined
   let pending = $state<Power>()
   let battery = $state<Battery>()
-  // The batteries panel: open over the clock's, with a ring grown to its detail, and whether it holds the focus the
-  // bar had. When each device last peeked as it connected, in memory only (fresh in power.ts).
-  let panel = $state<'batteries'>()
+  // The batteries panel or the gauges panel: open over the clock's, with a ring grown to its detail, and whether it
+  // holds the focus the bar had. When each device last peeked as it connected, in memory only (fresh in power.ts).
+  let panel = $state<'batteries' | 'gauges'>()
   let grown = $state<string>()
   let focused = $state(false)
   const connects = new Map<string, Peeked>()
+  // The temperatures the bar or the gauges panel read from Rust as they opened, and the line the settings pick for
+  // the hot peek, `null` for each part's own.
+  let thermal = $state<Part[]>()
+  let hot = $state<Hot | null>(null)
+  // The panel's rows, worked out again only when a read or the line changes: not as the cursor rests on the panel.
+  const readings = $derived(thermal ? gauges(thermal, hot, lang) : [])
   // The weather, asked in the bar only. The yes and `here`, the city last found, are kept by Rust across restarts until
   // the tray's forget. `asking` is the bar's consent question, `sky` the peek.
   let consented = false
@@ -350,7 +367,8 @@
       welcome,
       blank,
       power,
-      batteries: panel && battery ? panelSize(items(battery, lang), grown) : undefined,
+      batteries: panel === 'batteries' && battery ? panelSize(items(battery, lang), grown) : undefined,
+      gauges: panel === 'gauges' && thermal ? gaugesSize(thermal.length) : undefined,
     }),
   )
   // While the bar and its answer hold the island, what had it waits in the bubble. The welcome keeps the island
@@ -380,6 +398,7 @@
               timers: timers.map((t) => ({ ...t, label: named.get(t.id) })),
               now: now.getTime(),
               battery,
+              parts: thermal,
               city: here?.name,
             }),
   )
@@ -401,7 +420,7 @@
     return {
       date: name === 'hover' && !activity,
       time: ((name === 'idle' || name === 'hover') && !activity) || activity?.kind === 'call',
-      panel: name === 'expanded' && !activity && !('batteries' in view),
+      panel: name === 'expanded' && !activity && !('batteries' in view) && !('gauges' in view),
       music: activity?.kind === 'music' ? activity : undefined,
       player: name === 'expanded' && activity?.kind === 'music' ? activity : undefined,
       track: name === 'peek' && activity?.kind === 'music' ? activity : undefined,
@@ -414,6 +433,7 @@
       capture: name && view.name === 'capture' ? view.step : undefined,
       power: name && view.name === 'power' ? view.power : undefined,
       batteries: name && 'batteries' in view ? battery : undefined,
+      gauges: name && 'gauges' in view ? thermal : undefined,
     }
   })
 
@@ -1040,9 +1060,10 @@
   function open() {
     if (hidden || tuck === 'tucking' || tuck === 'tucked') return
     pressed = false
-    // A finished timer never opens: a click on it is its OK. A battery peek opens the batteries.
+    // A finished timer never opens: a click on it is its OK. A battery peek opens the batteries, the hot peek the
+    // gauges.
     if (top && ended(top, Date.now())) return dismiss(top.id)
-    if (power) return openBatteries(false)
+    if (power) return power.kind === 'hot' ? openGauges(power.part) : openBatteries(false)
     panel = undefined
     expanded = true
   }
@@ -1177,6 +1198,7 @@
       listen<Battery>('power://battery', ({ payload }) => (battery = payload)),
       listen<Device>('power://device-low', ({ payload }) => notice({ kind: 'deviceLow', device: payload })),
       listen<Device>('power://device-gone', ({ payload }) => notice({ kind: 'deviceGone', device: payload }, connects)),
+      listen<Part>('thermal://hot', ({ payload }) => notice({ kind: 'hot', part: payload })),
       // The tray's forget: the next weather asks for the yes again, and a bare « météo » for a city.
       listen('weather://forget', () => {
         consented = false
@@ -1303,6 +1325,7 @@
     lang = langFor(settings.language, location.search, navigator.language)
     policy = { ...AUTO, ...settings.tuck }
     colour = settings.colour
+    hot = settings.hot
   }
   ask<SettingsView | null>('settings_view', null).then((view) => view && apply(view.settings))
   Promise.all([
@@ -2071,6 +2094,9 @@
     invoke<Battery>('battery')
       .then((read) => (battery = read))
       .catch(console.error)
+    invoke<Part[]>('temperatures')
+      .then((read) => (thermal = read))
+      .catch(console.error)
   }
 
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
@@ -2122,7 +2148,9 @@
   // 2.5 s; an app or a question shows what opens for 1.2 s, then the previous view comes back. If nothing opens, the peek says so for 2 s. The demo opens
   // nothing.
   function run(choice: Choice<Listed>) {
-    if (!barOpen || (choice.kind === 'battery' && !opens(battery))) return
+    // Nothing to show: Enter does nothing.
+    const empty = (choice.kind === 'battery' && !opens(battery)) || (choice.kind === 'temperature' && !readable(thermal))
+    if (!barOpen || empty) return
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2138,6 +2166,7 @@
     else if (choice.kind === 'resume') edit(choice.id, (a) => resume(a, t))
     else if (choice.kind === 'stop') dismiss(choice.id)
     else if (choice.kind === 'battery') openBatteries(true)
+    else if (choice.kind === 'temperature') openGauges()
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2514,7 +2543,7 @@
     retuck = waits(next) ? undefined : tucked ? tucker : retuck
     untuck()
     power = next
-    spoken = speak(next, lang)
+    spoken = next.kind === 'hot' ? hotSaid(next.part, lang) : speak(next, lang)
     clearTimeout(powerTimer)
     powerTimer = setTimeout(() => {
       power = undefined
@@ -2542,6 +2571,29 @@
       .catch(console.error)
     // A JBL speaker is asked for its own level, which comes on power://battery.
     invoke('battery_ask').catch(console.error)
+  }
+
+  // The gauges panel opens from the bar's « température » and from a click on the hot peek, whose part it shows until
+  // Rust's read comes. A screen reader hears that read. Nothing in it takes the focus: the bar gives it back, and Esc
+  // still closes it.
+  function openGauges(heat?: Part) {
+    clearTimeout(powerTimer)
+    retuck = undefined
+    power = undefined
+    focused = false
+    panel = 'gauges'
+    expanded = true
+    if (heat && !thermal) thermal = [heat]
+    const say = () => {
+      if (thermal && panel === 'gauges') spoken = readTemperatures(readings, lang)
+    }
+    if (!tauri) return say()
+    invoke<Part[]>('temperatures')
+      .then((read) => {
+        thermal = read
+        say()
+      })
+      .catch(console.error)
   }
 
   // A click on a ring grows it to its detail; on the grown one, or Esc, it goes back. "+N" is no button.
@@ -2716,6 +2768,13 @@
         },
         set battery(next) {
           battery = next
+        },
+        gauges: () => openGauges(),
+        get thermal() {
+          return thermal
+        },
+        set thermal(next) {
+          thermal = next
         },
         set shortcut(next: string | undefined) {
           shortcut = next
@@ -3333,6 +3392,17 @@
         <span in:enter={{ step: 1 }}>{first}</span>
         <span class="muted" in:enter={{ step: 2 }}>{second}</span>
       </span>
+    {:else if parts.power?.kind === 'hot'}
+      <!-- The part's ring, full and red at its line, around its glyph, then its temperature and, below, its name. -->
+      {@const [ring] = gauges([parts.power.part], hot, lang)}
+      {@const [first, second] = hotLines(parts.power.part, lang)}
+      <span class="gauge hot" in:enter out:exit>
+        <Ring it={{ kind: ring.glyph, percent: ring.fill }} tint={ring.color} wait={ENTER.delay} {reduced} />
+      </span>
+      <span class="track" out:exit>
+        <span in:enter={{ step: 1 }}>{first}</span>
+        <span class="muted" in:enter={{ step: 2 }}>{second}</span>
+      </span>
     {:else if parts.power}
       {@const [first, second] = lines(parts.power, lang)}
       <span class="cell" in:enter out:exit>{@render empty(parts.power.kind === 'low' ? parts.power.percent : 0)}</span>
@@ -3364,6 +3434,9 @@
     {/if}
     {#if parts.batteries}
       <Batteries battery={parts.batteries} {grown} {lang} {reduced} keys={focused} {exit} onpick={pick} />
+    {/if}
+    {#if parts.gauges}
+      <Gauges rows={readings} label="Temperatures" {reduced} {enter} {exit} />
     {/if}
     {#if parts.welcome === 'hello'}
       <span class="greet" in:enter out:exit>{WORDS[lang].hello}</span>
@@ -3813,7 +3886,7 @@
   }
 
   /* A battery peek: plugging in and a device connecting, a glyph at the left end, the level then its drawing at the
-     right; a low battery, a battery or a ring and two lines. */
+     right; a low battery or a hot part, a battery or a ring and two lines. */
   .power {
     justify-content: flex-start;
     gap: 6px;
@@ -3873,7 +3946,8 @@
     stroke: none;
   }
 
-  .gauge.low {
+  .gauge.low,
+  .gauge.hot {
     width: 32px;
     height: 32px;
   }

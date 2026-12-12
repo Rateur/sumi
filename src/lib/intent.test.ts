@@ -423,10 +423,35 @@ describe('natural phrasing', () => {
     },
   )
 
+  it.each(['temp', 'temps', 'température', 'températures', 'temperature', 'temperatures', 'chaleur', 'heat'])(
+    'answers %s with the temperatures on the chip',
+    (line) => {
+      const parts = [
+        { name: 'NVIDIA GeForce RTX 4070 Laptop GPU', kind: 'gpu', celsius: 57, warning: 85 },
+        { name: 'Samsung SSD 990 EVO Plus 1TB', kind: 'drive', celsius: 54, warning: 81 },
+      ] as const
+      expect(choices(line, { ...options, parts })[0]).toEqual({
+        kind: 'temperature',
+        label: 'Carte graphique 57\u202f°C · SSD 54\u202f°C',
+      })
+      expect(choices(line, { ...options, parts, lang: 'en' })[0].label).toBe('GPU 57\u202f°C · SSD 54\u202f°C')
+    },
+  )
+
+  it('names the temperatures until Rust answers, says when none can be read, and keeps their questions', () => {
+    expect(choices('températures', options)[0].label).toBe('Températures')
+    expect(choices('heat', { ...options, lang: 'en', parts: [] })[0].label).toBe('No temperature to read on this PC')
+    expect(choices('température du pc', options)[0].kind).toBe('ask')
+  })
+
   it.each([
     ['bat', 'battery'],
     ['batte', 'battery'],
     ['autono', 'battery'],
+    ['tem', 'temperature'],
+    ['tempé', 'temperature'],
+    ['hea', 'temperature'],
+    ['chal', 'temperature'],
     ['heu', 'clock'],
     ['tim', 'clock'],
     ['dat', 'clock'],
@@ -468,7 +493,7 @@ describe('natural phrasing', () => {
   })
 
   it('keeps a longer word, a line or two letters a question', () => {
-    for (const line of ['batman', 'timeline', 'ba', 'bat signal', 'database']) {
+    for (const line of ['batman', 'timeline', 'ba', 'bat signal', 'database', 'cha', 'heater']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')
     }
   })
@@ -580,8 +605,8 @@ describe('natural phrasing', () => {
     expect(choices('météo', { ...options, city: 'Lyon' })[0].label).toBe('Météo Lyon')
   })
 
-  it('keeps temps and weather questions as questions', () => {
-    for (const line of ['temps', 'quel temps fait-il', 'temps à Lyon', 'weather forecast for next week', 'weather in 10 min'])
+  it('keeps temps and weather questions as questions: « temps » alone is the temperatures', () => {
+    for (const line of ['quel temps fait-il', 'temps à Lyon', 'weather forecast for next week', 'weather in 10 min'])
       expect(choices(line, options)[0].kind, line).toBe('ask')
   })
 
@@ -769,14 +794,14 @@ describe('corpus', () => {
   })
 
   // While a command is typed, each prefix of 3 letters or more shows its chip or a question: never another app, nor
-  // a timer of another length once the right one has shown. The time, the battery, the clipboard history and the
-  // capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
+  // a timer of another length once the right one has shown. The time, the battery, the temperatures, the clipboard
+  // history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
   // 'copi' to Copilot, 'cap' to CapCut.
   it.each(corpus.filter(([, , kind]) => kind !== 'ask'))('stays put while %s is typed', (line, _, kind, to) => {
     let shown = false
     for (let n = 3; n <= line.length; n++) {
       const c = read(line.slice(0, n))
-      const answers = c.kind === 'clock' || c.kind === 'battery' || c.kind === 'clipboard' || c.kind === 'capture'
+      const answers = ['clock', 'battery', 'temperature', 'clipboard', 'capture'].includes(c.kind)
       if (c.kind === 'ask' || (answers && kind !== c.kind)) continue
       const where = `${line.slice(0, n)} → ${c.kind} ${target(c)}`
       expect(c.kind, where).toBe(kind)
