@@ -7,47 +7,47 @@ Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille
 
 ## Que taper
 
-- **Un minuteur** : `25m`, `90s`, `1h30`, `minuteur 10m` ou `mets un minuteur d'une demi-heure`. La barre se replie en minuteur : voir [Minuteurs](../timers/).
-- **Un calcul** : `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20 %` ou `15 % de 80`. La pastille donne la réponse, et Entrée la copie. La virgule sert de séparateur décimal, le point aussi.
-- **Une conversion** : un nombre, une unité, puis `en`, `in` ou `to` et une autre unité : `5 km en mi`, `100 °F en °C`, `2 h en min`, `1 Go en Mio`. Longueurs, masses, volumes, vitesses, durées, données, températures et surfaces. La pastille donne la réponse, et Entrée la copie avec son unité.
-- **En très gros** : `grand`, puis n'importe quoi : `grand 12*7` affiche 84 en très gros sur l'île, `grand quelle heure est-il` l'heure, et `grand` suivi d'un autre texte ce texte, pour qu'on le lise de loin. Un clic dessus, Échap ou un clic ailleurs le ferme.
-- **Une app** : son nom tel que le menu Démarrer l'affiche, comme `Discord`, ses quatre premières lettres ou plus, comme `disc`, ou un verbe et son nom, comme `lance spotify` ou `ouvre les paramètres`. Un accent oublié ne gêne pas, et après un verbe, une faute de frappe non plus.
-- **L'heure ou la date** : `quelle heure est-il` ou `on est quel jour`. La pastille donne la réponse, et Entrée l'affiche dans l'île avec la date.
-- **La batterie** : `batterie`, `autonomie` ou `niveau de batterie`, ou juste leur début, `bat`. La pastille donne le niveau, d'où vient le courant et vos appareils connectés, et Entrée ouvre le panneau des batteries. Voir [Batterie](../battery/).
-- **L'utilisation** : `processeur`, `carte graphique`, `mémoire` ou `ram`, `disque`, `réseau`, ou `utilisation`, `perf` ou `système` pour le processeur et la mémoire. La pastille donne le chiffre, comme `Processeur 12 % · Mémoire 9,8 / 32 Go`, et Entrée ouvre le panneau de l'utilisation et des températures, en direct. Voir [Utilisation et températures](../temperatures/).
-- **Les températures** : `température`, `temp`, `temps` ou `chaleur`, ou juste leur début, `tem` ou `chal`. La pastille donne chaque pièce, comme `Carte graphique 57 °C · SSD 54 °C`, et Entrée ouvre le même panneau. Voir [Utilisation et températures](../temperatures/).
-- **La météo** : `météo à Lyon`, `météo Lyon demain`, ou `météo` seul pour la dernière ville demandée. La première fois, la barre demande avant que rien ne soit envoyé. Voir [Météo](../weather/).
-- **L'historique du presse-papiers** : `presse-papiers`, `presse` ou `historique`. Entrée ouvre la liste dans la barre, comme `Win+Alt+V`. Voir [Historique du presse-papiers](../clipboard/).
-- **La capture** : `capture`, `capturer` ou `pipette`. Entrée replie la barre en capture, comme `Win+Alt+C`. Voir [Capture](../capture/).
-- **Les réglages de Sumi** : `réglages`, `paramètres` ou `réglages de Sumi`. Tab passe à l'app Paramètres de Windows. Voir [Réglages](../settings/).
-- **Une question** : tout le reste va à Claude. Nommez d'abord un assistant pour en choisir un autre : `demande à chatgpt …`, `gemini …`, `perplexity …`, ou `cherche …` pour le moteur de recherche.
+- **Un minuteur** : `25m`, `90s`, `1h30`, `minuteur 10m` ou `mets un minuteur d'une demi-heure`. La barre se replie en minuteur : voir [Minuteurs](../timers/).
+- **Un calcul** : `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20 %` ou `15 % de 80`. La pastille donne la réponse, et Entrée la copie. La virgule sert de séparateur décimal, le point aussi.
+- **Une conversion** : un nombre, une unité, puis `en`, `in` ou `to` et une autre unité : `5 km en mi`, `100 °F en °C`, `2 h en min`, `1 Go en Mio`. Longueurs, masses, volumes, vitesses, durées, données, températures et surfaces. La pastille donne la réponse, et Entrée la copie avec son unité.
+- **En très gros** : `grand`, puis n'importe quoi : `grand 12*7` affiche 84 en très gros sur l'île, `grand quelle heure est-il` l'heure. Tout autre texte s'affiche tel quel, assez gros pour qu'on le lise de loin : `grand bonjour` affiche « bonjour ». Un clic dessus, Échap ou un clic ailleurs le ferme.
+- **Une app** : son nom tel que le menu Démarrer l'affiche, comme `Discord`, ses quatre premières lettres ou plus, comme `disc`, ou un verbe et son nom, comme `lance spotify`, ou `ouvre les paramètres` pour les Paramètres de Windows. Un accent oublié ne gêne pas, et après un verbe, une faute de frappe non plus.
+- **L'heure ou la date** : `quelle heure est-il` ou `on est quel jour`. La pastille donne la réponse, et Entrée l'affiche dans l'île avec la date.
+- **La batterie** : `batterie`, `autonomie` ou `niveau de batterie`, ou juste leur début, `bat`. La pastille donne le niveau, d'où vient le courant et vos appareils connectés, et Entrée ouvre le panneau des batteries. Voir [Batterie](../battery/).
+- **L'utilisation** : `processeur`, `carte graphique`, `mémoire` ou `ram`, `disque`, `réseau`, ou `utilisation`, `perf` ou `système` pour le processeur et la mémoire. La pastille donne le chiffre, comme `Processeur 12 % · Mémoire 9,8 / 32 Go`, et Entrée ouvre le panneau de l'utilisation et des températures, en direct. Voir [Utilisation et températures](../temperatures/).
+- **Les températures** : `température`, `temp`, `temps` ou `chaleur`, ou juste leur début, `tem` ou `chal`. La pastille donne chaque pièce, comme `Carte graphique 57 °C · SSD 54 °C`, et Entrée ouvre le même panneau. Voir [Utilisation et températures](../temperatures/).
+- **La météo** : `météo à Lyon`, `météo Lyon demain`, ou `météo` seul pour la dernière ville demandée. La première fois, la barre demande avant que rien ne soit envoyé. Voir [Météo](../weather/).
+- **L'historique du presse-papiers** : `presse-papiers`, `presse` ou `historique`. Entrée ouvre la liste dans la barre, comme `Win+Alt+V`. Voir [Historique du presse-papiers](../clipboard/).
+- **La capture** : `capture`, `capturer` ou `pipette`. Entrée replie la barre en capture, comme `Win+Alt+C`. Voir [Capture](../capture/).
+- **Les réglages de Sumi** : `réglages`, `paramètres` ou `réglages de Sumi`. Tab passe à l'app Paramètres de Windows. Voir [Réglages](../settings/).
+- **Une question** : tout le reste va à Claude. Nommez d'abord un assistant pour en choisir un autre : `demande à chatgpt …`, `gemini …`, `perplexity …`, ou `cherche …` pour le moteur de recherche.
 
-Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa réponse : `bat` les batteries, `tem` les températures, `proc` l'utilisation, `heu` l'heure, `dat` la date, `mét` la météo, `pres` l'historique du presse-papiers, `cap` la capture. Une app qu'il commence aussi vient ensuite avec Tab.
+Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa réponse : `bat` les batteries, `tem` les températures, `proc` l'utilisation, `heu` l'heure, `dat` la date, `mét` la météo, `pres` l'historique du presse-papiers, `cap` la capture. Une app dont le nom commence aussi ainsi vient ensuite avec Tab.
 
-Écrivez comme vous parlez : autour d'un verbe, `stp`, `tu peux` ou `hey Sumi` ne changent rien, la ponctuation non plus. `tu peux ouvrir Spotify stp ?` ouvre Spotify. Un mot seul n'ouvre une app que si une seule app commence ainsi. Si deux le font, comme `disco` pour Discord et Disco Elysium, la pastille demande à Claude et Tab propose les deux. Un verbe à la forme négative, comme `n'ouvre pas Spotify`, est une question.
+Écrivez comme vous parlez : autour d'un verbe, `stp`, `tu peux` ou `hey Sumi` ne changent rien, la ponctuation non plus. `tu peux ouvrir Spotify stp ?` ouvre Spotify. Un mot seul n'ouvre une app que si une seule app commence ainsi. Si deux le font, comme `disco` pour Discord et Disco Elysium, la pastille demande à Claude et Tab propose les deux. Un verbe à la forme négative, comme `n'ouvre pas Spotify`, est une question.
 
 ## La pastille
 
-La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle ne devine rien d'après vos habitudes : la même ligne donne toujours la même pastille.
+La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle ne devine rien d'après vos habitudes : la même ligne donne toujours la même pastille.
 
 - **Entrée**, ou un clic sur la pastille, fait ce qu'elle dit.
-- **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
+- **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
 - **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
 
 ## Où va votre question
 
-Sumi ne répond pas. Il ouvre l'app quand elle le permet, sinon votre navigateur, avec votre question déjà écrite, et c'est là que vous l'envoyez. Claude s'ouvre dans son app si elle est installée. ChatGPT, Gemini, Perplexity et le moteur de recherche s'ouvrent dans votre navigateur, et la pastille l'indique.
+Sumi ne répond pas. Il ouvre l'assistant avec votre question déjà écrite, et c'est là que vous l'envoyez. Claude s'ouvre dans son app si elle est installée. ChatGPT, Gemini, Perplexity et le moteur de recherche s'ouvrent dans votre navigateur, et la pastille l'indique.
 
 Après Entrée, l'île montre un instant ce qui s'ouvre. Si rien ne peut s'ouvrir, elle le dit.
 
 ## Confidentialité
 
-Sumi n'envoie rien, sauf la météo une fois que vous l'avez autorisée : la ville part vers Open-Meteo, voir [Météo](../weather/). La liste des apps est lue dans le menu Démarrer et reste en mémoire. Ce que vous tapez n'est jamais enregistré, sauf la dernière ville de la météo, et la ligne est effacée quand la barre se ferme. Votre question ne quitte votre PC que par l'app ou le site que vous avez choisi, après Entrée.
+Sumi n'envoie rien, sauf la météo une fois que vous l'avez autorisée : la ville part vers Open-Meteo, voir [Météo](../weather/). La liste des apps est lue dans le menu Démarrer et reste en mémoire. Ce que vous tapez n'est jamais enregistré, sauf la dernière ville de la météo, et la ligne est effacée quand la barre se ferme. Votre question ne quitte votre PC que par l'app ou le site que vous avez choisi, après Entrée.
 
 ## Limites
 
-- Une seule chose par ligne : un minuteur, une app, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture ou une question.
-- Le début d'un mot qui peut encore devenir une question ou un mot de la barre, comme `expl` (« explique ») ou `what`, n'ouvre pas d'app seul. Tapez le nom entier : `explorateur`, `whatsapp`.
+- Une seule chose par ligne : un minuteur, un calcul, une conversion, du très gros texte, une app, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture, les réglages de Sumi ou une question.
+- Le début d'un mot qui peut encore devenir une question ou un mot de la barre, comme `expl` (« explique ») ou `what`, n'ouvre pas d'app seul. Tapez le nom entier : `explorateur`, `whatsapp`.
 - Une app installée il y a quelques minutes peut n'apparaître qu'à la prochaine ouverture de la barre.
 - Tant que l'île est masquée en plein écran, le raccourci ne fait rien.

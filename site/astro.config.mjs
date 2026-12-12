@@ -35,7 +35,7 @@ export default defineConfig({
 				'./src/styles/theme.css',
 			],
 			sidebar: [
-				{ slug: 'docs', label: 'Overview', translations: { fr: 'Vue d’ensemble' } },
+				{ slug: 'docs', label: 'Overview', translations: { fr: "Vue d'ensemble" } },
 				{
 					label: 'Start here',
 					translations: { fr: 'Pour commencer' },
@@ -66,7 +66,7 @@ export default defineConfig({
 					translations: { fr: 'Contribuer' },
 					items: [
 						{ slug: 'docs/contribute', label: 'Contributing guide', translations: { fr: 'Guide de contribution' } },
-						{ slug: 'docs/design', label: 'How the island works', translations: { fr: 'Fonctionnement de l’île' } },
+						{ slug: 'docs/design', label: 'How the island works', translations: { fr: "Fonctionnement de l'île" } },
 					],
 				},
 			],

@@ -3,7 +3,7 @@ title: Guide de contribution
 description: Lancer Sumi en local et proposer un changement.
 ---
 
-{/* Version française de .github/CONTRIBUTING.md : à mettre à jour en même temps que lui. */}
+{/* Version française de .github/CONTRIBUTING.md : à mettre à jour en même temps que lui. */}
 
 Merci de votre aide. Sumi n'a qu'un mainteneur, alors voici ce qui est accepté.
 
@@ -20,13 +20,13 @@ Merci de votre aide. Sumi n'a qu'un mainteneur, alors voici ce qui est accepté.
 
 `main`, c'est ce que reçoivent les utilisateurs. Elle ne change que lorsque `dev` y est fusionnée pour une nouvelle version.
 
-`dev` reçoit le travail en cours. Ouvrez votre pull request vers `dev`, depuis une branche nommée d'après ce qu'elle fait : `feat/media-module`, `fix/click-through-win10`, `docs/shortcuts`, `refactor/rust-cleanups`, `chore/release-0.5.0`.
+`dev` reçoit le travail en cours. Ouvrez votre pull request vers `dev`, depuis une branche nommée d'après ce qu'elle fait : `feat/media-module`, `fix/click-through-win10`, `docs/shortcuts`, `refactor/rust-cleanups`, `chore/release-0.5.0`.
 
-Les pull requests vers `dev` sont fusionnées en squash : leur titre devient le message du commit. Écrivez-le en anglais, au format [Conventional Commits](https://www.conventionalcommits.org) : `feat: show album art in the island`, `fix: keep focus on the game when a timer ends`.
+Les pull requests vers `dev` sont fusionnées en squash : leur titre devient le message du commit. Écrivez-le en anglais, au format [Conventional Commits](https://www.conventionalcommits.org) : `feat: show album art in the island`, `fix: keep focus on the game when a timer ends`.
 
 ## Installation
 
-Il vous faut Windows 10 ou 11, avec Node.js 24, Rust et les Microsoft C++ Build Tools. Dans un terminal :
+Il vous faut Windows 10 ou 11, avec Node.js 24, Rust et les Microsoft C++ Build Tools. Dans un terminal :
 
 ```bash
 winget install OpenJS.NodeJS.LTS --version 24.22.1
@@ -36,7 +36,7 @@ winget install Microsoft.VisualStudio.BuildTools --override "--passive --wait --
 
 Les versions exactes de Rust et de Node sont fixées dans `rust-toolchain.toml` et `.node-version`, et Rust installe la bonne au premier build. Sous Windows 10, il faudra peut-être aussi [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-Puis, dans le dépôt :
+Puis, dans le dépôt :
 
 ```bash
 npm install
@@ -47,7 +47,7 @@ L'île apparaît en haut de votre écran principal. Pour la quitter, passez par 
 
 ## Organisation du code
 
-- `src-tauri/src/lib.rs` démarre l'app, un seul exemplaire à la fois : l'icône de la zone de notification, la liste des commandes que la page peut appeler, et la surveillance de chaque module.
+- `src-tauri/src/lib.rs` démarre l'app, un seul exemplaire à la fois : l'icône de la zone de notification, la liste des commandes que la page peut appeler, et la surveillance de chaque module.
 - `src-tauri/src/tray.rs` dessine l'icône de la zone de notification à la taille de la barre des tâches, avec le coin que demande la page (le point du micro ou de la caméra, ou la musique), règle son info-bulle et les mots de son menu, range l'île au clic gauche, et propose la fenêtre des réglages en premier, la pause et l'effacement de l'historique du presse-papiers quand il y en a un, et l'oubli de la météo quand son oui est gardé. Un clic droit sur l'île ouvre le même menu sous le curseur.
 - `src-tauri/src/island.rs` garde la fenêtre en haut de l'écran choisi dans les réglages, l'écran principal par défaut, et la fait passer sur un autre pendant qu'elle est masquée. Il laisse passer les clics partout sauf sur l'île, ferme le panneau, prévient la page quand une fenêtre est déplacée sur son écran et d'un clic ailleurs pendant que l'île attend de se ranger, et tient l'île hors des captures d'écran tant que les réglages, la liste de l'historique du presse-papiers ou la capture le demandent.
 - `src-tauri/src/fullscreen.rs` masque l'île quand un jeu, une vidéo ou un diaporama occupe son écran, entend une fenêtre commencer et finir un déplacement ou un redimensionnement, et l'écran s'éteindre et se rallumer, pour que le suivi du curseur se repose tant que l'île est masquée ou l'écran éteint.
@@ -55,40 +55,40 @@ L'île apparaît en haut de votre écran principal. Pour la quitter, passez par 
 - `src-tauri/src/volume.rs` lit et règle le volume de Windows et sa coupure pour le panneau de la musique, sur un fil qui ne tourne que tant que le panneau est ouvert.
 - `src-tauri/src/privacy.rs` trouve les apps qui utilisent le micro ou la caméra, et coupe le micro.
 - `src-tauri/src/power.rs` lit la batterie du portable et le niveau que donnent les appareils Bluetooth, et prévient la page quand vous branchez le chargeur, quand la batterie faiblit, au niveau que choisissent les réglages, et quand un appareil avec une batterie se connecte, faiblit ou part.
-- `src-tauri/src/power/jbl.rs` demande à une enceinte JBL le niveau que Windows n'a pas : une courte connexion Bluetooth LE, une requête, la batterie de sa réponse.
+- `src-tauri/src/power/jbl.rs` demande à une enceinte JBL le niveau que Windows n'a pas : une courte connexion Bluetooth LE, une requête, la batterie de sa réponse.
 - `src-tauri/src/fastpair.rs` lit le niveau des écouteurs dans le canal Fast Pair de Google, `src-tauri/src/xbox.rs` celui des manettes Xbox sur l'adaptateur sans fil Xbox par les entrées de jeu de Windows, `src-tauri/src/pads.rs` celui de la manette Switch Pro et des manettes PlayStation dans leurs rapports HID, et celui des souris Razer sur leur dongle avec `src-tauri/src/razer.rs`, qui tient la liste des dongles et leur question. Chacun passe à `power.rs` les niveaux que Windows ne lit pas.
 - `src-tauri/src/thermal.rs` lit les températures des cartes graphiques que Windows garde éveillées, par D3DKMT, et des SSD NVMe, quand la page le demande. Tant que l'alerte de surchauffe est activée, il les lit une fois par minute sur un thread à lui, la seule chose que Sumi fait tourner au repos par choix, et prévient la page quand une pièce chauffe trop.
-- `src-tauri/src/usage.rs` mesure l'utilisation du PC, comme le Gestionnaire des tâches : le processeur et la mémoire par deux simples appels, le moteur graphique, le disque et la connexion réseau les plus occupés par les compteurs de performance de Windows, par leurs noms anglais. Une fois quand une ligne de la barre de commande la demande, et une fois par seconde sur un thread qui ne tourne que tant que le panneau des jauges est ouvert.
-- `src-tauri/src/apps.rs` lit les apps du menu Démarrer, ouvre celle choisie dans la barre de commande, ouvre une question dans un assistant ou le moteur de recherche, ouvre le site d'Open-Meteo depuis la mention du coup d'œil de la météo, et ouvre ce que l'historique du presse-papiers a vérifié : un lien, un `mailto:`, ou un fichier montré dans l'Explorateur de fichiers.
+- `src-tauri/src/usage.rs` mesure l'utilisation du PC, comme le Gestionnaire des tâches : le processeur et la mémoire par deux simples appels, le moteur graphique, le disque et la connexion réseau les plus occupés par les compteurs de performance de Windows, par leurs noms anglais. Une fois quand une ligne de la barre de commande la demande, et une fois par seconde sur un thread qui ne tourne que tant que le panneau des jauges est ouvert.
+- `src-tauri/src/apps.rs` lit les apps du menu Démarrer, ouvre celle choisie dans la barre de commande, ouvre une question dans un assistant ou le moteur de recherche, ouvre le site d'Open-Meteo depuis la mention du coup d'œil de la météo, et ouvre ce que l'historique du presse-papiers a vérifié : un lien, un `mailto:`, ou un fichier montré dans l'Explorateur de fichiers.
 - `src-tauri/src/bar.rs` enregistre le raccourci de la barre de commande, celui de l'historique du presse-papiers et celui de la capture, tels que les réglages les choisissent ou sinon le premier libre de leurs raccourcis par défaut, et donne le focus à la barre puis le rend.
-- `src-tauri/src/clipboard.rs` garde l'historique du presse-papiers une fois que l'utilisateur l'a autorisé dans la barre : une fenêtre réservée aux messages écoute le presse-papiers et ignore ce qui est marqué privé, et l'historique est scellé avec DPAPI dans le dossier de données local de l'app, avec un scellement et une écriture sûre dont se sert aussi `weather.rs`. Il colle un élément dans la fenêtre d'où venait la barre, ou une couleur dans un autre format, ou un lien sans ses traqueurs, et met en haut ce que copie la capture. Il trouve les éléments qui désignent un fichier ou un dossier, relit un élément avant que Tab ne l'ouvre, et tient l'île hors des captures d'écran tant que la liste est affichée.
-- `src-tauri/src/capture.rs` mène la capture, de son raccourci jusqu'à la fermeture de ses fenêtres : un BitBlt fige tous les écrans en mémoire, une fenêtre par écran montre cette image, et une fenêtre en couches dessine la loupe. Il copie une couleur, ou le code QR d'un cadre ou son texte grâce à l'OCR de Windows, et libère l'image à la fin de la capture.
+- `src-tauri/src/clipboard.rs` garde l'historique du presse-papiers une fois que l'utilisateur l'a autorisé dans la barre : une fenêtre réservée aux messages écoute le presse-papiers et ignore ce qui est marqué privé, et l'historique est scellé avec DPAPI dans le dossier de données local de l'app, avec un scellement et une écriture sûre dont se sert aussi `weather.rs`. Il colle un élément dans la fenêtre d'où venait la barre, ou une couleur dans un autre format, ou un lien sans ses traqueurs, et met en haut ce que copie la capture. Il trouve les éléments qui désignent un fichier ou un dossier, relit un élément avant que Tab ne l'ouvre, et tient l'île hors des captures d'écran tant que la liste est affichée.
+- `src-tauri/src/capture.rs` mène la capture, de son raccourci jusqu'à la fermeture de ses fenêtres : un BitBlt fige tous les écrans en mémoire, une fenêtre par écran montre cette image, et une fenêtre en couches dessine la loupe. Il copie une couleur, ou le code QR d'un cadre ou son texte grâce à l'OCR de Windows, et libère l'image à la fin de la capture.
 - `src-tauri/src/timers.rs` joue le carillon des minuteurs, sauf si les réglages le coupent. Les minuteurs eux-mêmes ne vivent que dans la mémoire de la page.
 - `src-tauri/src/welcome.rs` garde le repère de l'accueil, un fichier qui contient la version qui a dit bonjour, et qui dit quand l'accueil est dû et quand les nouveautés d'une version le sont.
 - `src-tauri/src/weather.rs` garde le oui de la météo et la dernière ville trouvée, scellés avec DPAPI dans le dossier de données local de l'app, jusqu'à ce que l'oubli de l'icône les efface.
 - `src-tauri/src/settings.rs` garde les réglages dans un simple fichier JSON du dossier de données de l'app, et revient aux valeurs par défaut quand il est abîmé. Il ouvre la fenêtre des réglages depuis le menu de l'icône, la barre de commande, `Ctrl+,` et les nouveautés de l'accueil, sur une page quand on la demande, applique chaque changement et prévient l'île.
-- `src-tauri/src/startup.rs` lance Sumi avec Windows : une valeur dans la clé `Run` de l'utilisateur, au nom de l'identifiant de l'app, que le Gestionnaire des tâches peut désactiver. `src-tauri/windows/hooks.nsh` complète l'installeur de Tauri : la désinstallation efface cette valeur.
-- `src-tauri/capabilities/default.json` contient les permissions de l'île, et `settings.json` celles de la fenêtre des réglages : sa propre barre de titre la déplace, la réduit et la ferme.
-- `src/Island.svelte` dessine l'île, et demande la météo à Open-Meteo après le oui de la barre : la seule requête réseau de Sumi. `src/Batteries.svelte` dessine les anneaux du panneau des batteries et les fait bouger, et `src/Ring.svelte` un anneau et les pictogrammes des appareils et des pièces, dont se servent aussi les coups d'œil de la batterie. `src/Gauges.svelte` dessine le panneau des jauges : une colonne de lignes pour l'utilisation et une pour les températures, côte à côte, chaque ligne une mesure avec son anneau. `src/ClipboardHistory.svelte` dessine la liste de l'historique du presse-papiers sous la barre et la fait bouger. La pilule de la capture et sa goutte d'encre sont dans `Island.svelte`. `src/PrivacyCard.svelte` dessine la carte du micro et de la caméra, et appelle les commandes `privacy_mute`, `privacy_settings` et `privacy_show`. Seuls `Island.svelte`, `PrivacyCard.svelte` et `Settings.svelte` parlent à Rust ; `src/main.ts` et `src/App.svelte` ne font que monter l'île.
-- `src/Settings.svelte` dessine la fenêtre des réglages, que montent `settings.html` et `src/settings.ts` : la pilule des pages, l'île ouverte sur ce que change chaque page, et les réglages. Il appelle les commandes `settings_*` ; dans un navigateur, il garde les choix dans la page, et c'est ainsi que l'accueil du site le montre en vrai (`npm run showcase`). `src/assets/logo.svg` est le logo de Sumi, le favicon du site, que montrent sa barre de titre et sa page À propos.
-- `src/lib/*.ts` contient la logique sans DOM : qui obtient l'île, les tailles, les ressorts, la musique, la confidentialité, les minuteurs (`timers.ts`), l'accueil et sa ligne après une mise à jour (`welcome.ts`), l'île rangée et ce qui se range tout seul (`tuck.ts`), ce que montre et dit l'icône de la zone de notification (`tray.ts`), les mots de la batterie (`power.ts`), les mots des températures et les lignes et la taille du panneau des jauges (`thermal.ts`), les mots et les lignes de l'utilisation (`usage.ts`), les liens, pictogrammes et mots de la météo (`weather.ts`), les mots, la liste, les types et les actions de l'historique du presse-papiers (`clipboard.ts`), les mots et les résultats de la capture (`capture.ts`), ce que veulent dire la ligne et les touches de la barre de commande (`intent.ts`), ses calculs et ses conversions d'unités (`calc.ts`), les réglages que lit aussi l'île (`settings.ts`), les mots de la fenêtre des réglages, le raccourci que donne une touche pressée, et comment le réglage Écran nomme les écrans et en dessine le plan (`settings.window.ts`), et l'encre de la fenêtre des réglages, dont les bords sont des ressorts qui mènent et traînent (`ink.ts`), que seule cette fenêtre charge. Chaque fichier a ses tests Vitest à côté (`*.test.ts`).
+- `src-tauri/src/startup.rs` lance Sumi avec Windows : une valeur dans la clé `Run` de l'utilisateur, au nom de l'identifiant de l'app, que le Gestionnaire des tâches peut désactiver. `src-tauri/windows/hooks.nsh` complète l'installeur de Tauri : la désinstallation efface cette valeur.
+- `src-tauri/capabilities/default.json` contient les permissions de l'île, et `settings.json` celles de la fenêtre des réglages : sa propre barre de titre la déplace, la réduit et la ferme.
+- `src/Island.svelte` dessine l'île, et demande la météo à Open-Meteo après le oui de la barre : la seule requête réseau de Sumi. `src/Batteries.svelte` dessine les anneaux du panneau des batteries et les fait bouger, et `src/Ring.svelte` un anneau et les pictogrammes des appareils et des pièces, dont se servent aussi les coups d'œil de la batterie. `src/Gauges.svelte` dessine le panneau des jauges : une colonne de lignes pour l'utilisation et une pour les températures, côte à côte, chaque ligne une mesure avec son anneau. `src/ClipboardHistory.svelte` dessine la liste de l'historique du presse-papiers sous la barre et la fait bouger. La pilule de la capture et sa goutte d'encre sont dans `Island.svelte`. `src/PrivacyCard.svelte` dessine la carte du micro et de la caméra, et appelle les commandes `privacy_mute`, `privacy_settings` et `privacy_show`. Seuls `Island.svelte`, `PrivacyCard.svelte` et `Settings.svelte` parlent à Rust ; `src/main.ts` et `src/App.svelte` ne font que monter l'île.
+- `src/Settings.svelte` dessine la fenêtre des réglages, que montent `settings.html` et `src/settings.ts` : la pilule des pages, l'île ouverte sur ce que change chaque page, et les réglages. Il appelle les commandes `settings_*` ; dans un navigateur, il garde les choix dans la page, et c'est ainsi que l'accueil du site le montre en vrai (`npm run showcase`). `src/assets/logo.svg` est le logo de Sumi, le favicon du site, que montrent sa barre de titre et sa page À propos.
+- `src/lib/*.ts` contient la logique sans DOM : qui obtient l'île, les tailles, les ressorts, la musique, la confidentialité, les minuteurs (`timers.ts`), l'accueil et sa ligne après une mise à jour (`welcome.ts`), l'île rangée et ce qui se range tout seul (`tuck.ts`), ce que montre et dit l'icône de la zone de notification (`tray.ts`), les mots de la batterie (`power.ts`), les mots des températures et les lignes et la taille du panneau des jauges (`thermal.ts`), les mots et les lignes de l'utilisation (`usage.ts`), les liens, pictogrammes et mots de la météo (`weather.ts`), les mots, la liste, les types et les actions de l'historique du presse-papiers (`clipboard.ts`), les mots et les résultats de la capture (`capture.ts`), ce que veulent dire la ligne et les touches de la barre de commande (`intent.ts`), ses calculs et ses conversions d'unités (`calc.ts`), les réglages que lit aussi l'île (`settings.ts`), les mots de la fenêtre des réglages, le raccourci que donne une touche pressée, et comment le réglage Écran nomme les écrans et en dessine le plan (`settings.window.ts`), et l'encre de la fenêtre des réglages, dont les bords sont des ressorts qui mènent et traînent (`ink.ts`), que seule cette fenêtre charge. Chaque fichier a ses tests Vitest à côté (`*.test.ts`).
 - `src/lib/demo.ts` joue chaque état au clavier, dans un navigateur sans Rust, et fait tourner les exemples animés du site (`npm run showcase`).
-- `site/` est le site, en Astro et Starlight. Sa page de contribution en anglais importe `.github/CONTRIBUTING.md`, dont cette page est la traduction. `site/src/scripts/bloom.ts` étale l'encre dans les boutons Télécharger depuis le point d'appui, et `site/src/content/i18n/` contient les mots du site qui remplacent ceux de Starlight, comme le « Copié » du bouton Copier.
+- `site/` est le site, en Astro et Starlight. Sa page de contribution en anglais importe `.github/CONTRIBUTING.md`, dont cette page est la traduction. `site/src/scripts/bloom.ts` étale l'encre dans les boutons Télécharger depuis le point d'appui, et `site/src/content/i18n/` contient les mots du site qui remplacent ceux de Starlight, comme le « Copié » du bouton Copier.
 
-La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`. Chaque type Rust a son jumeau TypeScript : changez les deux ensemble. Les types TypeScript sans fichier sont écrits directement dans `src/Island.svelte`.
+La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`. Chaque type Rust a son jumeau TypeScript : changez les deux ensemble. Les types TypeScript sans fichier sont écrits directement dans `src/Island.svelte`.
 
 | Nom | Sens | Rust | TypeScript |
 |---|---|---|---|
 | `set_island_rects` | page → Rust | `rects: Vec<Rect>` (`island.rs`) | `{ x, y, width, height, radius }[]` |
 | `set_island_expanded` | page → Rust | `expanded: bool` | `boolean` |
 | `island_presence` | page → Rust | renvoie `Presence` (`fullscreen.rs`), telle que décidée en dernier | `Presence` (`src/lib/activities.ts`) |
-| `set_tray` | page → Rust | `tray: Tray` (`tray.rs`) : le coin de l'icône, son info-bulle et les mots de son menu | `Tray` (`src/lib/tray.ts`) |
-| `tray_menu` | page → Rust | rien : un clic droit sur l'île ouvre le menu de l'icône sous le curseur (`tray.rs`) | rien |
+| `set_tray` | page → Rust | `tray: Tray` (`tray.rs`) : le coin de l'icône, son info-bulle et les mots de son menu | `Tray` (`src/lib/tray.ts`) |
+| `tray_menu` | page → Rust | rien : un clic droit sur l'île ouvre le menu de l'icône sous le curseur (`tray.rs`) | rien |
 | `set_island_waiting` | page → Rust | `waiting: bool`, tant que l'île attend de se ranger toute seule | `boolean` |
 | `media_control` | page → Rust | `id: String`, `action: Action` (`media.rs`) | `'play'`, `'pause'`, `'next'` ou `'previous'` |
 | `media_seek` | page → Rust | `id: String`, `ms: i64` | `number` |
 | `media_players` | page → Rust | renvoie `Snapshot` (`media.rs`) | `{ players: Player[]; artwork: Record<string, string> }` |
-| `volume` | page → Rust | `open: bool`, `level: Option<f32>`, `muted: Option<bool>` (`volume.rs`) : écoute tant que le panneau de la musique est ouvert, règle le niveau, de 0 à 1, et coupe ou remet le son | `boolean`, `number` ou rien, `boolean` ou rien |
+| `volume` | page → Rust | `open: bool`, `level: Option<f32>`, `muted: Option<bool>` (`volume.rs`) : écoute tant que le panneau de la musique est ouvert, règle le niveau, de 0 à 1, et coupe ou remet le son | `boolean`, `number` ou rien, `boolean` ou rien |
 | `privacy_state` | page → Rust | renvoie `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
 | `privacy_mute` | page → Rust | `muted: bool` | `boolean` |
 | `privacy_settings` | page → Rust | `camera: bool` | `boolean` |
@@ -98,66 +98,66 @@ La page appelle Rust avec `invoke()` et écoute ses événements avec `listen()`
 | `app_icon` | page → Rust | `id: String`, renvoie `Option<Icon>` (`privacy.rs`) | `{ side, rgba }` ou `null` |
 | `app_launch` | page → Rust | `id: String`, renvoie `bool` | `boolean` |
 | `assistant_open` | page → Rust | `target: Target` (`apps.rs`), `query: String`, renvoie `bool` | `Target` (`src/lib/intent.ts`), `string` |
-| `open_meteo` | page → Rust | renvoie `bool` (`apps.rs`) : ouvre https://open-meteo.com | `boolean` |
+| `open_meteo` | page → Rust | renvoie `bool` (`apps.rs`) : ouvre https://open-meteo.com | `boolean` |
 | `bar_shortcut` | page → Rust | renvoie `Option<String>` (`bar.rs`) | `string` ou `null` |
 | `bar_focus` | page → Rust | `open: bool` | `boolean` |
-| `clipboard_history` | page → Rust | renvoie `Option<Vec<String>>` (`clipboard.rs`) : les éléments, du plus récent au plus ancien, ou rien avant le oui | `string[]` ou `null` |
-| `clipboard_allow` | page → Rust | renvoie `Result<Vec<String>, String>` : garde le oui, puis donne les éléments | `string[]`, ou une erreur |
-| `clipboard_paste` | page → Rust | `text: String`, `plain: bool`, `form: Option<String>` : une couleur dans un autre format ou le lien sans ses traqueurs, collé à sa place ; renvoie `Landed` (`clipboard.rs`) | `Landed` (`src/lib/clipboard.ts`) |
-| `clipboard_paths` | page → Rust | renvoie `Vec<String>` : les éléments qui désignent un fichier ou un dossier de ce PC | `string[]` |
-| `clipboard_open` | page → Rust | `text: String`, renvoie `bool` : ouvre le lien de l'élément, écrit à son adresse, ou montre son fichier dans l'Explorateur de fichiers | `boolean` |
-| `clipboard_hide` | page → Rust | `hidden: bool` : tient l'île hors des captures d'écran tant que la liste est affichée | `boolean` |
+| `clipboard_history` | page → Rust | renvoie `Option<Vec<String>>` (`clipboard.rs`) : les éléments, du plus récent au plus ancien, ou rien avant le oui | `string[]` ou `null` |
+| `clipboard_allow` | page → Rust | renvoie `Result<Vec<String>, String>` : garde le oui, puis donne les éléments | `string[]`, ou une erreur |
+| `clipboard_paste` | page → Rust | `text: String`, `plain: bool`, `form: Option<String>` : une couleur dans un autre format ou le lien sans ses traqueurs, collé à sa place ; renvoie `Landed` (`clipboard.rs`) | `Landed` (`src/lib/clipboard.ts`) |
+| `clipboard_paths` | page → Rust | renvoie `Vec<String>` : les éléments qui désignent un fichier ou un dossier de ce PC | `string[]` |
+| `clipboard_open` | page → Rust | `text: String`, renvoie `bool` : ouvre le lien de l'élément, écrit à son adresse, ou montre son fichier dans l'Explorateur de fichiers | `boolean` |
+| `clipboard_hide` | page → Rust | `hidden: bool` : tient l'île hors des captures d'écran tant que la liste est affichée | `boolean` |
 | `capture_start` | page → Rust | `reduced: bool`, renvoie `Captured` (`capture.rs`) une fois la capture terminée | `Captured` (`src/lib/capture.ts`) |
-| `capture_key` | page → Rust | `key: Key` (`capture.rs`), `down: bool` : Échap, une flèche ou Maj, que l'île reçoit pendant la capture | `CaptureKey` (`src/lib/capture.ts`), `boolean` |
+| `capture_key` | page → Rust | `key: Key` (`capture.rs`), `down: bool` : Échap, une flèche ou Maj, que l'île reçoit pendant la capture | `CaptureKey` (`src/lib/capture.ts`), `boolean` |
 | `timer_chime` | page → Rust | rien | rien |
 | `battery` | page → Rust | renvoie `Battery` (`power.rs`) | `Battery` (`src/lib/power.ts`) |
-| `battery_ask` | page → Rust | rien : le panneau des batteries s'est ouvert, une enceinte JBL est donc interrogée sur son niveau, qui arrive par `power://battery` | rien |
-| `temperatures` | page → Rust | renvoie `Vec<Part>` (`thermal.rs`) : les cartes graphiques éveillées et les SSD NVMe, lus une fois à l'ouverture de la barre ou du panneau des jauges | `Part[]` (`src/lib/thermal.ts`) |
-| `usage_sample` | page → Rust | renvoie `Load` (`usage.rs`) : une mesure sur une demi-seconde, quand une ligne la demande | `Load` (`src/lib/usage.ts`) |
-| `usage` | page → Rust | `open: bool` (`usage.rs`) : mesure une fois par seconde tant que le panneau des jauges est ouvert, et s'arrête à sa fermeture | `boolean` |
+| `battery_ask` | page → Rust | rien : le panneau des batteries s'est ouvert, une enceinte JBL est donc interrogée sur son niveau, qui arrive par `power://battery` | rien |
+| `temperatures` | page → Rust | renvoie `Vec<Part>` (`thermal.rs`) : les cartes graphiques éveillées et les SSD NVMe, lus une fois à l'ouverture de la barre ou du panneau des jauges | `Part[]` (`src/lib/thermal.ts`) |
+| `usage_sample` | page → Rust | renvoie `Load` (`usage.rs`) : une mesure sur une demi-seconde, quand une ligne la demande | `Load` (`src/lib/usage.ts`) |
+| `usage` | page → Rust | `open: bool` (`usage.rs`) : mesure une fois par seconde tant que le panneau des jauges est ouvert, et s'arrête à sa fermeture | `boolean` |
 | `welcome_pending` | page → Rust | renvoie `bool` (`welcome.rs`) | `boolean` |
-| `news_pending` | page → Rust | renvoie `bool` : l'accueil a joué la dernière fois dans une autre version, donc il dit les nouveautés (`welcome.rs`) | `boolean` |
+| `news_pending` | page → Rust | renvoie `bool` : l'accueil a joué la dernière fois dans une autre version, donc il dit les nouveautés (`welcome.rs`) | `boolean` |
 | `welcome_done` | page → Rust | renvoie `Result<(), String>` | rien, ou une erreur |
-| `weather_kept` | page → Rust | renvoie `Kept` (`weather.rs`) : le oui et la ville gardés d'un lancement précédent, ou ni oui ni ville | `Kept` (`src/lib/weather.ts`) |
-| `weather_allow` | page → Rust | `city: Option<City>`, renvoie `Result<(), String>` : garde le oui, avec la ville trouvée jusque-là | `City` (`src/lib/weather.ts`) ou `null` ; rien, ou une erreur |
-| `weather_city` | page → Rust | `city: City`, renvoie `Result<(), String>` : garde une nouvelle ville, seulement tant que le oui est gardé | `City` ; rien, ou une erreur |
-| `settings_view` | page → Rust | renvoie `View` (`settings.rs`) : les réglages, le raccourci obtenu par chacun, si Sumi se lance avec Windows, l'état de l'historique du presse-papiers et de la météo, la version, les écrans et celui qui est choisi | `View` (`src/lib/settings.ts`) |
-| `settings_set` | page → Rust | `settings: Settings`, renvoie `View` : les garde, les applique et prévient l'île ; un raccourci que Windows refuse garde celui qu'il avait | `Settings` (`src/lib/settings.ts`), `View` |
-| `settings_startup` | page → Rust | `on: bool`, renvoie `View` : écrit ou efface la valeur `Run` (`startup.rs`) | `boolean`, `View` |
-| `settings_act` | page → Rust | `act: Act`, renvoie `View` : la pause ou l'effacement de l'historique du presse-papiers, l'oubli de la météo, ou le code de Sumi ou un nouveau rapport de bug sur GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` ou `'bug'` ; `View` |
-| `settings_record` | page → Rust | `recording: bool` : lâche les raccourcis de Sumi pendant que la fenêtre en enregistre un, puis les reprend | `boolean` |
-| `settings_open` | page → Rust | `page: Option<String>` : la barre de commande, `Ctrl+,` ou les nouveautés de l'accueil ouvrent la fenêtre des réglages, sur cette page quand elle est donnée | le nom d'une page, ou rien |
+| `weather_kept` | page → Rust | renvoie `Kept` (`weather.rs`) : le oui et la ville gardés d'un lancement précédent, ou ni oui ni ville | `Kept` (`src/lib/weather.ts`) |
+| `weather_allow` | page → Rust | `city: Option<City>`, renvoie `Result<(), String>` : garde le oui, avec la ville trouvée jusque-là | `City` (`src/lib/weather.ts`) ou `null` ; rien, ou une erreur |
+| `weather_city` | page → Rust | `city: City`, renvoie `Result<(), String>` : garde une nouvelle ville, seulement tant que le oui est gardé | `City` ; rien, ou une erreur |
+| `settings_view` | page → Rust | renvoie `View` (`settings.rs`) : les réglages, le raccourci obtenu par chacun, si Sumi se lance avec Windows, l'état de l'historique du presse-papiers et de la météo, la version, les écrans et celui qui est choisi | `View` (`src/lib/settings.ts`) |
+| `settings_set` | page → Rust | `settings: Settings`, renvoie `View` : les garde, les applique et prévient l'île ; un raccourci que Windows refuse garde celui qu'il avait | `Settings` (`src/lib/settings.ts`), `View` |
+| `settings_startup` | page → Rust | `on: bool`, renvoie `View` : écrit ou efface la valeur `Run` (`startup.rs`) | `boolean`, `View` |
+| `settings_act` | page → Rust | `act: Act`, renvoie `View` : la pause ou l'effacement de l'historique du presse-papiers, l'oubli de la météo, ou le code de Sumi ou un nouveau rapport de bug sur GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` ou `'bug'` ; `View` |
+| `settings_record` | page → Rust | `recording: bool` : lâche les raccourcis de Sumi pendant que la fenêtre en enregistre un, puis les reprend | `boolean` |
+| `settings_open` | page → Rust | `page: Option<String>` : la barre de commande, `Ctrl+,` ou les nouveautés de l'accueil ouvrent la fenêtre des réglages, sur cette page quand elle est donnée | le nom d'une page, ou rien |
 | `island://presence` | Rust → page | `Presence` (`fullscreen.rs`) | `Presence` (`src/lib/activities.ts`) |
-| `island://pointer` | Rust → page | `Option<u32>` : le délai de survol en ms, `None` quand le curseur sort | `number` ou `null` |
-| `island://dismiss` | Rust → page | `bool` : si Échap l'a refermée, plutôt qu'un clic ailleurs ou une autre app | `boolean` |
-| `island://tuck` | Rust → page | rien : un clic gauche sur l'icône de la zone de notification ou l'entrée de son menu, qui range ou fait revenir l'île | rien |
-| `island://moving` | Rust → page | `bool` : `true` dès qu'une fenêtre est déplacée, `false` à la fin du déplacement | `boolean` |
-| `island://elsewhere` | Rust → page | rien : un clic hors de l'île pendant qu'elle attend de se ranger toute seule | rien |
-| `island://screens` | Rust → page | rien : un écran a été branché, débranché ou modifié, et la fenêtre des réglages les liste de nouveau | rien |
+| `island://pointer` | Rust → page | `Option<u32>` : le délai de survol en ms, `None` quand le curseur sort | `number` ou `null` |
+| `island://dismiss` | Rust → page | `bool` : si Échap l'a refermée, plutôt qu'un clic ailleurs ou une autre app | `boolean` |
+| `island://tuck` | Rust → page | rien : un clic gauche sur l'icône de la zone de notification ou l'entrée de son menu, qui range ou fait revenir l'île | rien |
+| `island://moving` | Rust → page | `bool` : `true` dès qu'une fenêtre est déplacée, `false` à la fin du déplacement | `boolean` |
+| `island://elsewhere` | Rust → page | rien : un clic hors de l'île pendant qu'elle attend de se ranger toute seule | rien |
+| `island://screens` | Rust → page | rien : un écran a été branché, débranché ou modifié, et la fenêtre des réglages les liste de nouveau | rien |
 | `bar://toggle` | Rust → page | rien | rien |
-| `clipboard://toggle` | Rust → page | rien : le raccourci de l'historique du presse-papiers | rien |
-| `capture://toggle` | Rust → page | rien : le raccourci de la capture | rien |
-| `capture://pixel` | Rust → page | `String` : le HEX sous la loupe, quand il change | `string` |
-| `capture://box` | Rust → page | rien : l'appui est devenu un cadre | rien |
+| `clipboard://toggle` | Rust → page | rien : le raccourci de l'historique du presse-papiers | rien |
+| `capture://toggle` | Rust → page | rien : le raccourci de la capture | rien |
+| `capture://pixel` | Rust → page | `String` : le HEX sous la loupe, quand il change | `string` |
+| `capture://box` | Rust → page | rien : l'appui est devenu un cadre | rien |
 | `media://players` | Rust → page | `Vec<Player>` (`media.rs`) | `Player[]` (`src/lib/music.ts`) |
 | `media://artwork` | Rust → page | `json!({ id, url })`, avec `url: Option<String>` | `{ id, url }`, avec `url` une URL `data:` ou `null` |
-| `volume://level` | Rust → page | `Option<Level>` (`volume.rs`) : le volume de Windows de 0 à 1 et sa coupure, à l'ouverture du panneau et à chaque changement, `None` quand il ne se lit pas | `Level` (`src/lib/music.ts`) ou `null` |
+| `volume://level` | Rust → page | `Option<Level>` (`volume.rs`) : le volume de Windows de 0 à 1 et sa coupure, à l'ouverture du panneau et à chaque changement, `None` quand il ne se lit pas | `Level` (`src/lib/music.ts`) ou `null` |
 | `privacy://state` | Rust → page | `Privacy` (`privacy.rs`) | `Privacy` (`src/lib/privacy.ts`) |
-| `power://plugged` | Rust → page | `u8` : le niveau, quand le PC est branché | `number` |
+| `power://plugged` | Rust → page | `u8` : le niveau, quand le PC est branché | `number` |
 | `power://low` | Rust → page | `Low` (`power.rs`), une fois par décharge | `Low` (`src/lib/power.ts`) |
 | `power://device` | Rust → page | `Device` (`power.rs`), à sa connexion, son niveau à `None` quand Windows n'en donne pas, mais une souris ou un clavier seulement s'il est faible | `Device` (`src/lib/power.ts`) |
 | `power://device-low` | Rust → page | `Device`, une fois par décharge | `Device` |
 | `power://device-gone` | Rust → page | `Device`, quand un casque, une enceinte ou une manette se déconnecte, mais pas autour de la veille | `Device` |
 | `power://battery` | Rust → page | `Battery` (`power.rs`), quand ce que montre le panneau des batteries a changé | `Battery` (`src/lib/power.ts`) |
-| `thermal://hot` | Rust → page | `Part` (`thermal.rs`), quand une pièce est à sa limite ou au-dessus deux lectures de suite, et de nouveau seulement après être redescendue 5 °C dessous | `Part` (`src/lib/thermal.ts`) |
+| `thermal://hot` | Rust → page | `Part` (`thermal.rs`), quand une pièce est à sa limite ou au-dessus deux lectures de suite, et de nouveau seulement après être redescendue 5 °C dessous | `Part` (`src/lib/thermal.ts`) |
 | `usage://tick` | Rust → page | `Load` (`usage.rs`), une fois par seconde tant que le panneau des jauges est ouvert | `Load` (`src/lib/usage.ts`) |
-| `weather://forget` | Rust → page | rien : l'oubli de l'icône a effacé le oui et la ville, et la barre redemandera le oui | rien |
+| `weather://forget` | Rust → page | rien : l'oubli de l'icône a effacé le oui et la ville, et la barre redemandera le oui | rien |
 | `settings://changed` | Rust → page | `Settings` (`settings.rs`), après chaque changement dans la fenêtre des réglages | `Settings` (`src/lib/settings.ts`) |
 | `settings://page` | Rust → page | la page à montrer, quand la fenêtre des réglages s'ouvre sur une page alors qu'elle est déjà ouverte (`settings.rs`) | `string` |
 
 ## Avant de pousser
 
-Lancez ce que lance la CI :
+Lancez ce que lance la CI :
 
 ```bash
 npm run lint && npm run check && npm test
@@ -165,7 +165,7 @@ npm run build
 cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-TypeScript et Svelte n'ont pas de formateur : suivez le style du code autour (guillemets simples, pas de points-virgules, 2 espaces) et ne lancez pas Prettier.
+TypeScript et Svelte n'ont pas de formateur : suivez le style du code autour (guillemets simples, pas de points-virgules, 2 espaces) et ne lancez pas Prettier.
 
 Pour essayer votre changement tel que les utilisateurs le recevront, construisez l'installateur avec `npm run tauri build`.
 
@@ -175,27 +175,27 @@ Sur votre première pull request, la CI démarre une fois que je l'ai approuvée
 
 - Elle fait une seule chose, avec des tests pour la logique.
 - Elle échoue sans bruit. Si un appel à Windows échoue, le module se masque et l'app continue. Pas de `unwrap()` sur les appels à Windows.
-- Elle ne coûte rien au repos : aucun minuteur ni aucune animation quand rien ne change. La seule exception est la lecture de l'alerte de surchauffe, une fois par minute (`thermal.rs`), car aucun événement ne dit qu'une pièce chauffe ; désactivée, elle s'arrête.
+- Elle ne coûte rien au repos : aucun minuteur ni aucune animation quand rien ne change. La seule exception est la lecture de l'alerte de surchauffe, une fois par minute (`thermal.rs`), car aucun événement ne dit qu'une pièce chauffe ; désactivée, elle s'arrête.
 - Elle protège votre vie privée. Rien de ce qu'affiche l'île n'est écrit dans un journal. Seuls l'historique du presse-papiers et le oui de la météo avec sa ville vont dans un fichier, après le oui de l'utilisateur, scellés avec DPAPI pour son compte Windows (`clipboard.rs`, `weather.rs`). Le fichier des réglages ne contient que les choix de l'utilisateur (`settings.rs`). L'image de la capture reste en mémoire et est libérée à sa fin (`capture.rs`). Rien ne quitte le PC sans que l'utilisateur ait activé la fonction. Pas de télémétrie, de statistiques ni de rapports de plantage.
 - Elle n'ajoute ni dépendance, ni requête réseau, ni permission Tauri (`src-tauri/capabilities/`) sans accord dans l'issue. Chaque paquet, c'est du code que chaque utilisateur fait tourner.
 - L'interface fonctionne avec les animations réduites et garde un contraste AA.
-- Elle se lit comme le code autour, pour que la personne suivante, ou une IA, puisse la reprendre. Rust : `snake_case` pour les fonctions et les modules, `CamelCase` pour les types, `UPPER_CASE` pour les constantes. TypeScript : `camelCase`, `PascalCase` pour les types, `UPPER_CASE` pour les constantes partagées. Composants Svelte : `PascalCase.svelte`. Les commentaires sont courts et disent pourquoi, pas quoi.
-- Elle ne laisse pas de dette : ni code mort ni `TODO`. Une limite connue a son commentaire `// shortcut: <la limite>, <quand la lever>`.
+- Elle se lit comme le code autour, pour que la personne suivante, ou une IA, puisse la reprendre. Rust : `snake_case` pour les fonctions et les modules, `CamelCase` pour les types, `UPPER_CASE` pour les constantes. TypeScript : `camelCase`, `PascalCase` pour les types, `UPPER_CASE` pour les constantes partagées. Composants Svelte : `PascalCase.svelte`. Les commentaires sont courts et disent pourquoi, pas quoi.
+- Elle ne laisse pas de dette : ni code mort ni `TODO`. Une limite connue a son commentaire `// shortcut: <la limite>, <quand la lever>`.
 - Un nouveau fichier, une nouvelle commande ou un nouvel événement a sa ligne dans [Organisation du code](#organisation-du-code), et un nouveau fichier Rust commence par un commentaire `//!` qui dit ce qu'il fait.
-- Rust : `unsafe` reste petit. Un bloc qui repose sur ce que le compilateur ne peut pas vérifier (un pointeur brut qu'il lit, `from_raw`, un transmute, le `lparam` d'un callback) dit pourquoi il est sûr dans un commentaire `// SAFETY:`. Un simple appel à Windows n'en a pas besoin. `windows` sert à COM, à WinRT et à un appel Win32 qui prend ou renvoie un type de `windows` dans ce code (`HANDLE`, `PCWSTR`, `PWSTR`) ; `windows-sys` à tous les autres appels Win32, même dans le même fichier.
+- Rust : `unsafe` reste petit. Un bloc qui repose sur ce que le compilateur ne peut pas vérifier (un pointeur brut qu'il lit, `from_raw`, un transmute, le `lparam` d'un callback) dit pourquoi il est sûr dans un commentaire `// SAFETY:`. Un simple appel à Windows n'en a pas besoin. `windows` sert à COM, à WinRT et à un appel Win32 qui prend ou renvoie un type de `windows` dans ce code (`HANDLE`, `PCWSTR`, `PWSTR`) ; `windows-sys` à tous les autres appels Win32, même dans le même fichier.
 - Une modification visible met à jour sa page dans la doc du site, et le README quand ce que l'on peut faire change, en anglais et en français. Si vous n'écrivez pas le français, dites-le et je l'ajoute.
-- Ses mots sont simples et courts : commentaires, messages de commit, description de la PR, doc et README dans les deux langues.
+- Ses mots sont simples et courts : commentaires, messages de commit, description de la PR, doc et README dans les deux langues.
 
 ## Outils d'IA
 
-Servez-vous-en s'ils vous aident. Vous répondez de chaque ligne : vous l'avez lancée sous Windows, vous la comprenez et vous savez l'expliquer à la relecture. Les pull requests et les issues qui semblent générées et non testées sont fermées sans relecture. Les agents de code trouvent leurs règles dans [AGENTS.md](https://github.com/Rateur/sumi/blob/dev/AGENTS.md) (en anglais).
+Servez-vous-en s'ils vous aident. Vous répondez de chaque ligne : vous l'avez lancée sous Windows, vous la comprenez et vous savez l'expliquer à la relecture. Les pull requests et les issues qui semblent générées et non testées sont fermées sans relecture. Les agents de code trouvent leurs règles dans [AGENTS.md](https://github.com/Rateur/sumi/blob/dev/AGENTS.md) (en anglais).
 
 ## Traductions
 
-Le README et le site de Sumi existent en anglais et en français. Merci de ne pas proposer d'autre langue pour l'instant : je ne peux pas relire un texte que je ne comprends pas, et chaque version demanderait de le mettre à jour. Ouvrez une discussion si une langue vous tient à cœur.
+Le README et le site de Sumi existent en anglais et en français. Merci de ne pas proposer d'autre langue pour l'instant : je ne peux pas relire un texte que je ne comprends pas, et chaque version demanderait de le mettre à jour. Ouvrez une discussion si une langue vous tient à cœur.
 
 ## Licence
 
 En envoyant une pull request, vous acceptez que votre travail soit publié sous licence MIT, comme le reste de Sumi, et vous confirmez avoir le droit de le partager. Ne copiez pas de code d'un autre projet si sa licence ne le permet pas.
 
-Première pull request ? [First Contributions](https://github.com/firstcontributions/first-contributions) vous guide pas à pas, en anglais.
+Première pull request ? [First Contributions](https://github.com/firstcontributions/first-contributions) vous guide pas à pas, en anglais.

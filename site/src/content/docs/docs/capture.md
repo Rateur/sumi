@@ -3,7 +3,7 @@ title: Capture
 description: Press Win+Alt+C to copy a colour, text or a QR code from the screen.
 ---
 
-Press `Win+Alt+C` and the screen freezes as it is. Nothing dims, and clicks no longer reach your apps. A round loupe follows the cursor, and the island shows the colour under it. If another app already uses the shortcut, it is `Alt+Shift+C`. You can also type `capture` or `pipette` in the command bar.
+Press `Win+Alt+C` and the screen freezes as it is. Nothing dims, and clicks no longer reach your apps. A round loupe follows the cursor, and the island shows the colour under it. If another app already uses the shortcut, it is `Alt+Shift+C`. You can also type `capture`, `eyedropper`, `colour picker`, or in French `pipette`, in the command bar.
 
 ## A colour
 
@@ -17,7 +17,7 @@ Press `Win+Alt+C` and the screen freezes as it is. Nothing dims, and clicks no l
 - **A box around a whole QR code** copies what it holds instead. For a link, the island names its site: "Link copied · example.com".
 - If the box holds no text, the island says "No text found" and nothing is copied.
 
-Windows reads text in the languages installed with their text recognition, your own first. If none is, the island says "No OCR language installed". Add a language in Settings > Time & language > Language & region.
+Windows reads text in the languages installed with their text recognition, your own first. If none is, the island says "No OCR language installed". Add a language in Windows Settings > Time & language > Language & region.
 
 ## Cancel
 
