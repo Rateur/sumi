@@ -1,6 +1,6 @@
 ---
 title: Réglages
-description: Choisissez la langue, ce qui se range seul, le carillon du minuteur, l'alerte de batterie et les raccourcis. Chaque choix s'applique tout de suite.
+description: Choisissez la langue, ce qui se range seul, le carillon du minuteur, les alertes de batterie et de surchauffe et les raccourcis. Chaque choix s'applique tout de suite.
 ---
 
 Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
@@ -27,6 +27,8 @@ Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent to
 
 - **Carillon à la fin d'un minuteur** : activé par défaut. Désactivé, un minuteur qui se termine s'affiche quand même, sans son. Voir [Minuteurs](../timers/).
 - **Alerte de batterie faible** : à 20 %, 15 % ou 10 %, pour le PC et les appareils Bluetooth. 20 % par défaut. Voir [Batterie](../battery/).
+- **Alerte de surchauffe** : activée par défaut, pour la carte graphique et les SSD. Tant qu'elle est activée, Sumi lit leurs températures une fois par minute ; désactivée, il ne les lit que quand vous les demandez. Voir [Températures](../temperatures/).
+- **Alerter à** : **Recommandé**, par défaut, prend la limite que donne chaque pièce, ou 85 °C pour une carte graphique et 70 °C pour un SSD qui n'en donne pas. Ou choisissez 70, 80 ou 90 °C pour toutes les pièces. Affiché tant que l'alerte est activée.
 
 ## Barre de commande
 

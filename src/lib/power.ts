@@ -1,6 +1,7 @@
 import type { Lang } from './intent'
 import type { Axis } from './motion'
 import type { Size } from './shapes'
+import type { Heat } from './thermal'
 import type { Tucker } from './tuck'
 
 /** What a device is, for its glyph and its place in the panel. Mirrored in src-tauri/src/power.rs. */
@@ -44,11 +45,15 @@ export interface Low {
   minutes: number | null
 }
 
-/** A battery peek: plugging in, the laptop running low, a device connecting or running low. */
+/**
+ * A battery peek: plugging in, the laptop running low, a device connecting or running low. A part running hot shows
+ * and waits as the low battery does: its words are in thermal.ts.
+ */
 export type Power =
   | { kind: 'plugged'; percent: number }
   | ({ kind: 'low' } & Low)
   | { kind: 'device' | 'deviceLow' | 'deviceGone'; device: Device }
+  | Heat
 
 /** How long each peek shows, in ms. */
 export const POWER_PEEK: Record<Power['kind'], number> = {
@@ -57,6 +62,7 @@ export const POWER_PEEK: Record<Power['kind'], number> = {
   device: 3000,
   deviceLow: 3000,
   deviceGone: 2000,
+  hot: 3000,
 }
 
 /** The bolt of the plug-in peek draws itself this fast, in ms, then the level comes in. */
@@ -92,16 +98,17 @@ export const ASIDE: Axis = [0.34, 0]
 export const COMPACT = { width: 200, height: 34, ring: 18, stroke: 2.2 } as const
 
 /**
- * A low battery waits until the island can show it, and brings it back from its line to stay. Plugging in and a device
- * connecting are dropped while the island can't show them, and come out of the line only for their peek.
+ * A low battery, or a part running hot, waits until the island can show it, and brings it back from its line to stay.
+ * Plugging in and a device connecting are dropped while the island can't show them, and come out of the line only for
+ * their peek.
  */
-export const waits = (power: Power): boolean => power.kind === 'low' || power.kind === 'deviceLow'
+export const waits = (power: Power): boolean => ['low', 'deviceLow', 'hot'].includes(power.kind)
 
 /**
  * What a battery peek does as it comes, early or late: shows, from the line too when the island is tucked by hand or
- * by itself, which then comes out and goes back; waits for the island, a low battery only; or is dropped. `tucker` is
- * who tucked the island, `undefined` while it is out. While a window is moved it stays tucked: Snap layouts has the
- * top.
+ * by itself, which then comes out and goes back; waits for the island, a low battery or a hot part only; or is
+ * dropped. `tucker` is who tucked the island, `undefined` while it is out. While a window is moved it stays tucked:
+ * Snap layouts has the top.
  */
 export function lands(power: Power, free: boolean, tucker: Tucker | undefined): 'show' | 'wait' | 'drop' {
   if (free && (waits(power) || tucker !== 'move')) return 'show'
@@ -384,7 +391,7 @@ export const opens = (battery: Battery | undefined): boolean =>
   !!battery && (battery.percent !== null || battery.devices.length > 0)
 
 /** A peek's text: the level; the laptop's level and its time left or that it is low; a device's level and name. */
-export function lines(power: Power, lang: Lang): string[] {
+export function lines(power: Exclude<Power, Heat>, lang: Lang): string[] {
   const words = WORDS[lang]
   if (power.kind === 'plugged') return [percent(power.percent)]
   if (power.kind === 'low') return [percent(power.percent), power.minutes ? words.left(duration(power.minutes)) : words.low]
@@ -396,7 +403,7 @@ export function lines(power: Power, lang: Lang): string[] {
 }
 
 /** What a screen reader hears as a peek shows. */
-export function said(power: Power, lang: Lang): string {
+export function said(power: Exclude<Power, Heat>, lang: Lang): string {
   const words = WORDS[lang]
   if (power.kind === 'plugged') return `${cap(words.plugged)}, ${percent(power.percent)}`
   if (power.kind === 'low') {

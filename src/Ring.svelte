@@ -1,19 +1,26 @@
 <script lang="ts" module>
+  import { FILL, colorOf, type Item } from './lib/power'
+  import type { Kind } from './lib/thermal'
+
   /** The plug-in peek's bolt, which the PC's ring wears too while it is on mains. */
   export const BOLT_PATH = 'M9.5 1.5 3.5 9H8l-1.5 5.5L12.5 7H8z'
+
+  /** What a ring holds: a battery's device or the PC, or a part whose temperature the gauges show. */
+  export type Glyph = Item['kind'] | Kind
 
   export { glyph }
 </script>
 
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { FILL, colorOf, type Item } from './lib/power'
   import { Spring } from './lib/spring'
 
   // A battery's ring, drawn on 44 units so its stroke and glyph scale with it: the track at a quarter of its colour,
-  // the arc from 12 o'clock, the device's glyph or "+N", and the PC's bolt on a disc of the island's black.
+  // the arc from 12 o'clock, the device's glyph or "+N", and the PC's bolt on a disc of the island's black. A gauge
+  // brings its own colour.
   let {
     it,
+    tint,
     stroke = 4,
     drawn = true,
     more = 0,
@@ -21,7 +28,9 @@
     wait = 0,
     reduced = false,
   }: {
-    it: Item
+    it: Pick<Item, 'percent' | 'pc' | 'plugged' | 'saver'> & { kind: Glyph }
+    /** Its colour, when it isn't a battery's. */
+    tint?: string
     /** In the ring's 44 units. */
     stroke?: number
     /** Whether the glyph shows inside. */
@@ -57,7 +66,7 @@
   })
   const level = $derived(fill ?? own)
   const r = $derived(22 - stroke / 2)
-  const color = $derived(more ? '#fff' : colorOf(it))
+  const color = $derived(more ? '#fff' : (tint ?? colorOf(it)))
 </script>
 
 <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -87,8 +96,9 @@
   {/if}
 </svg>
 
-<!-- The glyphs, on the 24-unit grid of the island's icons. The PC is a laptop: a desktop has no battery ring. -->
-{#snippet glyph(kind: Item['kind'])}
+<!-- The glyphs, on the 24-unit grid of the island's icons. The PC is a laptop: a desktop has no battery ring. A
+     graphics card is a board with its fan, a drive an M.2 stick. -->
+{#snippet glyph(kind: Glyph)}
   {#if kind === 'laptop'}
     <rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20" />
   {:else if kind === 'headset'}
@@ -100,6 +110,11 @@
     <rect x="6.5" y="3" width="11" height="18" rx="5.5" /><path d="M12 7v3.5" />
   {:else if kind === 'keyboard'}
     <rect x="2" y="6.5" width="20" height="11" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+  {:else if kind === 'gpu'}
+    <rect x="2.5" y="5.5" width="19" height="11" rx="2" /><circle cx="9" cy="11" r="3" />
+    <path d="M15 9h3.5M15 13h3.5M6.5 16.5v2.5h8.5v-2.5" />
+  {:else if kind === 'drive'}
+    <rect x="2.5" y="8" width="19" height="8" rx="1.5" /><path d="M6.5 8v8M10 10.5h4.5v3H10zM18.5 12h.01" />
   {:else if kind === 'controller'}
     <path
       d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 3.6l.9 4.6a2.6 2.6 0 0 1-4.6 2.1L15.5 16h-7l-1.7 1.8a2.6 2.6 0 0 1-4.6-2.1l.9-4.6a4.5 4.5 0 0 1 4.4-3.6Z"

@@ -11,9 +11,9 @@ This is the design for 1.0. What each release already does is in the [changelog]
 | Idle | 132 × 34 px | Nothing happening. Shows the time, or the weather if chosen. |
 | Hover | 152 × 36 px | Cursor on the island, after a short rest. Adds the date, or a timer's name. |
 | Compact | Call 144, timer 112 (128 from an hour), music 200 × 34 px* | An activity runs: content on the left and right ends. |
-| Peek | Music 300 × 56 px*, up to 3 s; a finished timer 300 × 56 px*, 6 s; plugging in 200 × 34 px*, 2 s, a device connecting, 3 s, and leaving, 2 s; a low battery 300 × 56 px*, 3 s; the weather 300 × 56 px*, 4 s | Something just happened: timer ended, charger, low battery, a device with a battery connecting, the weather asked in the command bar. A new song swells instead, see [Music](#music). The battery's are in [Battery](#battery), the weather's in [Weather](#weather). |
+| Peek | Music 300 × 56 px*, up to 3 s; a finished timer 300 × 56 px*, 6 s; plugging in 200 × 34 px*, 2 s, a device connecting, 3 s, and leaving, 2 s; a low battery 300 × 56 px*, 3 s; a part running hot 300 × 56 px*, 3 s; the weather 300 × 56 px*, 4 s | Something just happened: timer ended, charger, low battery, a device with a battery connecting, a part running hot, the weather asked in the command bar. A new song swells instead, see [Music](#music). The battery's are in [Battery](#battery), the hot one in [Temperatures](#temperatures), the weather's in [Weather](#weather). |
 | Done | Timer 150 × 34 px* at least | A timer ended and waits for OK. |
-| Expanded | Clock and timer 280 × 120 px*, music 360 × 192 px*, batteries 280 or 360 × 120 px*, 164 tall with a ring grown, panels up to 560 px wide | Click. Closes on Esc or a click elsewhere. Music shows the artwork, title and artist, the progress, previous, play or pause and next, then Windows' volume. The batteries open from the command bar or a battery peek, see [Battery](#battery). |
+| Expanded | Clock and timer 280 × 120 px*, music 360 × 192 px*, batteries 280 or 360 × 120 px*, 164 tall with a ring grown, temperatures 360 px wide and 68 to 248 tall, panels up to 560 px wide | Click. Closes on Esc or a click elsewhere. Music shows the artwork, title and artist, the progress, previous, play or pause and next, then Windows' volume. The batteries open from the command bar or a battery peek, see [Battery](#battery), the temperatures from the command bar or the hot peek, see [Temperatures](#temperatures). |
 | Bubble | 34 px circle | A second activity, or the time, 8 px right of the island. A click brings it to the island, or plays a song paused for a minute. |
 | Privacy tag | 20 px circle, card 248 px wide | An app uses the microphone or the camera, or the microphone is muted. 6 px right of everything else; opens into a card under the cursor. |
 | Hidden | — | A game, video or slideshow fills the main screen. Comes back compact. |
@@ -40,7 +40,7 @@ The time comes after everything that runs: it has the island when nothing runs, 
 
 What was picked from the bubble comes right after a timer that ended. Timers go by their end rather than by what is shown, so the island always holds the next one to ring.
 
-The weather asked in the bar shows over all of it for 4 s, as the bar's answers do. A battery peek shows over this order for a few seconds, and never covers a call or a timer's end peek. A low battery waits for them, and for the bar, an open panel, the welcome, fullscreen and while Windows says you're busy. Plugging in and a device connecting are dropped instead.
+The weather asked in the bar shows over all of it for 4 s, as the bar's answers do. A battery peek shows over this order for a few seconds, and never covers a call or a timer's end peek. A low battery or a part running hot waits for them, and for the bar, an open panel, the welcome, fullscreen and while Windows says you're busy. Plugging in and a device connecting are dropped instead.
 
 ## Music
 
@@ -111,11 +111,34 @@ One ring per device, the PC first, then by kind (headset, speaker, controller, m
 - The peeks move as a song's does; the bolt's stroke is new. **Reduced motion**: the content fades out in 120 ms, the shape and the rings change, the new content fades in over 120 ms; arcs are drawn at their level and the bolt is there at once. **Contrast theme**: the rings keep their own colours, as the dots do.
 - The laptop's battery is read once at launch: without one, nothing is listened to. Then only Windows' events come: the supply, the level and energy saver, and for devices the connection and the level. Nothing is logged or stored.
 
+## Temperatures
+
+The graphics cards Windows has awake, then the NVMe drives, in Windows' order. Never the processor: reading it needs a kernel driver, which Sumi never installs.
+
+### The temperatures panel
+
+A row per part. The rows are gauges: the usage joins them as rows of its own.
+
+- **Opens** from the command bar's `temperature`, whose Enter folds the bar into it and gives the focus back, and from a click on the hot peek. With nothing to read, the chip says "No temperature to read on this PC" and Enter does nothing. It closes as every panel does.
+- **Size**: 360 px wide, 16 + n × 36 + 16 px tall: 68, 104 and 140 px for 1 to 3 rows, 248 for 6, the most it shows.
+- **Rows**: 36 px tall, 24 px in from the sides. A 28 px ring with a 4-unit stroke, the batteries' small one, its arc from 12 o'clock filled to the temperature's share of the line, around the part's glyph: a graphics card's board and fan, or an M.2 stick. 12 px after it the name, 13 px 500 white at 60 %, cut with an ellipsis; at the right end the temperature, "57 °C", 13 px 600 white.
+- **Colours**: green `#4ADE80` under the line, red `#F87171` at it or above. The track is the ring's colour at 25 %.
+- **Opening**: row after row comes in as content does, and each arc fills from empty on the batteries' 0.6 s spring, as its row arrives.
+- **Spoken**: once Rust's read comes, "Temperatures. NVIDIA GeForce RTX 4070 Laptop GPU, 57 °C. Samsung SSD 990 EVO Plus 1TB, 54 °C.", with "running hot" after a part at its line.
+- **Keyboard**: nothing in it takes the focus. Esc closes it.
+
+### The hot peek
+
+- **A part running hot**: a 300 × 56 px* peek for 3 s, as a device at 20 %: its ring at 32 px, full and red, with its glyph, then its temperature and, below, its name. Spoken "Running hot, NVIDIA GeForce RTX 4070 Laptop GPU, 92 °C".
+- **When**: at or above its line on two reads in a row, 60 s apart; again only once the part has been 5 °C under it. The line is the part's own: a drive's warning temperature, a graphics card's when it gives one, otherwise 85 °C for a graphics card and 70 °C for a drive. The settings can pick 70, 80 or 90 °C instead, or turn the warning off.
+- It waits as the low battery does, and brings a tucked island back. A click opens the temperatures panel.
+- **Reading**: once as the bar or the panel opens, and every 60 s while the warning is on. That read is the one thing that runs at rest, by choice: no event says a part runs hot. Off, nothing runs. A graphics card is read only while Windows' device list has it in D0: a laptop's second card sleeps when unused, and a query could wake it. Only NVMe drives are read: a hard drive would spin up. Nothing is logged or stored.
+
 ## Weather
 
 Asked in the command bar only: no weather at rest, no alert and nothing at launch. It is Sumi's only network request, and it waits for a yes.
 
-- **Words**: `météo`, `meteo` or `weather` on a line of their own, with a city or not (`météo Lyon`, `météo à Lyon`, `weather in Paris`), ending with `demain` or `tomorrow` or not. A city is letters only, 4 words at most. `temps` is no weather word. The chip is worked out on the PC as you type: "Weather Paris", "Weather Paris tomorrow". These words come before an app's exact name, since Windows' own weather app is called "Weather"; Tab still offers it.
+- **Words**: `météo`, `meteo` or `weather` on a line of their own, with a city or not (`météo Lyon`, `météo à Lyon`, `weather in Paris`), ending with `demain` or `tomorrow` or not. A city is letters only, 4 words at most. `temps` is no weather word: alone, it gives the temperatures. The chip is worked out on the PC as you type: "Weather Paris", "Weather Paris tomorrow". These words come before an app's exact name, since Windows' own weather app is called "Weather"; Tab still offers it.
 - **No city typed**: the city last found, kept across restarts. Before one, the chip reads "Weather · type a city" and Enter does nothing.
 - **The yes**, on the first weather Enter, and again after "Forget the weather". Nothing is sent: the field becomes "Open-Meteo will get "Lyon" and your IP.", which can't be edited and takes the room the chip leaves, and the chip becomes "Allow ↵". A long city is cut with "…", never the end of the sentence; a screen reader hears it whole. Enter is yes. Esc is no: the bar closes, and nothing is sent or kept. No new shape and no buttons.
 - **While Open-Meteo answers**, the bar folds into the launch shape, 200 × 34 px*, a cloud and "Weather Lyon".
@@ -188,7 +211,7 @@ Known limits: with touch or a pen, the first tap on the island reaches the app u
 | `Ctrl+,` | Open Sumi's settings, from the bar or a panel it opened |
 | `Esc` | Close |
 
-In the command bar, `25m`, `90s` or `1h30` is a timer, an app's name opens it, `what time is it` shows the time, `battery` gives the batteries on the chip and opens their panel, `weather in Paris` asks Open-Meteo after a yes, see [Weather](#weather), `clipboard` opens the clipboard history, see [Clipboard history](#clipboard-history), `capture` starts the capture, see [Capture](#capture), `settings`, `réglages` or `paramètres`, alone or with Sumi's name, opens Sumi's settings window, before Windows' Settings app on Tab, and anything else is a question. A word alone of three letters or more that starts the bar's own words of one kind gives that answer: `bat` and `autono` the batteries, `heu` and `tim` the time, `dat` the date, `mét` and `weat` the weather, `pres` and `clip` the clipboard history, `cap` and `pip` the capture. An app it also starts comes next on Tab. The line is read without punctuation, politeness counts only around a verb, and verbs in any form (`ouvre`, `ouvrir`, `lance`, `open`) count as one. One word of four letters or more opens the one app whose name, or a word in it, starts that way: `disc` opens Discord, but never while the word could still become one of the bar's own words or a question. When in doubt, the line is a question: a tie between apps or a verb in the negative opens nothing. The chip says what Enter will do, and Tab turns it to the next target: the apps that tied, the default assistant, the other assistants, then the search engine. On an empty line, Enter does nothing.
+In the command bar, `25m`, `90s` or `1h30` is a timer, an app's name opens it, `what time is it` shows the time, `battery` gives the batteries on the chip and opens their panel, `temperature` gives the temperatures and opens theirs, see [Temperatures](#temperatures), `weather in Paris` asks Open-Meteo after a yes, see [Weather](#weather), `clipboard` opens the clipboard history, see [Clipboard history](#clipboard-history), `capture` starts the capture, see [Capture](#capture), `settings`, `réglages` or `paramètres`, alone or with Sumi's name, opens Sumi's settings window, before Windows' Settings app on Tab, and anything else is a question. A word alone of three letters or more that starts the bar's own words of one kind gives that answer: `bat` and `autono` the batteries, `tem`, `hea` and `chal` the temperatures, `heu` and `tim` the time, `dat` the date, `mét` and `weat` the weather, `pres` and `clip` the clipboard history, `cap` and `pip` the capture. An app it also starts comes next on Tab. The line is read without punctuation, politeness counts only around a verb, and verbs in any form (`ouvre`, `ouvrir`, `lance`, `open`) count as one. One word of four letters or more opens the one app whose name, or a word in it, starts that way: `disc` opens Discord, but never while the word could still become one of the bar's own words or a question. When in doubt, the line is a question: a tie between apps or a verb in the negative opens nothing. The chip says what Enter will do, and Tab turns it to the next target: the apps that tied, the default assistant, the other assistants, then the search engine. On an empty line, Enter does nothing.
 
 The shortcut brings the bar to the front with the focus. Esc gives the focus back to the window you were in; a click elsewhere or switching apps closes the bar too. Before an app or a site opens, the bar lets go of the focus, so what opens comes to the front. While the island is hidden in fullscreen, the shortcut does nothing.
 
@@ -217,7 +240,7 @@ If another app already holds `Win+Alt+S`, Sumi takes `Alt+Shift+S`. If both are 
 - **Tucking**, the island closes into a drop that the top edge draws in from the side it was swiped, and comes back as a bead that falls from the line. An open panel's ink drains up into the edge instead. See [Tuck](#tuck).
 - **Every start** the island drops in from above the screen the same way (from −66 px, a 0.5 s spring with 0.2 bounce), on the first frame after the fonts are ready, and its content comes in 60 % of the way down. It doesn't drop while something is fullscreen: it comes back with the return drop.
 - **Reduced motion** turned on in Windows: shapes change at once and the content crossfades. No blur, stretch, roll, press or goo.
-- **At rest nothing runs**: no animation frame, no filter, no message to Rust. The clock wakes once a minute, a timer once a second while the island shows it and otherwise only for its end and its chimes, and the equalizer moves only while music plays and the island is visible. Tucked, nothing runs but the clock and a timer's end; the wait before it tucks itself is one timeout.
+- **At rest nothing runs**: no animation frame, no filter, no message to Rust. The clock wakes once a minute, a timer once a second while the island shows it and otherwise only for its end and its chimes, and the equalizer moves only while music plays and the island is visible. Tucked, nothing runs but the clock and a timer's end; the wait before it tucks itself is one timeout. One exception, by choice: while the overheating warning is on, Rust reads the temperatures every 60 s, see [Temperatures](#temperatures).
 - **The first hover is as smooth as the next ones**: a hidden copy of each text size is laid out at launch, so the fonts are ready before they are needed.
 - **The website moves the same way.** Its islands use CSS curves worked out at build time from the app's own springs and timings (`src/lib/curves.ts`), so a change to one changes the other.
 
@@ -266,7 +289,7 @@ What the island and its bubble show decides whether it stays or tucks itself aft
 | Command bar or its answer, the weather's peek included | Stays, and brings it back |
 | Welcome | Stays, and brings it back |
 | A timer's end peek or done pill | Stays, and brings it back |
-| Low battery, the PC's or a device's | Stays, and brings it back |
+| Low battery, the PC's or a device's, or a part running hot | Stays, and brings it back |
 | Plugging in, or a device connecting | Comes out for its peek, then tucks again, unless you did something meanwhile. Not while a window is moved. |
 | Music, playing or paused for less than a minute | Stays, and brings it back |
 | A song paused for a minute, in the bubble | Tucks itself, as the time does. Playing again brings it back. |
@@ -337,7 +360,7 @@ With reduced motion, the island fades in where it is, already the logo, and each
 - The island is pure black (`#000`), fully rounded. Panels use a 24 to 32 px radius.
 - Type is Segoe UI Variable, with Inter as fallback. Times and timers use tabular figures.
 - Music tints the equalizer and the progress bar with the artwork's main color. The island itself stays black, so text keeps AA contrast on any artwork.
-- Fixed colors: microphone `#FB923C`, camera `#4ADE80`, timer `#FBBF24`, low battery `#F87171`.
+- Fixed colors: microphone `#FB923C`, camera `#4ADE80`, timer `#FBBF24`, low battery and a part running hot `#F87171`.
 - With a contrast theme turned on in Windows, the island is outlined in the theme's colors. The microphone and camera dots, the artwork and the equalizer keep their own. In a light contrast theme, the dots get a ring in the theme's text color, and the equalizer takes that color.
 - The settings window's list of pages folds to its icons below `max-width: 35em`, as a 56 px rail, so large text leaves the pages room. Folded, each icon keeps its page's name for screen readers and in a tooltip. The rail scrolls when it is taller than the window.
 

@@ -13,7 +13,8 @@
 //! only answer the page: the first plays the timers' chime, the second keeps the first-launch welcome's flag, the last
 //! the weather's yes and city, and emits weather://forget from the tray's forget. `settings` keeps the settings file
 //! and opens the settings window, and emits settings://changed as it changes them; `startup` writes the `Run` value
-//! that starts Sumi with Windows.
+//! that starts Sumi with Windows. `thermal` reads the temperatures as the page asks, and while the hot warning is on,
+//! every minute on a thread of its own, which emits thermal://hot.
 
 mod apps;
 mod bar;
@@ -29,6 +30,7 @@ mod privacy;
 mod razer;
 mod settings;
 mod startup;
+mod thermal;
 mod timers;
 mod tray;
 mod volume;
@@ -71,6 +73,7 @@ pub fn run() {
         .manage(clipboard::Clipboard::default())
         .manage(capture::Capture::default())
         .manage(volume::Volume::default())
+        .manage(thermal::Thermal::default())
         .invoke_handler(tauri::generate_handler![
             island::set_island_rects,
             island::set_island_expanded,
@@ -107,6 +110,7 @@ pub fn run() {
             settings::settings_act,
             settings::settings_record,
             settings::settings_open,
+            thermal::temperatures,
             timers::timer_chime,
             tray::set_tray,
             tray::tray_menu,
@@ -161,6 +165,7 @@ pub fn run() {
             power::watch(app.handle());
             apps::watch(app.handle());
             clipboard::watch(app.handle());
+            thermal::watch(app.handle(), settings::get(app.handle()).heat);
             Ok(())
         })
         .run(tauri::generate_context!())

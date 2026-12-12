@@ -219,15 +219,16 @@ describe('peeks', () => {
     expect(said({ kind: 'deviceLow', device: pad }, 'fr')).toBe(`Batterie faible, Manette Xbox, ${p(15)}`)
   })
 
-  it('lets a low battery wait, and drops the rest', () => {
+  it('lets a low battery or a hot part wait, and drops the rest', () => {
     expect(waits({ kind: 'low', percent: 20, minutes: null })).toBe(true)
     expect(waits({ kind: 'deviceLow', device: pad })).toBe(true)
+    expect(waits({ kind: 'hot', part: { name: 'SSD', kind: 'drive', celsius: 82, warning: 81 } })).toBe(true)
     expect(waits({ kind: 'plugged', percent: 47 })).toBe(false)
     expect(waits({ kind: 'device', device: head })).toBe(false)
   })
 
   it('says a device left in a calm word', () => {
-    const gone: Power = { kind: 'deviceGone', device: speaker }
+    const gone = { kind: 'deviceGone', device: speaker } as const
     expect(lines(gone, 'en')).toEqual(['Disconnected'])
     expect(lines(gone, 'fr')).toEqual(['Déconnecté'])
     expect(said(gone, 'en')).toBe('Enceinte JBL Flip 6 disconnected')
