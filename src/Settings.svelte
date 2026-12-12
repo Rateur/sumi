@@ -78,8 +78,11 @@
     hear('island://screens', refresh)
   }
   const card = $derived(screenCard(view.screens, view.settings.screen, view.chosen))
-  // A click on the main screen while the island follows it keeps it following.
-  const pickScreen = (id: string) => id !== card.checked && set({ screen: id })
+  // A click on the main screen goes back to following it, as before any choice.
+  const pickScreen = (id: string) => {
+    const screen = view.screens.find((s) => s.id === id)?.main ? null : id
+    if (screen !== view.settings.screen) set({ screen })
+  }
   let mapWidth = $state(0)
   let mapHeight = $state(0)
 

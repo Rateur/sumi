@@ -18,7 +18,7 @@ With large text, the list of pages folds to its icons. Rest the cursor on an ico
 
 - **Start with Windows**: on from the first launch, so Sumi starts when you sign in. Task Manager's **Startup apps** can turn it off too, and the switch then shows it off. Turning it on here turns it back on in Task Manager.
 - **Language**: System, English or Français. System follows the language Windows shows. The island, the tray icon's menu and this window follow it.
-- **Screen**: click the screen the island sits on in the map, or pick it by its name and its size. The map shows your screens as Windows arranges them, their taskbars, and where the island is. By default the island follows your main screen. When the screen you chose is unplugged, the island moves to the main screen. The island comes back with that screen. With one screen, there is nothing to pick.
+- **Screen**: click the screen the island sits on in the map, or pick it by its name and its size. The map shows your screens as Windows arranges them, their taskbars, and where the island is. By default, and when you pick the main screen again, the island follows your main screen. When the screen you chose is unplugged, the island moves to the main screen. The island comes back with that screen. With one screen, there is nothing to pick.
 - **Hide from screen sharing**: off by default. On, the island stays out of screen shares, recordings and screenshots, in Teams, Discord, OBS or the Snipping Tool. You still see it.
 
 ## Activities

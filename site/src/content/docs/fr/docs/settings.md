@@ -18,7 +18,7 @@ Avec un grand texte, la liste des pages se replie sur ses icônes. Posez le curs
 
 - **Lancer avec Windows** : activé dès le premier lancement, pour que Sumi démarre quand vous ouvrez votre session. Les **Applications de démarrage** du Gestionnaire des tâches peuvent aussi le désactiver, et l'interrupteur s'affiche alors désactivé. L'activer ici le réactive dans le Gestionnaire des tâches.
 - **Langue** : Système, English ou Français. Système suit la langue d'affichage de Windows. L'île, le menu de l'icône et cette fenêtre la suivent.
-- **Écran** : cliquez dans le plan sur l'écran où se trouve l'île, ou choisissez-le par son nom et sa taille. Le plan montre vos écrans comme Windows les dispose, leurs barres des tâches, et où se trouve l'île. Par défaut, l'île suit votre écran principal. Quand l'écran choisi est débranché, l'île passe sur l'écran principal. L'île y revient dès qu'il est rebranché. Avec un seul écran, il n'y a rien à choisir.
+- **Écran** : cliquez dans le plan sur l'écran où se trouve l'île, ou choisissez-le par son nom et sa taille. Le plan montre vos écrans comme Windows les dispose, leurs barres des tâches, et où se trouve l'île. Par défaut, et quand vous choisissez à nouveau l'écran principal, l'île suit votre écran principal. Quand l'écran choisi est débranché, l'île passe sur l'écran principal. L'île y revient dès qu'il est rebranché. Avec un seul écran, il n'y a rien à choisir.
 - **Masquer lors du partage d'écran** : désactivé par défaut. Activé, l'île n'apparaît ni dans les partages d'écran, ni dans les enregistrements, ni sur les captures d'écran, dans Teams, Discord, OBS ou l'Outil Capture. Vous la voyez toujours.
 
 ## Activités
