@@ -51,6 +51,7 @@ Chaque étape sort dans sa propre version. La 0.12 est en cours, et les 0.13 à 
 - [ ] Fichiers et dossiers par leur nom : `f rapport`, `dossier Projets`
 - [ ] Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre pour y aller
 - [ ] Une étagère : déposez des fichiers sur l'île, ressortez-les ou partagez-les plus tard
+- [ ] Plus de batteries : les claviers et souris sur un récepteur Logitech, et plus d'enceintes JBL, comme la Charge 5 et la Clip 5
 - [ ] Les mises à jour automatiques et le Microsoft Store (1.0)
 
 ## Comment c'est fait

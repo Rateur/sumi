@@ -51,6 +51,7 @@ Each step ships as its own version. 0.12 is under way, and 0.13 to 0.15 come nex
 - [ ] Files and folders by name: `f report`, `folder Projects`
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
+- [ ] More batteries: keyboards and mice on a Logitech receiver, and more JBL speakers, such as the Charge 5 and the Clip 5
 - [ ] Automatic updates and the Microsoft Store (1.0)
 
 ## How it's built

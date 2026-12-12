@@ -57,6 +57,7 @@ export const home = {
 			{ title: 'Files and folders', text: 'Type f report or folder Projects to find a file or a folder by name.', group: 'later' },
 			{ title: 'Open and Save dialogs', text: 'In an Open or Save dialog, name a folder in the command bar to go there.', group: 'later' },
 			{ title: 'The shelf', text: 'Drop files on the island. Drag them out or share them later.', group: 'later' },
+			{ title: 'More batteries', text: 'Keyboards and mice on a Logitech receiver, and more JBL speakers, such as the Charge 5 and the Clip 5.', group: 'later' },
 		],
 		quietTitle: 'Never in the way.',
 		quiet: [
@@ -139,6 +140,7 @@ export const home = {
 			{ title: 'Fichiers et dossiers', text: 'Tapez f rapport ou dossier Projets pour trouver un fichier ou un dossier par son nom.', group: 'later' },
 			{ title: 'Boîtes Ouvrir et Enregistrer', text: 'Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre de commande pour y aller.', group: 'later' },
 			{ title: 'L’étagère', text: 'Déposez des fichiers sur l’île. Ressortez-les ou partagez-les plus tard.', group: 'later' },
+			{ title: 'Plus de batteries', text: 'Les claviers et souris sur un récepteur Logitech, et plus d’enceintes JBL, comme la Charge 5 et la Clip 5.', group: 'later' },
 		],
 		quietTitle: 'Jamais encombrante.',
 		quiet: [
