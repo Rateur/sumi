@@ -56,7 +56,7 @@ export const DEFAULTS: Settings = {
   hot: null,
   screen: null,
   unshared: false,
-  habits: false,
+  habits: true,
 }
 
 /**

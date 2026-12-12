@@ -36,7 +36,7 @@ Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent to
 
 Changez le raccourci de la barre de commande, de l'historique du presse-papiers et de la capture. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
 
-**Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il reste désactivé tant que vous ne l'activez pas. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
+**Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il est activé d'office. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
 
 ## Presse-papiers
 

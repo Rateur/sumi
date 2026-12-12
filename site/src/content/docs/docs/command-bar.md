@@ -28,7 +28,7 @@ Write as you speak: around a verb, `please`, `can you` or `hey Sumi` change noth
 
 ## The chip
 
-The chip says what Enter will do, before you press it. Until you turn on **Learn from your habits** in Settings, the same line always gives the same chip.
+The chip says what Enter will do, before you press it. It learns from your habits: see [Your habits](#your-habits).
 
 - **Enter**, or a click on the chip, does what it says.
 - **Tab** turns it to the next target, **Shift+Tab** to the previous one: the first guess, the apps that tied, Claude, ChatGPT, Gemini, Perplexity, then the search engine. So `notes` opens Notes, and one Tab asks Claude about notes instead.
@@ -37,12 +37,12 @@ The chip says what Enter will do, before you press it. Until you turn on **Learn
 
 ## Your habits
 
-Turn on **Learn from your habits** in Settings, on the Command bar page, and the bar adapts to you:
+The bar adapts to you as you use it:
 
 - **What you pick comes first.** Pick the same target for a line twice, with Tab then Enter, and Enter goes straight to it the next time. `disco` then opens Disco Elysium if that's what you pick, not Discord.
 - **The empty bar offers what you're likely to want.** Open the bar without typing and the chip offers what you use at this hour: Spotify in the evening, the weather in the morning. Tab turns to the next two, and typing replaces them.
 
-Sumi learns by counting, with no AI: each line you typed, what Enter did with it, and the hours you use it. Recent uses count more, so a new habit takes over within days, and what you stop using fades away. The bar only reorders what it would offer anyway, and never keeps a question sent to an assistant, a sum or big type. What it learns stays on this PC, encrypted by Windows for your account. Turn the setting off and it's all deleted.
+Sumi learns by counting, with no AI: each line you typed, what Enter did with it, and the hours you use it. Recent uses count more, so a new habit takes over within days, and what you stop using fades away. The bar only reorders what it would offer anyway, and never keeps a question sent to an assistant, a sum or big type. What it learns stays on this PC, encrypted by Windows for your account. Turn off **Learn from your habits** in Settings, on the Command bar page, and it's all deleted: the same line then always gives the same chip.
 
 ## Where your question goes
 

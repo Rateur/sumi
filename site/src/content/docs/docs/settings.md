@@ -36,7 +36,7 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 Change the shortcut of the command bar, the clipboard history and the capture. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
 
-**Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is off until you turn it on. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
+**Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is on from the start. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
 
 ## Clipboard
 
