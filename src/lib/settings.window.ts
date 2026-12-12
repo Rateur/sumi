@@ -1,9 +1,41 @@
-/** The settings window's words, its rail's glyphs, and the shortcut a key press records. Only the window loads it. */
+/**
+ * The settings window's words, its rail's glyphs, the shortcut a key press records, and how the screen card names the
+ * screens. Only the window loads it.
+ */
 
 import { GLYPHS as ITEMS } from './clipboard'
 import type { Lang } from './intent'
-import { SLIDERS } from './settings'
+import { SLIDERS, type Screen } from './settings'
 import { DRAWINGS } from './weather'
+
+/** Where a screen is beside the main one: along the axis its centre is farther from the main one's. */
+export function side(screen: Screen, main: Screen): 'left' | 'right' | 'upper' | 'lower' {
+  const centre = ([left, top, right, bottom]: Screen['bounds']) => [(left + right) / 2, (top + bottom) / 2]
+  const [[x, y], [mx, my]] = [centre(screen.bounds), centre(main.bounds)]
+  if (Math.abs(x - mx) >= Math.abs(y - my)) return x < mx ? 'left' : 'right'
+  return y < my ? 'upper' : 'lower'
+}
+
+/** A screen as the card names it: the main one as such, another by its own name or else by where it is, then its size. */
+export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): string {
+  const words = WORDS[lang].screens
+  const main = screens.find((s) => s.main) ?? screens[0]
+  const [left, top, right, bottom] = screen.bounds
+  const name = screen === main ? words.main : screen.name || words[side(screen, main)]
+  return `${name}, ${right - left} × ${bottom - top}`
+}
+
+/**
+ * The screen card: the line it says, whether it offers the screens, and the one it checks, from every screen, the
+ * path the settings keep (`picked`) and the screen it names now (`chosen`). Following the main screen checks it. A
+ * chosen screen that's missing checks none, and still offers the others.
+ */
+export function screenCard(screens: readonly Screen[], picked: string | null, chosen: string | null) {
+  const missing = picked !== null && chosen === null
+  const line = missing ? 'missing' : screens.length < 2 ? 'one' : picked ? 'picked' : 'follows'
+  const checked = chosen ?? (missing ? '' : (screens.find((s) => s.main)?.id ?? ''))
+  return { line, offers: missing || screens.length > 1, checked } as const
+}
 
 const MODIFIERS = new Set(['Control', 'Alt', 'AltGraph', 'Shift', 'Meta', 'OS'])
 
@@ -57,6 +89,22 @@ export const WORDS = {
     startup: 'Start with Windows',
     language: 'Language',
     languages: { system: 'System', en: 'English', fr: 'Français' },
+    screen: 'Screen',
+    screens: {
+      main: 'Main screen',
+      left: 'Left screen',
+      right: 'Right screen',
+      upper: 'Upper screen',
+      lower: 'Lower screen',
+    },
+    lines: {
+      follows: 'The island follows your main screen.',
+      picked: 'When this screen is unplugged, the island moves to the main screen. The island comes back with this screen.',
+      missing: 'The screen you chose isn’t connected. Until it is, the island is on the main screen.',
+      one: 'Plug in a second screen to choose where the island sits.',
+    },
+    unshared: 'Hide from screen sharing',
+    unsharedFor: 'Keeps the island out of screen shares, recordings and screenshots.',
     atRestTitle: 'At rest',
     atRest: 'After 10 s at rest, the island stays or tucks itself into a line at the top of the screen.',
     chosen: { music: 'Music', timer: 'Running timer', time: 'Time' },
@@ -118,6 +166,22 @@ export const WORDS = {
     startup: 'Lancer avec Windows',
     language: 'Langue',
     languages: { system: 'Système', en: 'English', fr: 'Français' },
+    screen: 'Écran',
+    screens: {
+      main: 'Écran principal',
+      left: 'Écran de gauche',
+      right: 'Écran de droite',
+      upper: 'Écran du haut',
+      lower: 'Écran du bas',
+    },
+    lines: {
+      follows: 'L’île suit votre écran principal.',
+      picked: 'Quand cet écran est débranché, l’île passe sur l’écran principal. L’île revient dès qu’il est rebranché.',
+      missing: 'L’écran choisi n’est pas branché. En attendant, l’île est sur l’écran principal.',
+      one: 'Branchez un second écran pour choisir où se trouve l’île.',
+    },
+    unshared: 'Masquer lors du partage d’écran',
+    unsharedFor: 'L’île n’apparaît ni dans les partages d’écran, ni dans les enregistrements, ni sur les captures d’écran.',
     atRestTitle: 'Au repos',
     atRest: 'Après 10 s au repos, l’île reste visible ou se range en un trait en haut de l’écran.',
     chosen: { music: 'Musique', timer: 'Minuteur en cours', time: 'Heure' },

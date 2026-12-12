@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 
-use crate::{apps, bar, tray};
+use crate::{apps, bar, island, tray};
 
 /// DPAPI's seal and open for this Windows user, which the weather's yes uses too.
 pub use os::{protect, unprotect};
@@ -491,12 +491,10 @@ pub fn keep(app: &AppHandle, text: String) -> bool {
     true
 }
 
-/// Keeps the island out of screenshots and screen sharing while the list shows.
+/// Keeps the island out of screenshots and screen sharing while the list shows, and after it when the settings ask.
 #[tauri::command]
 pub fn clipboard_hide(window: WebviewWindow, hidden: bool) {
-    if let Ok(hwnd) = window.hwnd() {
-        os::hide(hwnd.0 as usize, hidden);
-    }
+    island::exclude(&window, hidden);
 }
 
 /// The tray's pause: Sumi stops listening and forgets the yes. The history stays kept, sealed, for the next yes.
@@ -577,8 +575,7 @@ mod os {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         CreateWindowExW, DefWindowProcW, DispatchMessageW, GetForegroundWindow, GetMessageW,
         GetWindowThreadProcessId, HWND_MESSAGE, KillTimer, MSG, PostMessageW, RegisterClassW,
-        SetTimer, SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WM_APP,
-        WM_CLIPBOARDUPDATE, WM_TIMER, WNDCLASSW,
+        SetTimer, WM_APP, WM_CLIPBOARDUPDATE, WM_TIMER, WNDCLASSW,
     };
 
     use super::{Clipboard, ITEM_BYTES, Landed, Marks};
@@ -892,15 +889,6 @@ mod os {
         read.then_some(elevation.TokenIsElevated != 0)
     }
 
-    pub fn hide(window: usize, hidden: bool) {
-        let affinity = if hidden {
-            WDA_EXCLUDEFROMCAPTURE
-        } else {
-            WDA_NONE
-        };
-        unsafe { SetWindowDisplayAffinity(window as HWND, affinity) };
-    }
-
     pub fn protect(plain: &[u8]) -> Option<Vec<u8>> {
         crypt(plain, true)
     }
@@ -976,7 +964,6 @@ mod os {
     pub fn paste(_: usize) -> Landed {
         Landed::Failed
     }
-    pub fn hide(_: usize, _: bool) {}
     pub fn protect(_: &[u8]) -> Option<Vec<u8>> {
         None
     }

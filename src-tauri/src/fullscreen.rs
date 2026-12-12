@@ -1,5 +1,5 @@
-//! Decides when the island hides or goes quiet. It hides for a borderless window over the whole primary screen,
-//! exclusive Direct3D or a presentation. A hook hears each change of app instead of polling; a check once a second
+//! Decides when the island hides or goes quiet. It hides for a borderless window over the whole of the island's
+//! screen, exclusive Direct3D or a presentation. A hook hears each change of app instead of polling; a check once a second
 //! still catches F11. Another hears a window start and end a move or a resize, so the island can tuck out of Snap
 //! layouts' way. Windows also says when the screen turns off and on: the poll rests while it is off.
 
@@ -17,7 +17,7 @@ pub enum Presence {
     Shown,
     /// Windows says you're busy: news updates in place, and only calls peek.
     Quiet,
-    /// Something fills the primary screen: the window is hidden.
+    /// Something fills the island's screen: the window is hidden.
     Hidden,
 }
 
@@ -60,13 +60,13 @@ pub fn fills(window: Bounds, monitor: Bounds, style: u32, ex_style: u32, class: 
 pub struct Front {
     pub window: usize,
     pub fills: bool,
-    pub on_primary: bool,
+    pub on_screen: bool,
 }
 
 /// The window that keeps the island hidden. It stays until it stops filling the screen, or until
-/// another window on the primary screen comes to the front: a click on a chat on a second screen
+/// another window on the island's screen comes to the front: a click on a chat on another screen
 /// keeps a video's island hidden. While the front is elsewhere, `under`, the window filling the
-/// primary screen at its center, takes over, such as a video that was never in front.
+/// island's screen at its center, takes over, such as a video that was never in front.
 pub fn trigger(
     current: Option<usize>,
     holds: bool,
@@ -74,14 +74,14 @@ pub fn trigger(
     under: Option<usize>,
 ) -> Option<usize> {
     match current {
-        Some(window) if holds && (front.window == window || !front.on_primary) => current,
+        Some(window) if holds && (front.window == window || !front.on_screen) => current,
         _ if front.fills => Some(front.window),
-        _ if !front.on_primary => under,
+        _ if !front.on_screen => under,
         _ => None,
     }
 }
 
-/// Hidden for a window that fills the primary screen, and for what Windows itself calls fullscreen:
+/// Hidden for a window that fills the island's screen, and for what Windows itself calls fullscreen:
 /// exclusive Direct3D and presentation mode. Its "busy" state, which also covers other screens, and a
 /// locked screen only keep it quiet. Quiet time after an upgrade doesn't: it would mute Sumi for an hour.
 pub fn presence(trigger: Option<usize>, quns: i32) -> Presence {
@@ -244,8 +244,8 @@ pub fn check(own: usize, current: Option<usize>) -> (Option<usize>, Presence) {
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows_sys::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MONITOR_DEFAULTTONULL, MONITOR_DEFAULTTOPRIMARY, MONITORINFO,
-        MonitorFromPoint, MonitorFromWindow,
+        GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromPoint,
+        MonitorFromWindow,
     };
     use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
@@ -255,12 +255,12 @@ pub fn check(own: usize, current: Option<usize>) -> (Option<usize>, Presence) {
     };
 
     unsafe {
-        let primary = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
+        let screen = crate::island::screen(own).0 as HMONITOR;
         let mut info = MONITORINFO {
             cbSize: size_of::<MONITORINFO>() as u32,
             ..std::mem::zeroed()
         };
-        GetMonitorInfoW(primary, &mut info);
+        GetMonitorInfoW(screen, &mut info);
         let monitor = info.rcMonitor;
         let monitor = [monitor.left, monitor.top, monitor.right, monitor.bottom];
 
@@ -306,7 +306,7 @@ pub fn check(own: usize, current: Option<usize>) -> (Option<usize>, Presence) {
         let front = Front {
             window: window as usize,
             fills: fills_screen(window),
-            on_primary: !window.is_null() && monitor_of_front == primary,
+            on_screen: !window.is_null() && monitor_of_front == screen,
         };
         let center = POINT {
             x: (monitor[0] + monitor[2]) / 2,
@@ -358,11 +358,11 @@ mod tests {
     const POPUP: u32 = 0x8000_0000 | 0x1000_0000;
     const OVERLAPPED: u32 = 0x00CF_0000;
 
-    fn front(window: usize, fills: bool, on_primary: bool) -> Front {
+    fn front(window: usize, fills: bool, on_screen: bool) -> Front {
         Front {
             window,
             fills,
-            on_primary,
+            on_screen,
         }
     }
 
@@ -403,7 +403,7 @@ mod tests {
     }
 
     #[test]
-    fn a_fullscreen_window_on_another_screen_does_not_fill_the_primary_one() {
+    fn a_fullscreen_window_on_another_screen_does_not_fill_the_islands_one() {
         assert!(!fills([1920, 0, 4480, 1440], SCREEN, POPUP, 0, "x"));
     }
 
@@ -440,13 +440,13 @@ mod tests {
     }
 
     #[test]
-    fn another_window_on_the_primary_screen_brings_it_back() {
+    fn another_window_on_the_islands_screen_brings_it_back() {
         assert_eq!(trigger(Some(7), true, front(9, false, true), None), None);
         assert_eq!(trigger(Some(7), true, front(9, true, true), None), Some(9));
     }
 
     #[test]
-    fn a_window_filling_the_primary_screen_hides_it_while_the_front_is_elsewhere() {
+    fn a_window_filling_the_islands_screen_hides_it_while_the_front_is_elsewhere() {
         assert_eq!(
             trigger(None, false, front(9, false, false), Some(7)),
             Some(7)

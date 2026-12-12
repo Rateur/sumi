@@ -46,8 +46,8 @@ The island appears at the top of your primary screen. Quit it from the tray icon
 
 - `src-tauri/src/lib.rs` starts the app, one copy at a time: the tray icon, the list of commands the page can call, and each module's watcher.
 - `src-tauri/src/tray.rs` draws the tray icon at the taskbar's size with the corner the page asks for (the microphone or camera dot, or the music), sets its tooltip and its menu's words, tucks the island on a left click, and offers the settings window first, the clipboard history's pause and clear while there is one, and the weather's forget while its yes is kept. A right-click on the island opens the same menu at the cursor.
-- `src-tauri/src/island.rs` keeps the window at the top of the screen, lets clicks through everywhere but the island, closes the panel, and tells the page when a window is dragged and of a click elsewhere while the island waits to tuck itself.
-- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills the primary screen, hears a window start and end a move or a resize, and the screen turn off and on, so the cursor's poll rests while the island is hidden or the screen off.
+- `src-tauri/src/island.rs` keeps the window at the top of the screen the settings pick, the main one by default, and moves it to another while hidden. It lets clicks through everywhere but the island, closes the panel, tells the page when a window is dragged on its screen and of a click elsewhere while the island waits to tuck itself, and keeps the island out of screen captures while the settings, the clipboard history's list or the capture ask.
+- `src-tauri/src/fullscreen.rs` hides the island while a game, a video or a slideshow fills its screen, hears a window start and end a move or a resize, and the screen turn off and on, so the cursor's poll rests while the island is hidden or the screen off.
 - `src-tauri/src/media.rs` reads the players Windows' media controls can see, and plays, pauses, skips and seeks.
 - `src-tauri/src/volume.rs` reads and sets Windows' volume and its mute for the open music panel, on a thread that runs only while the panel is open.
 - `src-tauri/src/privacy.rs` finds the apps using the microphone or the camera, and mutes the microphone.
@@ -117,7 +117,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `weather_kept` | page → Rust | returns `Kept` (`weather.rs`): the yes and the city kept from an earlier start, or no yes and no city | `Kept` (`src/lib/weather.ts`) |
 | `weather_allow` | page → Rust | `city: Option<City>`, returns `Result<(), String>`: keeps the yes, with the city found so far | `City` (`src/lib/weather.ts`) or `null`; nothing, or an error |
 | `weather_city` | page → Rust | `city: City`, returns `Result<(), String>`: keeps a new city, only while the yes is kept | `City`; nothing, or an error |
-| `settings_view` | page → Rust | returns `View` (`settings.rs`): the settings, the shortcut each one got, whether Sumi starts with Windows, the clipboard history's and the weather's state, the version | `View` (`src/lib/settings.ts`) |
+| `settings_view` | page → Rust | returns `View` (`settings.rs`): the settings, the shortcut each one got, whether Sumi starts with Windows, the clipboard history's and the weather's state, the version, the screens and the one picked | `View` (`src/lib/settings.ts`) |
 | `settings_set` | page → Rust | `settings: Settings`, returns `View`: keeps them, applies them and tells the island; a shortcut Windows refuses keeps the one it had | `Settings` (`src/lib/settings.ts`), `View` |
 | `settings_startup` | page → Rust | `on: bool`, returns `View`: writes or deletes the `Run` value (`startup.rs`) | `boolean`, `View` |
 | `settings_act` | page → Rust | `act: Act`, returns `View`: the clipboard history's pause or clear, the weather's forget, or Sumi's code or a new bug report on GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` or `'bug'`; `View` |
@@ -129,6 +129,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `island://tuck` | Rust → page | nothing: a left click on the tray icon or its menu's tuck item, which tucks or brings back | nothing |
 | `island://moving` | Rust → page | `bool`: `true` once a window is dragged, `false` when the move ends | `boolean` |
 | `island://elsewhere` | Rust → page | nothing: a click outside the island while it waits to tuck itself | nothing |
+| `island://screens` | Rust → page | nothing: a screen was plugged in, unplugged or changed, so the settings window lists them again | nothing |
 | `bar://toggle` | Rust → page | nothing | nothing |
 | `clipboard://toggle` | Rust → page | nothing: the clipboard history's shortcut | nothing |
 | `capture://toggle` | Rust → page | nothing: the capture's shortcut | nothing |

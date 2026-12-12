@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core'
+  import { listen as hear } from '@tauri-apps/api/event'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { tick } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
@@ -10,7 +11,7 @@
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
   import { HOTS, degrees } from './lib/thermal'
-  import { GLYPHS, WORDS, recorded, type Page } from './lib/settings.window'
+  import { GLYPHS, WORDS, recorded, screenCard, screenName, type Page } from './lib/settings.window'
   import { keysOf } from './lib/welcome'
 
   // The settings window: a rail of pages and their cards. Each change goes to Rust at once (settings.rs), which keeps
@@ -25,6 +26,13 @@
     clipboard: [true, true],
     weather: true,
     version: 'dev',
+    // A laptop, a 27" on its right and a portrait screen on its left.
+    screens: [
+      { id: 'laptop', name: '', main: true, bounds: [0, 0, 1920, 1080] },
+      { id: 'wide', name: 'DELL U2720Q', main: false, bounds: [1920, -360, 4480, 1080] },
+      { id: 'tall', name: '', main: false, bounds: [-1080, -840, 0, 1080] },
+    ],
+    chosen: null,
   })
   let ready = $state(!tauri)
   const lang = $derived(langFor(view.settings.language, location.search, navigator.language))
@@ -48,6 +56,7 @@
     if (command === 'settings_set') {
       view.settings = args.settings
       view.keys = SHORTCUTS.map((which, i) => args.settings.shortcuts[which] ?? FIRST_FREE[i])
+      view.chosen = view.screens.find((s) => s.id === args.settings.screen)?.id ?? null
     } else if (command === 'settings_startup') view.startup = args.on
     else if (args.act === 'pause') view.clipboard = [false, view.clipboard[1]]
     else if (args.act === 'clear') view.clipboard = [view.clipboard[0], view.clipboard[0]]
@@ -56,7 +65,8 @@
 
   const set = (patch: Partial<Settings>) => call('settings_set', { settings: { ...view.settings, ...patch } })
 
-  // What the tray changed meanwhile, such as a pause, shows as the window comes back to the front.
+  // What the tray changed meanwhile, such as a pause, shows as the window comes back to the front, and a screen
+  // plugged in or out as the island hears it.
   const refresh = () =>
     invoke<View>('settings_view').then((next) => {
       view = next
@@ -65,7 +75,9 @@
   if (tauri) {
     refresh()
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
+    hear('island://screens', refresh)
   }
+  const card = $derived(screenCard(view.screens, view.settings.screen, view.chosen))
 
   // Mica shows through only on Windows 11, which WebView2 reports as platform version 13 and up. Elsewhere, and
   // until it is known, the window paints its own paper.
@@ -189,14 +201,14 @@
     aria-labelledby={labelledby}
     onkeydown={(e) => arrows(e, options.map((o) => o.id), value, pick)}
   >
-    {#each options as option (option.id)}
+    {#each options as option, i (option.id)}
       <button
         type="button"
         role="radio"
         data-id={option.id}
         lang={option.lang}
         aria-checked={option.id === value}
-        tabindex={option.id === value ? 0 : -1}
+        tabindex={option.id === value || (i === 0 && !options.some((o) => o.id === value)) ? 0 : -1}
         onclick={() => pick(option.id)}>{option.text}</button
       >
     {/each}
@@ -261,6 +273,28 @@
                   view.settings.language,
                   (id) => set({ language: id as Settings['language'] }),
                 )}
+              </div>
+              <div class="card">
+                <span class="text">
+                  <span id="screen" class="title">{words.screen}</span>
+                  <span class="caption">{words.lines[card.line]}</span>
+                </span>
+                {#if card.offers}
+                  {@render choice(
+                    'screen',
+                    view.screens.map((s) => ({ id: s.id, text: screenName(s, view.screens, lang) })),
+                    card.checked,
+                    // A click on the main screen while the island follows it keeps it following.
+                    (id) => id !== card.checked && set({ screen: id }),
+                  )}
+                {/if}
+              </div>
+              <div class="card">
+                <span class="text">
+                  <span id="unshared" class="title">{words.unshared}</span>
+                  <span class="caption">{words.unsharedFor}</span>
+                </span>
+                {@render toggle(view.settings.unshared, 'unshared', () => set({ unshared: !view.settings.unshared }))}
               </div>
             {:else if page === 'activities'}
               <h2>{words.atRestTitle}</h2>

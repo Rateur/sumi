@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: Pick the language, what tucks itself, the timer's chime, the battery and overheating warnings and the shortcuts. Each choice applies at once.
+description: Pick the language, the screen, what tucks itself, the timer's chime, the battery and overheating warnings and the shortcuts. Each choice applies at once.
 ---
 
 Each change applies at once. There is no Save button.
@@ -18,6 +18,8 @@ With large text, the list of pages folds to its icons. Rest the cursor on an ico
 
 - **Start with Windows**: on from the first launch, so Sumi starts when you sign in. Task Manager's **Startup apps** can turn it off too, and the switch then shows it off. Turning it on here turns it back on in Task Manager.
 - **Language**: System, English or Français. System follows the language Windows shows. The island, the tray icon's menu and this window follow it.
+- **Screen**: pick the screen the island sits on, by its name and its size. By default the island follows your main screen. When the screen you chose is unplugged, the island moves to the main screen. The island comes back with that screen. With one screen, there is nothing to pick.
+- **Hide from screen sharing**: off by default. On, the island stays out of screen shares, recordings and screenshots, in Teams, Discord, OBS or the Snipping Tool. You still see it.
 
 ## Activities
 
@@ -49,8 +51,8 @@ The version, the source code and a bug report on GitHub. **Reset** puts every ch
 
 ## Where they are kept
 
-Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
+Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
 
 ## Limits
 
-- The island stays on the main screen. Choosing the screen comes in 0.12.
+- **Hide from screen sharing** keeps the island out of what Windows captures. A camera or a capture card still sees your screen.

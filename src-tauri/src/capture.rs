@@ -813,10 +813,10 @@ mod os {
         MA_NOACTIVATE, MSG, PM_REMOVE, PeekMessageW, PostMessageW, RegisterClassW, SW_HIDE,
         SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SetCursor, SetCursorPos,
         SetLayeredWindowAttributes, SetWindowDisplayAffinity, SetWindowPos, ShowWindow, ULW_ALPHA,
-        UpdateLayeredWindow, WDA_EXCLUDEFROMCAPTURE, WDA_NONE, WM_APP, WM_DISPLAYCHANGE,
-        WM_DPICHANGED, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE,
-        WM_PAINT, WM_SETCURSOR, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-        WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
+        UpdateLayeredWindow, WDA_EXCLUDEFROMCAPTURE, WM_APP, WM_DISPLAYCHANGE, WM_DPICHANGED,
+        WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_PAINT,
+        WM_SETCURSOR, WNDCLASSW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+        WS_EX_TRANSPARENT, WS_POPUP,
     };
 
     use super::{
@@ -1022,13 +1022,9 @@ mod os {
         }
     }
 
-    fn hide(window: HWND, hidden: bool) {
-        let affinity = if hidden {
-            WDA_EXCLUDEFROMCAPTURE
-        } else {
-            WDA_NONE
-        };
-        unsafe { SetWindowDisplayAffinity(window, affinity) };
+    /// Keeps a window out of screen captures. The island comes back to them through `island::exclude`.
+    fn hide(window: HWND) {
+        unsafe { SetWindowDisplayAffinity(window, WDA_EXCLUDEFROMCAPTURE) };
     }
 
     fn cursor() -> (i32, i32) {
@@ -1237,10 +1233,10 @@ mod os {
         // Physical px everywhere, whatever each monitor's scale.
         unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
         // Out of the frame: it shows over it, and a bar folding as the capture starts would show around it.
-        hide(own, true);
+        hide(own);
         unsafe { DwmFlush() };
         let Some(mut session) = Session::open(island, own, reduced, tx.clone()) else {
-            hide(own, false);
+            island::exclude(island, false);
             bar::give_back(island);
             let _ = tx.send(Captured::Failed);
             return;
@@ -1337,7 +1333,7 @@ mod os {
             if loupe.is_null() {
                 return None;
             }
-            hide(loupe, true);
+            hide(loupe);
             POINTER.set(0);
             SHOWN.set(Some(Shown {
                 frame: frame.dc,
@@ -1362,7 +1358,7 @@ mod os {
                 });
                 unsafe {
                     SetLayeredWindowAttributes(window, 0, 0, LWA_ALPHA);
-                    hide(window, true);
+                    hide(window);
                     SetWindowPos(
                         window,
                         HWND_TOPMOST,
@@ -1631,15 +1627,15 @@ mod os {
             }
         }
 
-        /// The input is over: the island comes back to screen captures and the window it came from gets the focus
-        /// back, and the frozen frame fades out `after` ms from now.
+        /// The input is over: the island comes back to screen captures, unless the settings keep it out, and the
+        /// window it came from gets the focus back, and the frozen frame fades out `after` ms from now.
         fn release(&mut self, after: f64) {
             self.mode = Mode::Over;
             self.island
                 .state::<Capture>()
                 .window
                 .store(0, Ordering::SeqCst);
-            hide(self.own, false);
+            island::exclude(&self.island, false);
             bar::give_back(&self.island);
             let arrow = unsafe { LoadCursorW(std::ptr::null_mut(), IDC_ARROW) };
             POINTER.set(arrow as usize);

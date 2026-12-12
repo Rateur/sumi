@@ -1,7 +1,8 @@
 //! Sumi's Windows side. `island` polls the cursor on a thread of its own and emits island://pointer,
-//! island://presence, island://dismiss, island://moving and island://elsewhere; `fullscreen` hooks the foreground
-//! window and window moves on the main thread, hears the screen turn off and on, and only feeds that poll. `tray`
-//! draws the tray icon as the page says and emits island://tuck from a left click or the menu's tuck item.
+//! island://presence, island://dismiss, island://moving, island://elsewhere and island://screens, as the screens
+//! change; `fullscreen` hooks the foreground window and window moves on the main thread, hears the screen turn off and
+//! on, and only feeds that poll. `tray` draws the tray icon as the page says and emits island://tuck from a left click
+//! or the menu's tuck item.
 //! `media` emits media://players and media://artwork, and `privacy` privacy://state, each from a thread of its own
 //! that sleeps until Windows calls back; media's also wakes to read a late artwork again. `volume` emits volume://level
 //! the same way, from a thread that runs only while the music panel is open. `power` emits power://plugged,
@@ -147,7 +148,15 @@ pub fn run() {
             let window = app
                 .get_webview_window("island")
                 .ok_or("the island window is missing from tauri.conf.json")?;
-            island::place(&window)?;
+            let screens = island::screens();
+            if let Some(screen) =
+                island::pick(&screens, settings::get(app.handle()).screen.as_deref())
+            {
+                // Twice: a screen of another scale resizes the window as it moves there.
+                island::place(&window, screen)?;
+                island::place(&window, screen)?;
+            }
+            island::exclude(&window, false);
             window.set_ignore_cursor_events(true)?;
             // Decided before the window shows: a game already fullscreen keeps it hidden, and the page reads it at
             // once to choose between the drop and the welcome. Shown first all the same, so Tauri knows it visible.

@@ -42,5 +42,4 @@ En plein écran, un jeu ou une vidéo garde l'écran : seul le carillon sonne. Q
 
 - Pas d'alarme à une heure précise, pas de chronomètre ni de pomodoro.
 - Le son ne se coupe pas encore.
-- Écran principal uniquement.
 - Un minuteur ne survit pas à la fermeture de Sumi ni au redémarrage de Windows : rien de ce qu'il affiche n'est écrit sur le disque.

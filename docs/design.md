@@ -16,7 +16,7 @@ This is the design for 1.0. What each release already does is in the [changelog]
 | Expanded | Clock and timer 280 × 120 px*, music 360 × 192 px*, batteries 280 or 360 × 120 px*, 164 tall with a ring grown, usage and temperatures 360 px wide, 560 with both side by side, and 68 to 248 tall, panels up to 560 px wide | Click. Closes on Esc or a click elsewhere. Music shows the artwork, title and artist, the progress, previous, play or pause and next, then Windows' volume. The batteries open from the command bar or a battery peek, see [Battery](#battery), the usage and the temperatures from the command bar, and from the hot peek, see [Usage](#usage) and [Temperatures](#temperatures). |
 | Bubble | 34 px circle | A second activity, or the time, 8 px right of the island. A click brings it to the island, or plays a song paused for a minute. |
 | Privacy tag | 20 px circle, card 248 px wide | An app uses the microphone or the camera, or the microphone is muted. 6 px right of everything else; opens into a card under the cursor. |
-| Hidden | — | A game, video or slideshow fills the main screen. Comes back compact. |
+| Hidden | — | A game, video or slideshow fills the island's screen. Comes back compact. |
 | Tucked | Line 132 × 4 px, caught over 132 × 12 px | Swiped away in any direction, from the tray, while a window is moved, or by itself at rest. See [Tuck](#tuck). |
 | Welcome | Greeting max(200, text + 80) × 56 px, shortcut row and right-click line text + 48 × 56 px | Once, at the first launch. |
 
@@ -235,10 +235,12 @@ If another app already holds `Win+Alt+S`, Sumi takes `Alt+Shift+S`. If both are 
 - It grows only after the cursor rests on it for the Windows hover time, and shrinks 300 ms after the cursor leaves. A click opens it at once.
 - It stays above your windows, with no button in the taskbar.
 - It is put on top once and never pushed back up, so menus, tooltips, Start and Alt+Tab can cover it. Only the capture raises it again, over its frozen screen. Moving it never takes focus.
-- It hides while a window fills the main screen, or while Windows reports a fullscreen game or a presentation: it slides up off the screen, then its window hides, so nothing sits over the game. A click on another screen keeps it hidden. It comes back without taking focus.
+- It hides while a window fills its screen, or while Windows reports a fullscreen game or a presentation: it slides up off the screen, then its window hides, so nothing sits over the game. A click on another screen keeps it hidden. It comes back without taking focus.
+- It sits on the screen the settings pick, the main one by default. Moving to another, it slides up off its screen, its window moves while hidden, and it drops on the new one, as for fullscreen; with reduced motion, it disappears and appears. When that screen is unplugged, Windows moves the window and the island centres on the main screen at once, with no slide. It goes back with the slide when the screen returns.
+- With **Hide from screen sharing** on in the settings, it stays out of screen shares, recordings and screenshots (`WDA_EXCLUDEFROMCAPTURE`). The clipboard history's list and the capture leave that as they found it.
 - While Windows says you're busy, such as a fullscreen app on another screen, news changes in place with no peek, and a new song doesn't swell. A call still peeks.
 - It sits under the top of the work area, so a taskbar at the top pushes it down. It checks once a second.
-- It tucks into a 4 px line under the top edge: when you swipe it away, by itself at rest when it shows only the time or a running timer, and while a window is moved, so Snap layouts has the top. See [Tuck](#tuck).
+- It tucks into a 4 px line under the top edge: when you swipe it away, by itself at rest when it shows only the time or a running timer, and while a window is moved on its screen, so Snap layouts has the top. See [Tuck](#tuck).
 - A frozen Sumi never leaves a "Not responding" copy at the top of the screen.
 
 ## Motion
@@ -285,7 +287,7 @@ The island tucks into a line under the top edge, out of the way of tabs and titl
 | Hit area | 132 × 12 px from the top edge, while tucked only. Everything else lets the cursor through. |
 | Tuck | A swipe, in any direction. Rest the cursor on the island for the Windows hover time, then scroll or swipe the touchpad: `deltaX` or `deltaY` summed over 200 ms past ±40. One wheel notch does it; a scroll before the rest does nothing. Or press the island and drag it out of an 8 px square: it follows with resistance, up to 24 px, and tucks from that side on release; released back inside, it springs back to its place, and a press that stays inside is a click. The open panel tucks the same way, from anywhere on it but the progress bar, where a drag seeks, and the volume bar; its buttons still take a click. A left click on the tray icon, or its menu's "Tuck the island", does it too. |
 | Come back | Rest on the line for the hover time, click it, scroll down on it (+40 within 200 ms), or press on it and pull 12 px down. A left click on the tray icon or its menu's "Bring the island back", the command bar's shortcut (the bar opens from the line) and a kind that stays, below, as it arrives. It comes back to what it would show then, never to the hover view. |
-| Window moves | While a window is moved or resized, once the cursor has gone past Windows' drag distance, the island tucks so Snap layouts has the top. It comes back when the move ends, unless it was tucked already. |
+| Window moves | While a window is moved or resized on the island's screen, once the cursor has gone past Windows' drag distance, the island tucks so Snap layouts has the top. It comes back when the move ends, unless it was tucked already. |
 
 A cursor the scroll left on the line has to leave it once before a rest there brings the island back. While the microphone or camera dot shows, the island doesn't tuck.
 

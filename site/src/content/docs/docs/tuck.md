@@ -3,7 +3,7 @@ title: Tuck
 description: Put the island away in a line under the top edge, and bring it back.
 ---
 
-The island can tuck into a thin line under the top edge of your main screen, out of the way of tabs and title bars. It comes back on its own for a call, new music or a timer that ends.
+The island can tuck into a thin line under the top edge of its screen, out of the way of tabs and title bars. It comes back on its own for a call, new music or a timer that ends.
 
 ## Tuck it
 
@@ -11,7 +11,7 @@ The island can tuck into a thin line under the top edge of your main screen, out
 - **Or drag it away.** Press the island and drag it any way: it follows a little, and tucks when you let go. Drag it back to its place to change your mind.
 - **Even open.** The clock, music or timer panel tucks the same way, and its ink drains up into the edge. A drag on the music's progress bar still moves the song, and the buttons still take a click.
 - **Click Sumi's tray icon**, or choose **Tuck the island** in its menu. See [Tray icon](../tray-icon/).
-- **Drag a window.** While you move or resize a window, the island tucks so Snap layouts has the top of the screen, and comes back when you let go. If it was already tucked, it stays tucked.
+- **Drag a window.** While you move or resize a window on the island's screen, the island tucks so Snap layouts has the top of the screen, and comes back when you let go. If it was already tucked, it stays tucked.
 
 ## It tucks itself
 
@@ -32,3 +32,4 @@ While an app uses the microphone or the camera, the island stays out, with its d
 
 - The scroll reaches the island through Windows' **Scroll inactive windows when I hover over them** setting, on by default. With it off, use the tray icon.
 - The line catches the cursor 12 px down from the top edge, in the middle of the screen: over the top of a maximized browser's middle tab, a cursor that rests there brings the island back.
+- On a screen with another one above it, the top edge doesn't stop the cursor, which can go past the line onto the screen above.
