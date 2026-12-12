@@ -8,6 +8,7 @@
   import { fade } from 'svelte/transition'
   import logo from './assets/logo.svg'
   import { FORMATS } from './lib/clipboard'
+  import { Ink, clip, corner, paces, type Box } from './lib/ink'
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
   import { HOTS, degrees } from './lib/thermal'
@@ -78,13 +79,77 @@
     hear('island://screens', refresh)
   }
   const card = $derived(screenCard(view.screens, view.settings.screen, view.chosen))
+  let mapWidth = $state(0)
+  let mapHeight = $state(0)
+  const mapped = $derived(screenMap(view.screens, mapWidth, mapHeight))
+
+  // The island's screen is filled with ink. Another screen and the ink gathers into a drop at the island, flies there
+  // in an arc, stretched along its way, and spreads down from the island through the screen.
+  let mapInk = $state<HTMLElement>()
+  let mapDrop: Ink | undefined
+  let flight: { phase: 'gather' | 'fly' | 'spread'; drop: Box; land: Box; to: Box } | undefined
+  let inkedScreen = ''
+  // The ink's layer reaches this far above the map, so the drop's arc isn't cut off.
+  const SKY = 20
+  const lifted = ([l, t, r, b]: Box): Box => [l, t + SKY, r, b + SKY]
+  const screenBox = (s: { x: number; y: number; w: number; h: number }): Box => [s.x, s.y, s.x + s.w, s.y + s.h]
+  const dropAt = (s: { x: number; y: number; w: number; pill: number }): Box => {
+    const x = s.x + s.w * s.pill
+    return [x - 7, s.y + 1, x + 7, s.y + 15]
+  }
+  function flyOn(now: number) {
+    if (!flight || !mapDrop) return
+    if (flight.phase === 'gather' && mapDrop.near(flight.drop, 1.5)) {
+      flight.phase = 'fly'
+      mapDrop.to(flight.land, now, paces(mapDrop.box, flight.land, 0.38, 0.42), 0.06)
+      mapDrop.kick(-380, now)
+    } else if (flight.phase === 'fly' && mapDrop.near(flight.land, 2)) {
+      flight.phase = 'spread'
+      mapDrop.to(flight.to, now, [0.4, 0.4, 0.4, 0.4], 0.04)
+    } else if (flight.phase === 'spread' && mapDrop.near(flight.to, 0.5)) flight = undefined
+  }
+  $effect(() => {
+    const id = card.checked
+    const s = mapped.find((m) => m.id === id)
+    if (!mapInk) return
+    if (!s) {
+      // No screen of the island's is plugged in: no ink.
+      flight = undefined
+      mapDrop?.jump([0, 0, 0, 0])
+      mapInk.style.clipPath = clip([0, 0, 0, 0], 0)
+      inkedScreen = id
+      return
+    }
+    const to = screenBox(s)
+    mapDrop ??= new Ink(to, (box, now) => {
+      if (mapInk) mapInk.style.clipPath = clip(lifted(box), corner(box[2] - box[0], box[3] - box[1]))
+      flyOn(now)
+    })
+    const from = mapped.find((m) => m.id === inkedScreen)
+    const now = performance.now()
+    if (id === inkedScreen && flight) {
+      // The same screen, measured again: the flight keeps going to its new place.
+      flight.land = dropAt(s)
+      flight.to = to
+      if (flight.phase === 'spread') mapDrop.to(to, now, [0.4, 0.4, 0.4, 0.4], 0.04)
+    } else if (id === inkedScreen || !from || reduced) {
+      flight = undefined
+      mapDrop.jump(to)
+    } else if (flight) {
+      // Picked again mid-flight: the drop turns there from where it is.
+      flight = { phase: 'fly', drop: dropAt(from), land: dropAt(s), to }
+      mapDrop.to(flight.land, now, paces(mapDrop.box, flight.land, 0.38, 0.42), 0.06)
+    } else {
+      flight = { phase: 'gather', drop: dropAt(from), land: dropAt(s), to }
+      mapDrop.to(flight.drop, now, paces(mapDrop.box, flight.drop, 0.18, 0.24), 0)
+    }
+    inkedScreen = id
+  })
   // A click on the main screen goes back to following it, as before any choice.
   const pickScreen = (id: string) => {
     const screen = view.screens.find((s) => s.id === id)?.main ? null : id
     if (screen !== view.settings.screen) set({ screen })
   }
-  let mapWidth = $state(0)
-  let mapHeight = $state(0)
 
   // Mica shows through only on Windows 11, which WebView2 reports as platform version 13 and up. Elsewhere, and
   // until it is known, the window paints its own paper.
@@ -96,15 +161,43 @@
       .then(({ platformVersion }) => (mica = parseInt(platformVersion ?? '0') >= 13))
       .catch(() => {})
 
-  // The rail's ink bar sits beside the page shown, and springs to the next one. About follows the rail's foot. When
-  // large text leaves the cards too little room, the rail folds to its glyphs, their names in tooltips.
+  // The page shown is a drop of ink. Another page and it gathers, falls to that row stretched like a drop, and spreads
+  // through it. Only the ink layer's clip changes each frame, and only while it moves. About follows the rail's foot.
+  // When large text leaves the cards too little room, the rail folds to its glyphs, their names in tooltips.
   let rail = $state<HTMLElement>()
+  let railInk = $state<HTMLElement>()
   let railHeight = $state(0)
-  let marker = $state(0)
+  let inkHeight = $state(0)
   const folded = new MediaQuery('max-width: 35em')
+  const rowBox = (el: HTMLElement): Box => [el.offsetLeft, el.offsetTop, el.offsetLeft + el.offsetWidth, el.offsetTop + el.offsetHeight]
+  let navInk: Ink | undefined
+  let falling: Box | undefined
+  let inkedPage: Page | undefined
   $effect(() => {
-    void [page, railHeight, folded.current]
-    marker = rail?.querySelector<HTMLElement>('[aria-current="page"]')?.offsetTop ?? 0
+    void [railHeight, folded.current]
+    const row = rail?.querySelector<HTMLElement>(`button[data-page="${page}"]`)
+    if (!rail || !row || !railInk) return
+    inkHeight = rail.scrollHeight
+    const to = rowBox(row)
+    navInk ??= new Ink(to, (box, now) => {
+      if (railInk) railInk.style.clipPath = clip(box, Math.min(box[2] - box[0], box[3] - box[1]) / 2)
+      // Landed: the drop spreads through the row.
+      if (falling && Math.abs(box[1] - falling[1]) < 2 && Math.abs(box[3] - falling[3]) < 2) {
+        navInk?.to(falling, now, [0.4, 0.4, 0.4, 0.4], 0.04)
+        falling = undefined
+      }
+    })
+    if (page === inkedPage || !inkedPage || reduced) {
+      falling = undefined
+      navInk.jump(to)
+    } else {
+      const drop: Box = [to[0], to[1], Math.min(to[2], to[0] + 36), to[3]]
+      const seconds = paces(navInk.box, drop, 0.26, 0.42)
+      seconds[2] = 0.16
+      navInk.to(drop, performance.now(), seconds, 0.1)
+      falling = to
+    }
+    inkedPage = page
   })
 
   let heading = $state<HTMLElement>()
@@ -177,6 +270,14 @@
     resetButton?.focus()
   }
 
+  // A choice's ink spreads from where it's pressed; from its middle with the keyboard.
+  function inkFrom(e: PointerEvent) {
+    const el = e.currentTarget as HTMLElement
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--x', `${e.clientX - r.left}px`)
+    el.style.setProperty('--y', `${e.clientY - r.top}px`)
+  }
+
   // Radio groups move with the arrows, as Windows' own do.
   function arrows(e: KeyboardEvent, ids: readonly string[], value: string, pick: (id: string) => void) {
     const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key]
@@ -216,6 +317,7 @@
         lang={option.lang}
         aria-checked={option.id === value}
         tabindex={option.id === value || (i === 0 && !options.some((o) => o.id === value)) ? 0 : -1}
+        onpointerdown={inkFrom}
         onclick={() => pick(option.id)}>{option.text}</button
       >
     {/each}
@@ -243,11 +345,11 @@
 
     <div class="body">
       <nav aria-label={words.title} class:folded={folded.current} bind:this={rail} bind:clientHeight={railHeight}>
-        <span class="marker" aria-hidden="true" style:transform="translateY({marker}px)"></span>
         {#each [...PAGES, 'about' as const] as id (id)}
           <button
             type="button"
             class:about={id === 'about'}
+            data-page={id}
             aria-current={page === id ? 'page' : undefined}
             title={folded.current ? words.pages[id] : undefined}
             onclick={() => (page = id)}
@@ -256,6 +358,12 @@
             <span>{words.pages[id]}</span>
           </button>
         {/each}
+        <!-- The ink, over the rows: the same rows in paper on ink, cut to the drop's shape. -->
+        <span class="rail-ink" aria-hidden="true" bind:this={railInk} style:height="{inkHeight}px">
+          {#each [...PAGES, 'about' as const] as id (id)}
+            <span class="row" class:about={id === 'about'}>{@render glyph(id)}<span>{words.pages[id]}</span></span>
+          {/each}
+        </span>
       </nav>
 
       <main>
@@ -299,7 +407,7 @@
                       if (id) pickScreen(id)
                     }}
                   >
-                    {#each screenMap(view.screens, mapWidth, mapHeight) as s (s.id)}
+                    {#each mapped as s (s.id)}
                       <div
                         class="screen"
                         class:on={s.id === card.checked}
@@ -310,10 +418,20 @@
                         style:height="{s.h}px"
                       >
                         {#if s.band}<span class="band {s.band}"></span>{/if}
-                        {#if s.id === card.island}<span class="pill" style:left="{s.pill * 100}%"></span>{/if}
+                        {#if s.id === card.island && s.id !== card.checked}<span class="pill" style:left="{s.pill * 100}%"></span>{/if}
                         {#if s.main}<span class="main">{words.mapMain}</span>{/if}
                       </div>
                     {/each}
+                    <!-- The ink, over the screens: the same screens in paper on ink, cut to the drop's shape. -->
+                    <div class="map-ink" bind:this={mapInk} style:--sky="{SKY}px">
+                      {#each mapped as s (s.id)}
+                        <div class="screen" style:left="{s.x}px" style:top="{s.y}px" style:width="{s.w}px" style:height="{s.h}px">
+                          {#if s.band}<span class="band {s.band}"></span>{/if}
+                          {#if s.id === card.checked}<span class="pill" style:left="{s.pill * 100}%"></span>{/if}
+                          {#if s.main}<span class="main">{words.mapMain}</span>{/if}
+                        </div>
+                      {/each}
+                    </div>
                   </div>
                 {/if}
                 {#if card.offers}
@@ -522,7 +640,6 @@
     --on: #111;
     --on-text: #f3f1ec;
     --hover: rgb(0 0 0 / 0.04);
-    --selected: rgb(0 0 0 / 0.05);
     --ghost: rgb(0 0 0 / 0.24);
     --key: rgb(0 0 0 / 0.03);
     --ring: transparent;
@@ -549,7 +666,6 @@
       --on: #f2f0eb;
       --on-text: #151515;
       --hover: rgb(255 255 255 / 0.06);
-      --selected: rgb(255 255 255 / 0.07);
       --ghost: rgb(255 255 255 / 0.3);
       --key: rgb(255 255 255 / 0.04);
       --ring: rgb(255 255 255 / 0.12);
@@ -662,7 +778,8 @@
   }
 
   /* Folded, the names stay for screen readers. */
-  nav.folded button span {
+  nav.folded button span,
+  nav.folded .row > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -671,7 +788,8 @@
     white-space: nowrap;
   }
 
-  nav button {
+  nav button,
+  .row {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -686,23 +804,31 @@
     background: var(--hover);
   }
 
-  nav button[aria-current='page'] {
-    background: var(--selected);
-  }
-
   nav .about {
     margin-top: auto;
   }
 
-  .marker {
+  /* The ink layers: paper on ink over the whole rail or map, cut to the drop's shape by its clip, which only changes
+     while the drop moves. Nothing else about them changes. */
+  .rail-ink,
+  .map-ink {
     position: absolute;
-    left: 8px;
-    top: 10px;
-    width: 3px;
-    height: 16px;
-    border-radius: 2px;
-    background: var(--text);
-    transition: transform 0.55s var(--spring);
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: var(--on);
+    color: var(--on-text);
+    pointer-events: none;
+    clip-path: xywh(0 0 0 0);
+  }
+
+  /* The same rows as the rail's, so its copy of the page names sits exactly on them. */
+  .rail-ink {
+    box-sizing: border-box;
+    padding: 4px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   main {
@@ -789,6 +915,8 @@
   /* A 40 × 20 switch: an outline off, ink on, its knob springing across. */
   .toggle {
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
     flex: none;
     width: 40px;
     height: 20px;
@@ -813,8 +941,28 @@
       background-color 0.15s ease-out;
   }
 
-  .toggle.on {
+  /* On, ink floods the track from the knob; off, it drains back into it. */
+  .toggle::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 8px;
+    top: 50%;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border-radius: 50%;
     background: var(--on);
+    transform: scale(0);
+    transition: transform 0.2s ease-in;
+  }
+
+  .toggle.on::before {
+    transform: scale(1);
+    transition: transform 0.36s cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+
+  .toggle.on {
     border-color: var(--on);
   }
 
@@ -833,6 +981,9 @@
   }
 
   .segmented button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     min-height: 28px;
     padding: 0 12px;
     border-radius: 4px;
@@ -842,13 +993,34 @@
       color 0.15s ease-out;
   }
 
+  /* The chosen one fills with ink from where it was pressed, the way a drop wicks into paper; the one left dries. */
+  .segmented button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: 240px;
+    height: 240px;
+    margin: -120px 0 0 -120px;
+    border-radius: 50%;
+    background: var(--on);
+    transform: scale(0);
+    transition: transform 0.2s ease-in;
+  }
+
+  .segmented button[aria-checked='true']::before {
+    transform: scale(1);
+    transition: transform 0.42s cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+
   .segmented button:hover {
     background: var(--hover);
   }
 
   .segmented button[aria-checked='true'] {
-    background: var(--on);
     color: var(--on-text);
+    transition: color 0.12s ease-out 0.05s;
   }
 
   /* The screen map, 120 px tall across the card: paper screens in a grey line, the island's in ink, as its radio. */
@@ -882,10 +1054,24 @@
     border-color: var(--text);
   }
 
-  .screen.on {
-    background: var(--on);
-    border-color: var(--on);
+  .map-ink {
+    top: calc(-1 * var(--sky));
+    height: calc(100% + var(--sky));
+  }
+
+  .map-ink > .screen {
+    margin-top: var(--sky);
+  }
+
+  .map-ink .screen {
+    border-color: transparent;
+    background: none;
     color: var(--on-text);
+    transition: none;
+  }
+
+  .map-ink .pill {
+    background: var(--on-text);
   }
 
   /* The taskbar, on the edge Windows gives it. */
@@ -938,10 +1124,6 @@
 
   .band.top + .pill {
     top: 6px;
-  }
-
-  .on .pill {
-    background: var(--on-text);
   }
 
   .main {
@@ -1082,7 +1264,8 @@
   }
 
   /* With reduced motion, changes are instant. */
-  .still * {
+  .still *,
+  .still *::before {
     transition: none !important;
   }
 
@@ -1099,10 +1282,21 @@
       border: 1px solid CanvasText;
     }
 
+    .toggle::before,
+    .segmented button::before {
+      display: none;
+    }
+
+    .rail-ink,
+    .map-ink {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
     .toggle.on,
     .segmented button[aria-checked='true'],
-    nav button[aria-current='page'],
-    .marker {
+    nav button[aria-current='page'] {
       background: Highlight;
       color: HighlightText;
       forced-color-adjust: none;
@@ -1142,7 +1336,7 @@
       background: CanvasText;
     }
 
-    .on .pill {
+    .map-ink .pill {
       background: HighlightText;
     }
   }
