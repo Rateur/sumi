@@ -29,3 +29,6 @@ Thumbs.db
 .claude/
 .astro/
 .taste-skill/
+
+# Browser tools' page snapshots
+.playwright-mcp/
