@@ -12,7 +12,7 @@ use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::{apps, bar, clipboard, island, power, startup, thermal, weather};
+use crate::{apps, bar, clipboard, habits, island, power, startup, thermal, weather};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
@@ -115,6 +115,8 @@ pub struct Settings {
     pub screen: Option<String>,
     /// Whether the island keeps out of screen shares, recordings and screenshots.
     pub unshared: bool,
+    /// Whether the command bar learns from what Enter does, and keeps it (habits.rs).
+    pub habits: bool,
 }
 
 impl Default for Settings {
@@ -130,6 +132,7 @@ impl Default for Settings {
             hot: None,
             screen: None,
             unshared: false,
+            habits: false,
         }
     }
 }
@@ -275,6 +278,9 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> View {
         let _ = settings.save(&dir);
     }
     thermal::watch(&app, settings.heat);
+    if kept.habits && !settings.habits {
+        habits::forget(&app);
+    }
     if settings.screen != kept.screen {
         island::repick();
     }
@@ -385,7 +391,7 @@ pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":false}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -405,7 +411,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":true}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
@@ -423,6 +429,7 @@ mod tests {
             Some(r"\\?\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}")
         );
         assert!(settings.unshared);
+        assert!(settings.habits);
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 

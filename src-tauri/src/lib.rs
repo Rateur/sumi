@@ -24,6 +24,7 @@ mod capture;
 mod clipboard;
 mod fastpair;
 mod fullscreen;
+mod habits;
 mod island;
 mod media;
 mod pads;
@@ -124,6 +125,8 @@ pub fn run() {
             weather::weather_kept,
             weather::weather_allow,
             weather::weather_city,
+            habits::habits_kept,
+            habits::habits_keep,
             welcome::welcome_pending,
             welcome::news_pending,
             welcome::welcome_done

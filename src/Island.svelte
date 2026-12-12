@@ -98,6 +98,7 @@
     type Timer,
   } from './lib/timers'
   import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
+  import { habitKey, predict, rank, remember, type Habit } from './lib/habits'
   import {
     BOLT,
     COMPACT,
@@ -320,6 +321,9 @@
   let doneRow = $state<HTMLElement>()
   let apps = $state<Listed[]>([])
   let claudeApp = $state(false)
+  // What the bar learned from each Enter, once the settings allow it: Rust keeps it sealed across restarts.
+  let learning = $state(false)
+  let habits = $state.raw<Habit[]>([])
   let shortcut = $state<string>()
   // The first-launch welcome: due ('waiting'), on the island, or over for this session. `welcome` is its view once
   // it greets, `blank` keeps the time out of the island it drops in, and `mark` is the logo that stands in for the
@@ -397,8 +401,30 @@
           ? arrangement.bubble
           : undefined,
   )
-  // The bar names timers as the island does, so 'stop minuteur 2' finds the second one. While it asks for the
-  // weather's or the clipboard history's yes, its one chip is that yes.
+  // The bar names timers as the island does, so 'stop minuteur 2' finds the second one.
+  const given = $derived({
+    apps,
+    lang,
+    claudeApp,
+    timers: timers.map((t) => ({ ...t, label: named.get(t.id) })),
+    now: now.getTime(),
+    battery,
+    parts: thermal,
+    load,
+    city: here?.name,
+  })
+  // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
+  // gone offers nothing.
+  const predicted = $derived(
+    barOpen && !line.trim()
+      ? predict(habits, given.now).flatMap(({ line, key }) => {
+          const choice = choices(line, given).find((c) => habitKey(c) === key)
+          return choice ? [{ line, choice }] : []
+        })
+      : [],
+  )
+  // While it asks for the weather's or the clipboard history's yes, its one chip is that yes. Otherwise the rules'
+  // choices, the one you pick for this line first.
   const options = $derived(
     !barOpen
       ? ([] as Choice<Listed>[])
@@ -406,17 +432,9 @@
         ? [{ kind: 'clipboard' as const, label: CLIPBOARD_WORDS[lang][refused ? 'again' : 'allow'] }]
         : asking
           ? [{ ...asking, label: WEATHER_WORDS[lang].allow }]
-          : choices(line, {
-              apps,
-              lang,
-              claudeApp,
-              timers: timers.map((t) => ({ ...t, label: named.get(t.id) })),
-              now: now.getTime(),
-              battery,
-              parts: thermal,
-              load,
-              city: here?.name,
-            }),
+          : line.trim()
+            ? rank(choices(line, given), line, habits, given.now)
+            : predicted.map((p) => p.choice),
   )
   const size = $derived(sizeOf(view))
   // A timer's shape changes size without changing view, as an hour passes or its name shows.
@@ -1348,11 +1366,18 @@
     policy = { ...AUTO, ...settings.tuck }
     colour = settings.colour
     hot = settings.hot
+    learning = settings.habits
+    // Turned off, Rust deletes them: forgotten here too.
+    if (!learning) habits = []
   }
   ask<SettingsView | null>('settings_view', null).then((view) => {
     if (!view) return
     apply(view.settings)
     version = view.version
+  })
+  // An Enter given meanwhile is newer.
+  ask<Habit[]>('habits_kept', []).then((kept) => {
+    if (!habits.length) habits = kept
   })
   Promise.all([
     ask<Presence>('island_presence', 'shown'),
@@ -2202,6 +2227,7 @@
     // Nothing to show: Enter does nothing.
     const empty = (choice.kind === 'battery' && !opens(battery)) || (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
+    if (!asking && !allowing) learn(choice)
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2249,6 +2275,15 @@
           show({ text: lang === 'fr' ? `Impossible d'ouvrir ${name}` : `Couldn't open ${name}`, ...mark }, 2000)
         })
     }
+  }
+
+  // Enter teaches the bar what the line meant, or the empty bar's offer, once the settings allow it.
+  function learn(choice: Choice<Listed>) {
+    const key = habitKey(choice)
+    const typed = line.trim() ? line : predicted.find((p) => habitKey(p.choice) === key)?.line
+    if (!learning || !key || !typed) return
+    habits = remember(habits, typed, key, Date.now())
+    if (tauri) invoke('habits_keep', { habits }).catch(console.error)
   }
 
   // --- Weather ---

@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- **The command bar learns from your habits**, once you turn it on in Settings, on the Command bar page. What you pick for a line comes first the next time, and the empty bar offers what you use at this hour: Tab turns to the next two. Sumi learns by counting, with no AI, and never keeps a question, a sum or big type. What it learns stays on this PC, encrypted for your Windows account, and is deleted when you turn it off.
+
 ## [0.13.0] - 2026-12-12
 
 Settings in Sumi's ink, calculations in the command bar, and what's new after each update.

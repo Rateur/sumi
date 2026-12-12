@@ -36,6 +36,8 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 Change the shortcut of the command bar, the clipboard history and the capture. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
 
+**Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is off until you turn it on. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
+
 ## Clipboard
 
 - **Pause** and **Clear** do what the tray icon's menu does. See [Clipboard history](../clipboard/).
@@ -55,7 +57,7 @@ The version, the source code and a bug report on GitHub. **Reset** puts every ch
 
 ## Where they are kept
 
-Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
+Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. What the command bar learns from your habits is a separate file, `habits`, in `%LOCALAPPDATA%\io.github.rateur.sumi`, encrypted by Windows for your account. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
 
 ## Limits
 

@@ -42,7 +42,7 @@ Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Step
 - [x] Choose the screen the island sits on, and keep it out of screen sharing (0.12.0)
 - [x] Settings in Sumi's ink: a pill of pages, and the island shows what each page changes; what's new after each update (0.13.0)
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
-- [ ] An empty command bar shows your last lines and `?` what it understands; `Ctrl+K` lists every action (0.14)
+- [ ] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `?` shows what it understands, `Ctrl+K` lists every action (0.14)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
