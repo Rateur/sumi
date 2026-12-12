@@ -36,6 +36,8 @@ Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent to
 
 Changez le raccourci de la barre de commande, de l'historique du presse-papiers et de la capture. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
 
+**Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il est activé d'office. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
+
 ## Presse-papiers
 
 - **Mettre en pause** et **Effacer** font comme le menu de l'icône. Voir [Historique du presse-papiers](../clipboard/).
@@ -55,7 +57,7 @@ La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** r
 
 ## Où ils sont gardés
 
-Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
+Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. Ce qu'apprend la barre de commande de vos habitudes est dans un fichier à part, `habits`, dans `%LOCALAPPDATA%\io.github.rateur.sumi`, chiffré par Windows pour votre compte. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
 
 ## Limites
 

@@ -28,12 +28,21 @@ Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa r�
 
 ## La pastille
 
-La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle ne devine rien d'après vos habitudes : la même ligne donne toujours la même pastille.
+La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle apprend de vos habitudes : voir [Vos habitudes](#vos-habitudes).
 
 - **Entrée**, ou un clic sur la pastille, fait ce qu'elle dit.
 - **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
 - **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
+
+## Vos habitudes
+
+La barre s'adapte à vous au fil de l'usage :
+
+- **Ce que vous choisissez passe en premier.** Choisissez deux fois la même cible pour une ligne, avec Tab puis Entrée, et Entrée y va directement la fois suivante. `disco` ouvre alors Disco Elysium si c'est ce que vous choisissez, et non Discord.
+- **La barre vide propose ce que vous voudrez sans doute.** Ouvrez la barre sans rien taper : la pastille propose ce que vous utilisez à cette heure-ci, Spotify le soir, la météo le matin. Tab passe aux deux suivantes, et taper les remplace.
+
+Sumi apprend en comptant, sans IA : chaque ligne tapée, ce qu'Entrée en a fait, et les heures où vous l'utilisez. Les usages récents comptent davantage, donc une nouvelle habitude prend le dessus en quelques jours, et ce que vous n'utilisez plus s'efface. La barre ne fait que réordonner ce qu'elle proposerait de toute façon, et ne garde jamais une question envoyée à un assistant, un calcul ni un texte en très gros. Ce qu'elle apprend reste sur ce PC, chiffré par Windows pour votre compte. Désactivez **Apprendre de vos habitudes** dans les Réglages, à la page Barre de commande, et tout est effacé : la même ligne donne alors toujours la même pastille.
 
 ## Où va votre question
 

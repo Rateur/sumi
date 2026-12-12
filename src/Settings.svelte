@@ -1004,6 +1004,15 @@
                     </div>
                   {/each}
                 </div>
+                <div class="panel">
+                  <div class="row">
+                    <span class="text">
+                      <span id="habits" class="title">{words.habits}</span>
+                      <span class="caption">{words.habitsFor}</span>
+                    </span>
+                    {@render toggle(view.settings.habits, 'habits', () => set({ habits: !view.settings.habits }))}
+                  </div>
+                </div>
               {:else if page === 'clipboard'}
                 {@const [on, kept] = view.clipboard}
                 <div class="panel">

@@ -42,7 +42,7 @@ Chaque étape sort dans sa propre version. La 0.14 est en cours, et la 0.15 suit
 - [x] Choisir l'écran où se trouve l'île, et la garder hors des partages d'écran (0.12.0)
 - [x] Des réglages à l'encre de Sumi : une pilule de pages, et l'île montre ce que change chaque page ; les nouveautés après chaque mise à jour (0.13.0)
 - [x] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13.0)
-- [ ] La barre vide montre vos dernières lignes, et `?` ce qu'elle comprend ; `Ctrl+K` liste toutes les actions (0.14)
+- [ ] La barre apprend de vos choix, sans IA : ce que vous choisissez passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci ; `?` montre ce qu'elle comprend, `Ctrl+K` liste toutes les actions (0.14)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (0.15)
 - [ ] Masquer l'île quand une app de votre choix est au premier plan : un contributeur s'en occupe, et elle arrivera dans la version en cours quand elle sera prête ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Verrouiller, mettre en veille, redémarrer ou éteindre depuis la barre, et les outils de Windows par leur nom : `emoji`, `dictée`, `capture d'écran`

@@ -28,8 +28,8 @@ export const LOWS = [10, 15, LOW] as const
  * What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults.
  * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at. `heat` is whether a
  * part running hot peeks, and `hot` the temperature it peeks at, one of `HOTS` in thermal.ts, or `null` for each
- * part's own. `screen` is Windows' path for the screen the island sits on, or `null` to follow the main screen, and
- * `unshared` whether the island keeps out of screen shares.
+ * part's own. `screen` is Windows' path for the screen the island sits on, or `null` to follow the main screen,
+ * `unshared` whether the island keeps out of screen shares, and `habits` whether the command bar learns from use.
  */
 export interface Settings {
   language: Language
@@ -42,6 +42,7 @@ export interface Settings {
   hot: Hot | null
   screen: string | null
   unshared: boolean
+  habits: boolean
 }
 
 export const DEFAULTS: Settings = {
@@ -55,6 +56,7 @@ export const DEFAULTS: Settings = {
   hot: null,
   screen: null,
   unshared: false,
+  habits: true,
 }
 
 /**
