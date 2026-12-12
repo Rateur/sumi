@@ -2,14 +2,30 @@
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
 import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
-import { PRESS } from '../../../../src/lib/motion';
-import { spring } from '../../../../src/lib/curves';
+import { ENTER, EXIT, MERGE, PRESS, SPLIT } from '../../../../src/lib/motion';
+import { bezier, spring } from '../../../../src/lib/curves';
 
 const { lang } = Astro.locals.starlightRoute;
 const download = lang === 'fr' ? 'Télécharger' : 'Download';
+// The app's press, the bubble's split and merge, and how content comes and goes, for the docs' buttons and Copy.
+const vars = {
+	release: spring(PRESS.up),
+	press: spring(PRESS.down),
+	'press-scale': PRESS.scale,
+	split: spring(SPLIT.d),
+	'split-r': spring(SPLIT.r),
+	merge: spring(MERGE),
+	enter: `${ENTER.duration}ms ${bezier(ENTER.easing)}`,
+	'enter-delay': `${ENTER.delay}ms`,
+	'enter-scale': ENTER.scale,
+	exit: `${EXIT.duration}ms ${bezier(EXIT.easing)}`,
+};
+const root = Object.entries(vars)
+	.map(([name, value]) => `--${name}:${value}`)
+	.join(';');
 ---
 
-<style is:inline set:html={`:root{--release:${spring(PRESS.up)}}`} />
+<style is:inline set:html={`:root{${root}}`} />
 
 <div class="island-header">
 	<div class="island">
@@ -23,6 +39,10 @@ const download = lang === 'fr' ? 'Télécharger' : 'Download';
 </div>
 
 <script>
+	import { bloom } from '../../scripts/bloom';
+
+	bloom(document.querySelectorAll<HTMLElement>('.island-download'), matchMedia('(prefers-reduced-motion: reduce)').matches);
+
 	// A language picked here wins on the home page too, as one picked there does.
 	document.querySelectorAll<HTMLSelectElement>('starlight-lang-select select').forEach((select) =>
 		select.addEventListener('change', () => {
@@ -100,5 +120,11 @@ const download = lang === 'fr' ? 'Télécharger' : 'Download';
 		font-weight: 600;
 		text-decoration: none;
 		white-space: nowrap;
+	}
+	/* No ink spreads in Download: the press shows as a still tone. */
+	@media (prefers-reduced-motion: reduce) {
+		.island-download:active {
+			background: #ebe6da;
+		}
 	}
 </style>
