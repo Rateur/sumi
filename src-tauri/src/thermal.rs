@@ -187,6 +187,7 @@ mod win {
     /// The paths of a class's device interfaces here now, each ending in its NUL.
     fn interfaces(class: &GUID) -> Vec<Vec<u16>> {
         let mut len = 0;
+        // SAFETY: `len` and `class` are live locals the call only reads or fills, and the filter is none.
         if unsafe {
             CM_Get_Device_Interface_List_SizeW(
                 &mut len,
@@ -245,6 +246,7 @@ mod win {
         })?;
         let id: Vec<u16> = utf16(&id).chain([0]).collect();
         let mut node = 0;
+        // SAFETY: `id` ends in its NUL and outlives the call, which only reads it.
         (unsafe { CM_Locate_DevNodeW(&mut node, id.as_ptr(), CM_LOCATE_DEVNODE_NORMAL) }
             == CR_SUCCESS)
             .then_some(node)
