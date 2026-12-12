@@ -1,5 +1,5 @@
 import { isTauri } from '@tauri-apps/api/core'
-import type { Listed } from '../CommandBar.svelte'
+import type { Listed } from '../Mark.svelte'
 import { fold, langOf } from './intent'
 import type { Activity } from './activities'
 import type { Captured } from './capture'

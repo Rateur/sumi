@@ -99,6 +99,7 @@
   } from './lib/timers'
   import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
   import { habitKey, predict, rank, remember, type Habit } from './lib/habits'
+  import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from './lib/actions'
   import {
     BOLT,
     COMPACT,
@@ -193,8 +194,10 @@
     type CaptureKey,
     type Captured,
   } from './lib/capture'
+  import Actions from './Actions.svelte'
   import ClipboardHistory from './ClipboardHistory.svelte'
-  import CommandBar, { markOf, type Listed } from './CommandBar.svelte'
+  import CommandBar from './CommandBar.svelte'
+  import { markOf, type Listed } from './Mark.svelte'
   import PrivacyCard, { paintIcon } from './PrivacyCard.svelte'
   import Batteries from './Batteries.svelte'
   import Gauges from './Gauges.svelte'
@@ -303,7 +306,12 @@
   let found: string[] = []
   const searchable = $derived(history?.map((text) => searchKey(text, kindOf(text, paths), lang)) ?? [])
   const matches = $derived(history ? matching(history, searchable, query) : [])
-  const listed = $derived(history ? listRows(matches.length, history.length, query, lang) : 0)
+  // What the bar does, listed under it by `?` or Ctrl+K, as `query` filters it.
+  let helping = $state(false)
+  // The rows a list under the bar shows.
+  const listed = $derived.by(() =>
+    history ? listRows(matches.length, history.length, query, lang) : helping ? actionRows(matched.length) : 0,
+  )
   // The screen capture: whether Rust takes input, the HEX under the loupe and whether Shift asks for the text's
   // colour. `captureView` is the island's view of it, measured from the hidden copies below, and `got` what was
   // copied, which shows for 3 s. `bead` is the colour the result's bead holds. The demo settles its stand-in through
@@ -436,6 +444,11 @@
             ? rank(choices(line, given), line, habits, given.now)
             : predicted.map((p) => p.choice),
   )
+  // The list by `?` or Ctrl+K: an app's line is the one you open most.
+  const everything = $derived(
+    helping ? actions(given, predict(habits, given.now, habits.length).find((p) => p.key.startsWith('app:'))?.line) : [],
+  )
+  const matched = $derived(filtered(everything, query))
   const size = $derived(sizeOf(view))
   // A timer's shape changes size without changing view, as an hour passes or its name shows.
   const key = $derived(
@@ -2179,8 +2192,9 @@
     if (barOpen && tauri && giveBack) invoke('bar_focus', { open: false })
     barOpen = false
     line = ''
-    if (asking || allowing || history) spoken = ''
+    if (asking || allowing || history || helping) spoken = ''
     asking = undefined
+    helping = false
     // Closed while it asked: a no, so the next ask says « Activer ».
     if (allowing) refused = true
     allowing = false
@@ -2197,11 +2211,11 @@
   // The monogram of an app whose icon hasn't come yet, as in the privacy card.
   const MONOGRAM = 'rgb(255 255 255 / 0.16)'
 
-  // Each app on the chip or a Tab away, the ones that tied too, gets its icon from Rust, once. The monogram keeps its
-  // place until it arrives.
+  // Each app on the chip or a Tab away, the ones that tied too, and the one the list of actions shows, gets its icon
+  // from Rust, once. The monogram keeps its place until it arrives.
   $effect(() => {
     if (!tauri) return
-    for (const { id } of appsOf(options)) {
+    for (const { id } of appsOf([...options, ...everything.map((a) => a.choice)])) {
       if (!id || id in icons) continue
       icons[id] = null
       invoke<Listed['icon']>('app_icon', { id })
@@ -2284,6 +2298,25 @@
     if (!learning || !key || !typed) return
     habits = remember(habits, typed, key, Date.now())
     if (tauri) invoke('habits_keep', { habits }).catch(console.error)
+  }
+
+  // `?` on its own, or Ctrl+K: the bar lists what it does, from the line or the clipboard history.
+  function list() {
+    if (!barOpen || asking || allowing) return
+    history = undefined
+    line = ''
+    query = ''
+    helping = true
+    spoken = `${ACTION_WORDS[lang].count(everything.length)}. ${ACTION_WORDS[lang].help}`
+  }
+
+  // Enter on an action: its line goes in the bar, and one that needs nothing more runs, as if typed.
+  function perform(action: ActionRow<Listed>) {
+    if (!helping) return
+    helping = false
+    query = ''
+    line = action.line
+    if (action.runs) run(action.choice)
   }
 
   // --- Weather ---
@@ -2941,6 +2974,11 @@
     if (capturing) return steer(event, true)
     // As in VS Code. The island hears keys only while the bar or a panel opened from it has the focus.
     if (event.ctrlKey && !event.altKey && event.key === ',' && (barOpen || expanded)) return openSettings()
+    // As in GitHub and Linear: every action. Pressed again, back to the line.
+    if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'k' && barOpen) {
+      event.preventDefault()
+      return helping ? (helping = false) : list()
+    }
     if (tauri || event.key !== 'Escape') return
     if (grown) return (grown = undefined)
     expanded = false
@@ -3431,6 +3469,19 @@
         onrun={act}
         onclose={() => closeBar()}
       />
+    {:else if parts.bar && helping}
+      <Actions
+        items={matched}
+        total={everything.length}
+        bind:query
+        {lang}
+        {reduced}
+        height={geometry.clip.height}
+        {enter}
+        {exit}
+        onrun={perform}
+        onclose={() => closeBar()}
+      />
     {:else if parts.bar}
       <CommandBar
         bind:line
@@ -3442,6 +3493,7 @@
         {enter}
         {exit}
         onrun={run}
+        onhelp={list}
         onclose={() => closeBar()}
       />
     {/if}
