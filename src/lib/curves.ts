@@ -31,7 +31,7 @@ export function simplify(points: [number, number][], tolerance: number): [number
 }
 
 const round = (x: number, digits: number) => +x.toFixed(digits)
-const bezier = (easing: readonly number[]) => `cubic-bezier(${easing.join(', ')})`
+export const bezier = (easing: readonly number[]) => `cubic-bezier(${easing.join(', ')})`
 
 const song: Activity = { id: 'song', kind: 'music', title: '', artist: '', color: '' }
 const timer: Activity = { id: 'timer', kind: 'timer', endsAt: 0, total: 60_000 }

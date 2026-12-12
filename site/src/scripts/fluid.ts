@@ -1,6 +1,6 @@
 // Ink in water: a small GPU fluid simulation (Jos Stam's "stable fluids") drawn in WebGL 2.
-// Moving the pointer pushes the water and drops black ink into it. The loop runs only while
-// something moves and the section is on screen.
+// Moving the pointer pushes the water and drops black ink into it; on a touch screen, a tap drops it. The loop runs
+// only while something moves and the section is on screen.
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -305,11 +305,26 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement, reduce
 	});
 	section.addEventListener('pointerleave', () => (px = -1));
 
+	// A drop falls into the water at (x, y): `beads` splats in a short column, each `amount` of ink.
+	const drop = (x: number, y: number, beads: number, amount: number) => {
+		for (let i = 0; i < beads; i++) splat(x + (Math.random() - 0.5) * 0.01, y - i * 0.012, (Math.random() - 0.5) * 60, -380, amount, 0.0006);
+	};
+	// A finger can't stir the water, the page scrolls instead, so a tap drops ink where it lands, less than the first drop.
+	section.addEventListener(
+		'pointerdown',
+		(e) => {
+			if (e.pointerType === 'mouse') return;
+			const box = canvas.getBoundingClientRect();
+			drop((e.clientX - box.left) / box.width, 1 - (e.clientY - box.top) / box.height, 3, 0.6);
+			wake(4000);
+		},
+		{ passive: true },
+	);
+
 	// The first time the section shows, a drop falls into the water.
 	let poured = false;
 	const pour = () => {
-		const x = 0.72;
-		for (let i = 0; i < 6; i++) splat(x + (Math.random() - 0.5) * 0.01, 0.9 - i * 0.012, (Math.random() - 0.5) * 60, -380, 0.9, 0.0006);
+		drop(0.72, 0.9, 6, 0.9);
 		wake(8000);
 	};
 
