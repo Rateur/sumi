@@ -4,6 +4,41 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+Choose the screen the island sits on, and keep it out of screen sharing.
+
+### Added
+
+- **Screen** in Settings, under General: a map of your screens as Windows arranges them, with their taskbars and the island. Click a screen and the island moves there. With the keyboard, pick it by its name and its size below the map.
+- The island follows your main screen by default, and again when you pick the main screen. When the screen you chose is unplugged, the island moves to the main screen, and it comes back as soon as that screen is plugged in.
+- **Hide from screen sharing** in Settings, off by default. On, the island stays out of screen shares, recordings and screenshots, in Teams, Discord, OBS or the Snipping Tool. You still see it.
+
+### Changed
+
+- The island hides while a game, a video or a slideshow fills its own screen. A video on another screen leaves it in place.
+- In the command bar, a click on the chip does what Enter does.
+- Apps that match a word equally well each show their own icon as you go through them with Tab.
+- Every chip is up to 300 px wide, and the field takes the rest of the bar.
+- On the site, ink spreads in the Download buttons from where you press them, and in the Copy button. Links draw an ink line, the ink water answers your touch, and selected text turns to ink. The roadmap's ink stroke draws as you scroll and marks the step under your pointer.
+- The roadmap: the settings in Sumi's ink come in 0.13, with the calculations. Hiding the island while an app you pick is in front is being built by a contributor. It comes in the version under way when it's ready.
+
+### Fixed
+
+- Enter, Tab and Esc no longer act while an input method is still composing, such as for Japanese or Chinese, in the command bar and the clipboard history's search.
+
+### Known limits
+
+- No processor temperature. Reading it takes a kernel driver, and Sumi never installs one.
+- SATA drives, hard drives and USB drives give no temperature.
+- A laptop's graphics card isn't shown while it sleeps. Sumi never wakes it up to read it.
+- The processor's usage can differ a little from Task Manager's.
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
+- Hiding from screen sharing keeps the island out of what Windows captures. A camera or a capture card still sees your screen.
+- No automatic updates. Install new versions by hand.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
+
 ## [0.11.0] - 2026-12-12
 
 Your PC's temperatures and usage from the command bar, and the battery of Razer mice on their receiver.
