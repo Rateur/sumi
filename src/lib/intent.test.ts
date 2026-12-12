@@ -825,7 +825,11 @@ describe('corpus', () => {
               ? (c.city ?? '')
               : c.kind === 'usage'
                 ? (c.what ?? '')
-                : ''
+                : c.kind === 'calc'
+                  ? c.copied
+                  : c.kind === 'large'
+                    ? c.text
+                    : ''
   const read = (line: string) => choices(line, options)[0]
 
   it('is mostly questions, French and English alike', () => {
@@ -874,7 +878,9 @@ describe('corpus', () => {
   // a timer of another length once the right one has shown. The time, the battery, the temperatures, the usage, the
   // clipboard history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
   // 'copi' to Copilot, 'cap' to CapCut.
-  it.each(corpus.filter(([, , kind]) => kind !== 'ask'))('stays put while %s is typed', (line, _, kind, to) => {
+  // A sum's answer changes with each digit, and on its way it may read as a timer: '25m' before '25m en pieds'.
+  const settled = (kind: Choice['kind']) => kind !== 'ask' && kind !== 'calc' && kind !== 'large'
+  it.each(corpus.filter(([, , kind]) => settled(kind)))('stays put while %s is typed', (line, _, kind, to) => {
     let shown = false
     for (let n = 3; n <= line.length; n++) {
       const c = read(line.slice(0, n))

@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Activity } from './activities'
-import {
-  TIMER,
-  cardSize,
-  drip,
-  layout,
-  radius,
-  resolveView,
-  sizeOf,
-  timerSize,
-  welcomeWidth,
-  type TimerFit,
-  type Welcome,
-} from './shapes'
+import { cardSize, drip, LARGE, largeFont, largeSize, layout, radius, resolveView, sizeOf, TIMER, timerSize, type TimerFit, type Welcome, welcomeWidth } from './shapes'
 
 const music: Activity = { id: 'm', kind: 'music', title: '', artist: '', color: '#fff' }
 const timer: Activity = { id: 't', kind: 'timer', endsAt: 0, total: 60_000 }
@@ -261,5 +249,19 @@ describe('layout', () => {
       { x: 200, y: -42, width: 200, height: 34 },
       { x: 373, y: -35, width: 20, height: 20 },
     ])
+  })
+})
+
+describe('big type', () => {
+  it('fits the panel to its text, between 280 and 960 px', () => {
+    expect(largeSize(0)).toEqual({ width: LARGE.width, height: LARGE.height })
+    expect(largeSize(300)).toEqual({ width: 396, height: 132 })
+    expect(largeSize(5000).width).toBe(LARGE.max)
+  })
+
+  it('keeps 72 px type while it fits, then shrinks it, not under 28 px', () => {
+    expect(largeFont(864)).toBe(72)
+    expect(largeFont(1200)).toBe(51)
+    expect(largeFont(100_000)).toBe(LARGE.min)
   })
 })

@@ -1,6 +1,6 @@
 ---
 title: Command bar
-description: Press Win+Alt+S and type a timer, an app or a question.
+description: Press Win+Alt+S and type a timer, a calculation, an app or a question.
 ---
 
 Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the right, then press Enter. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+S`. You can pick another in [Settings](../settings/).
@@ -8,6 +8,9 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 ## What to type
 
 - **A timer**: `25m`, `90s`, `1h30`, `10 min timer` or `set a timer for ten minutes`. The bar folds into the timer: see [Timers](../timers/).
+- **A calculation**: `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20%` or `15% of 80`. The chip gives the answer, and Enter copies it. A comma works as the decimal point too.
+- **A conversion**: a number, a unit, then `in`, `to` or `en` and another unit: `5 km in mi`, `100 °F to °C`, `2 h in min`, `1 GB in MiB`. Lengths, weights, volumes, speeds, durations, data, temperatures and areas. The chip gives the answer, and Enter copies it with its unit.
+- **Big type**: `large`, then anything: `large 12*7` shows 84 in big type on the island, `large what time is it` the time, and `large` with any other text that text, for someone to read from afar. A click on it, Esc or a click elsewhere closes it.
 - **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify` or `open the settings`. A missing accent is fine, and after a verb, a typo too.
 - **The time or the date**: `what time is it` or `what's the date`. The chip gives the answer, and Enter shows it in the island with the date.
 - **The battery**: `battery` or `battery level`, or just its start, `bat`. The chip gives the level, where the power comes from and your connected devices, and Enter opens the batteries panel. See [Battery](../battery/).

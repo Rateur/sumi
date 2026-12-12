@@ -52,6 +52,8 @@
     resolveView,
     sizeOf,
     welcomeWidth,
+    largeFont,
+    largeSize,
     type Capture,
     type Rect,
     type TimerFit,
@@ -262,7 +264,10 @@
   let battery = $state<Battery>()
   // The batteries panel or the gauges panel: open over the clock's, with a ring grown to its detail, and whether it
   // holds the focus the bar had. When each device last peeked as it connected, in memory only (fresh in power.ts).
-  let panel = $state<'batteries' | 'gauges'>()
+  let panel = $state<'batteries' | 'gauges' | 'large'>()
+  // Big type's text, and its width at 72 px, read in the hidden copy.
+  let large = $state('')
+  let largeWidth = $state(0)
   let grown = $state<string>()
   let focused = $state(false)
   const connects = new Map<string, Peeked>()
@@ -378,6 +383,7 @@
         panel === 'gauges' && (metered.length || readings.length)
           ? gaugesSize(metered.length, readings.length)
           : undefined,
+      large: panel === 'large' ? largeSize(largeWidth) : undefined,
     }),
   )
   // While the bar and its answer hold the island, what had it waits in the bubble. The welcome keeps the island
@@ -430,7 +436,7 @@
     return {
       date: name === 'hover' && !activity,
       time: ((name === 'idle' || name === 'hover') && !activity) || activity?.kind === 'call',
-      panel: name === 'expanded' && !activity && !('batteries' in view) && !('gauges' in view),
+      panel: name === 'expanded' && !activity && !('batteries' in view) && !('gauges' in view) && !('large' in view),
       music: activity?.kind === 'music' ? activity : undefined,
       player: name === 'expanded' && activity?.kind === 'music' ? activity : undefined,
       track: name === 'peek' && activity?.kind === 'music' ? activity : undefined,
@@ -444,6 +450,7 @@
       power: name && view.name === 'power' ? view.power : undefined,
       batteries: name && 'batteries' in view ? battery : undefined,
       gauges: name && 'gauges' in view,
+      large: name && 'large' in view ? large : undefined,
     }
   })
 
@@ -2199,9 +2206,11 @@
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
     if (choice.kind === 'capture') return startCapture()
-    // An app, a site or the settings window takes the focus. The batteries and gauges panels keep it: given back, it
-    // would count as a click elsewhere and close them at once.
-    const takes = ['app', 'ask', 'settings', 'battery', 'temperature', 'usage'].includes(choice.kind)
+    // A sum is copied while the bar still has the focus, which the clipboard asks for.
+    if (choice.kind === 'calc') navigator.clipboard?.writeText(choice.copied).catch(console.error)
+    // An app, a site or the settings window takes the focus. The batteries and gauges panels and big type keep it:
+    // given back, it would count as a click elsewhere and close them at once.
+    const takes = ['app', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(choice.kind)
     closeBar(!takes)
     const t = Date.now()
     if (choice.kind === 'timer') {
@@ -2213,6 +2222,8 @@
     else if (choice.kind === 'stop') dismiss(choice.id)
     else if (choice.kind === 'battery') openBatteries(true)
     else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges(true)
+    else if (choice.kind === 'calc') show({ text: choice.peek, ...markOf(choice) }, 1200)
+    else if (choice.kind === 'large') openLarge(choice.text)
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2617,6 +2628,18 @@
       .catch(console.error)
     // A JBL speaker is asked for its own level, which comes on power://battery.
     invoke('battery_ask').catch(console.error)
+  }
+
+  // Big type opens from the bar's « grand » and keeps the focus, so Esc closes it, as a panel does. A click on it too.
+  function openLarge(text: string) {
+    clearTimeout(powerTimer)
+    retuck = undefined
+    power = undefined
+    focused = true
+    large = text
+    panel = 'large'
+    expanded = true
+    spoken = text
   }
 
   // The gauges panel opens from the bar's « température » or « processeur », and from a click on the hot peek, whose
@@ -3147,7 +3170,7 @@
     <button
       type="button"
       class="opener"
-      class:behind={expanded}
+      class:behind={expanded && panel !== 'large'}
       aria-label={done
         ? said.dismiss(named.get(done.id) ?? said.the)
         : ['Open', spokenOf(arrangement.island)].filter(Boolean).join(', ')}
@@ -3500,6 +3523,9 @@
     {#if parts.batteries}
       <Batteries battery={parts.batteries} {grown} {lang} {reduced} keys={focused} {exit} onpick={pick} />
     {/if}
+    {#if parts.large}
+      <span class="large" style:font-size="{largeFont(largeWidth)}px" in:enter out:exit>{parts.large}</span>
+    {/if}
     {#if parts.gauges}
       <Gauges
         columns={[
@@ -3552,7 +3578,8 @@
   <!-- The island's timer, at its natural width, so its shape can fit its name and digits. -->
   {#if topName}<span class="name measure" bind:clientWidth={nameWidth}>{topName}</span>{/if}
   {#if topDigits}<span class="countdown measure" bind:clientWidth={digitsWidth}>{topDigits}</span>{/if}
-  <!-- The welcome's widths are read here, and the capture's pill's. -->
+  <!-- Big type's width is read here at 72 px, and the welcome's, and the capture's pill's. -->
+  <span class="large free" bind:clientWidth={largeWidth}>{large}</span>
   <span class="greet" bind:this={greet}>{WORDS[lang].hello}</span>
   <span class="caption" bind:this={rightClick}>{WORDS[lang].menu}</span>
   <span class="caption" bind:this={newsNode}>{newsText}</span>
@@ -3737,6 +3764,25 @@
   }
 
   /* The welcome: the greeting, the command bar's shortcut as flat keycaps, then the right-click. */
+  /* Big type: the answer alone, white on the island, in the display face. */
+  .large {
+    max-width: 864px;
+    overflow: hidden;
+    font: 600 72px/1.1 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif;
+    /* The line keeps 72 px type's height, so smaller type stays in the middle. */
+    line-height: 80px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* The copy measured: as wide as its text, whatever holds it. */
+  .large.free {
+    position: absolute;
+    width: max-content;
+    max-width: none;
+  }
+
   .greet {
     font-family: 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif;
     font-size: 24px;

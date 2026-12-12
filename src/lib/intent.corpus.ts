@@ -1,7 +1,7 @@
 /**
  * Lines as people type them in the command bar, typos, missing accents and politeness included, each with the one
  * chip it must give: [line, language, kind, target]. The target is the app's name, the timer's length in ms, 'time'
- * or 'date', '' for the battery, the temperatures and Sumi's settings, the part asked for or '' for the usage, the city as typed or '' for the weather, or where a question
+ * or 'date', what a sum or a conversion copies, what big type shows, '' for the battery, the temperatures and Sumi's settings, the part asked for or '' for the usage, the city as typed or '' for the weather, or where a question
  * goes; a question without one goes to the default assistant, Claude. More than half are questions that must stay
  * questions: acting wrongly costs more than not acting. Add every bug report as a row.
  */
@@ -475,8 +475,20 @@ export const corpus: Row[] = [
   ['quel temps fait-il demain', 'fr', 'ask'],
   ["il fait beau aujourd'hui ?", 'fr', 'ask'],
   ['combien font 12 fois 7', 'fr', 'ask'],
+  ['12*7', 'fr', 'calc', '84'],
+  ['15 % de 80', 'fr', 'calc', '12'],
+  ['5 km en mi', 'fr', 'calc', '3,1069 mi'],
+  ['grand 12*7', 'fr', 'large', '84'],
+  ['convertis 5 km en miles', 'fr', 'ask'],
+  ['combien de km dans un mile', 'fr', 'ask'],
+  ['quelle est la racine carrée de 2', 'fr', 'ask'],
+  ['calcule 20 % de 150', 'fr', 'ask'],
+  ['2 + 2 font-ils 4 ?', 'fr', 'ask'],
+  ['combien coûte 1 kg de pommes', 'fr', 'ask'],
+  ['30 euros en dollars', 'fr', 'ask'],
+  ['le 12/12 à 14:30', 'fr', 'ask'],
   ['convertis 10 euros en dollars', 'fr', 'ask'],
-  ['25m en pieds', 'fr', 'ask'],
+  ['25m en pieds', 'fr', 'calc', '82,021 ft'],
   ["rappelle-moi d'appeler maman", 'fr', 'ask'],
   ['réveille-moi à 7h', 'fr', 'ask'],
   ['mets une alarme à 7h', 'fr', 'ask'],
@@ -942,9 +954,21 @@ export const corpus: Row[] = [
   ['cancel', 'en', 'ask'],
   ['how long to boil an egg', 'en', 'ask'],
   ['how many minutes in an hour', 'en', 'ask'],
-  ['25m in feet', 'en', 'ask'],
-  ['10 km in miles', 'en', 'ask'],
-  ['25m to feet', 'en', 'ask'],
+  ['12*7=', 'en', 'calc', '84'],
+  ['15% of 80', 'en', 'calc', '12'],
+  ['5km in mi', 'en', 'calc', '3,1069 mi'],
+  ['large 12*7', 'en', 'large', '84'],
+  ['convert 5 km to miles', 'en', 'ask'],
+  ['how many km in a mile', 'en', 'ask'],
+  ['what is the square root of 2', 'en', 'ask'],
+  ['calculate 15% of 80', 'en', 'ask'],
+  ['is 2 + 2 equal to 4', 'en', 'ask'],
+  ['how much is 1 kg of apples', 'en', 'ask'],
+  ['30 euros to dollars', 'en', 'ask'],
+  ['on 12/12 at 2:30', 'en', 'ask'],
+  ['25m in feet', 'en', 'calc', '82,021 ft'],
+  ['10 km in miles', 'en', 'calc', '6,2137 mi'],
+  ['25m to feet', 'en', 'calc', '82,021 ft'],
   ['at 6pm', 'en', 'ask'],
   ['until 18:30', 'en', 'ask'],
   ['gpt 4', 'en', 'ask', 'chatgpt'],
