@@ -1073,7 +1073,7 @@
     // A finished timer never opens: a click on it is its OK. A battery peek opens the batteries, the hot peek the
     // gauges.
     if (top && ended(top, Date.now())) return dismiss(top.id)
-    if (power) return power.kind === 'hot' ? openGauges(power.part) : openBatteries(false)
+    if (power) return power.kind === 'hot' ? openGauges(false, power.part) : openBatteries(false)
     panel = undefined
     expanded = true
   }
@@ -2178,8 +2178,10 @@
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
     if (choice.kind === 'capture') return startCapture()
-    // An app, a site or the settings window takes the focus; the batteries panel keeps it for the arrows.
-    closeBar(choice.kind !== 'app' && choice.kind !== 'ask' && choice.kind !== 'settings' && choice.kind !== 'battery')
+    // An app, a site or the settings window takes the focus. The batteries and gauges panels keep it: given back, it
+    // would count as a click elsewhere and close them at once.
+    const takes = ['app', 'ask', 'settings', 'battery', 'temperature', 'usage'].includes(choice.kind)
+    closeBar(!takes)
     const t = Date.now()
     if (choice.kind === 'timer') {
       swell = true
@@ -2189,7 +2191,7 @@
     else if (choice.kind === 'resume') edit(choice.id, (a) => resume(a, t))
     else if (choice.kind === 'stop') dismiss(choice.id)
     else if (choice.kind === 'battery') openBatteries(true)
-    else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges()
+    else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges(true)
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2598,13 +2600,13 @@
 
   // The gauges panel opens from the bar's « température » or « processeur », and from a click on the hot peek, whose
   // part it shows until Rust's read comes; the usage waits there for its first second, as the last sample may be old.
-  // A screen reader hears what is read by then. Nothing in it takes the focus: the bar gives it back, and Esc still
-  // closes it.
-  function openGauges(heat?: Part) {
+  // A screen reader hears what is read by then. Opened from the bar, it keeps the focus, as the batteries panel does,
+  // and gives it back as it closes.
+  function openGauges(keys: boolean, heat?: Part) {
     clearTimeout(powerTimer)
     retuck = undefined
     power = undefined
-    focused = false
+    focused = keys
     panel = 'gauges'
     expanded = true
     if (heat && !thermal) thermal = [heat]
@@ -2808,7 +2810,7 @@
         set battery(next) {
           battery = next
         },
-        gauges: () => openGauges(),
+        gauges: () => openGauges(false),
         get thermal() {
           return thermal
         },
