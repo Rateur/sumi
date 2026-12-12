@@ -1,7 +1,7 @@
 /**
  * Lines as people type them in the command bar, typos, missing accents and politeness included, each with the one
  * chip it must give: [line, language, kind, target]. The target is the app's name, the timer's length in ms, 'time'
- * or 'date', '' for the battery and Sumi's settings, the city as typed or '' for the weather, or where a question
+ * or 'date', '' for the battery, the temperatures and Sumi's settings, the part asked for or '' for the usage, the city as typed or '' for the weather, or where a question
  * goes; a question without one goes to the default assistant, Claude. More than half are questions that must stay
  * questions: acting wrongly costs more than not acting. Add every bug report as a row.
  */
@@ -282,6 +282,48 @@ export const corpus: Row[] = [
   ['bateau', 'fr', 'ask'],
   ['heureux', 'fr', 'ask'],
   ['autoroute', 'fr', 'ask'],
+
+  // --- French: the temperatures ---
+  ['température', 'fr', 'temperature', ''],
+  ['températures', 'fr', 'temperature', ''],
+  ['temps', 'fr', 'temperature', ''],
+  ['chaleur', 'fr', 'temperature', ''],
+  ['temp', 'fr', 'temperature', ''],
+  ['température normale du corps', 'fr', 'ask'],
+  ['mon pc chauffe trop', 'fr', 'ask'],
+  ['chaleur ou froid pour une entorse', 'fr', 'ask'],
+  ['température à Lyon', 'fr', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['tempé', 'fr', 'temperature', ''],
+  ['temple', 'fr', 'ask'],
+  ['chat', 'fr', 'ask'],
+
+  // --- French: the usage ---
+  ['processeur', 'fr', 'usage', 'cpu'],
+  ['cpu', 'fr', 'usage', 'cpu'],
+  ['carte graphique', 'fr', 'usage', 'gpu'],
+  ['mémoire', 'fr', 'usage', 'memory'],
+  ['ram', 'fr', 'usage', 'memory'],
+  ['disque', 'fr', 'usage', 'disk'],
+  ['réseau', 'fr', 'usage', 'network'],
+  ['utilisation', 'fr', 'usage', ''],
+  ['performances', 'fr', 'usage', ''],
+  ['système', 'fr', 'usage', ''],
+  ['processeur à 100 % que faire', 'fr', 'ask'],
+  ['combien de ram pour jouer', 'fr', 'ask'],
+  ['carte graphique pas chère', 'fr', 'ask'],
+  ['disque dur externe', 'fr', 'ask'],
+  ['réseau social', 'fr', 'ask'],
+  ['mémoire de travail', 'fr', 'ask'],
+  ['utilisation du processeur à 100%', 'fr', 'ask'],
+  ['meilleure carte graphique 2026', 'fr', 'ask'],
+  ['mémoire vive ou mémoire morte', 'fr', 'ask'],
+  ['système solaire', 'fr', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['proc', 'fr', 'usage', 'cpu'],
+  ['mém', 'fr', 'usage', 'memory'],
+  ['processus', 'fr', 'ask'],
+  ['dis', 'fr', 'ask'],
 
   // --- French: the weather ---
   ['météo', 'fr', 'weather', ''],
@@ -727,6 +769,48 @@ export const corpus: Row[] = [
   ['batman', 'en', 'ask'],
   ['timeline', 'en', 'ask'],
   ['database', 'en', 'ask'],
+
+  // --- English: the temperatures ---
+  ['temperature', 'en', 'temperature', ''],
+  ['Temperatures', 'en', 'temperature', ''],
+  ['heat', 'en', 'temperature', ''],
+  ['temp pls', 'en', 'temperature', ''],
+  ['heat pump vs furnace', 'en', 'ask'],
+  ['why is my laptop so hot', 'en', 'ask'],
+  ['normal cpu temperature', 'en', 'ask'],
+  ['temperature in Paris', 'en', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['hea', 'en', 'temperature', ''],
+  ['tempera', 'en', 'temperature', ''],
+  ['template', 'en', 'ask'],
+  ['heated seats', 'en', 'ask'],
+
+  // --- English: the usage ---
+  ['CPU', 'en', 'usage', 'cpu'],
+  ['processor', 'en', 'usage', 'cpu'],
+  ['GPU', 'en', 'usage', 'gpu'],
+  ['memory', 'en', 'usage', 'memory'],
+  ['RAM', 'en', 'usage', 'memory'],
+  ['disk', 'en', 'usage', 'disk'],
+  ['network', 'en', 'usage', 'network'],
+  ['usage', 'en', 'usage', ''],
+  ['perf', 'en', 'usage', ''],
+  ['system', 'en', 'usage', ''],
+  ['how much ram do i need', 'en', 'ask'],
+  ['gpu vs cpu', 'en', 'ask'],
+  ['network error fix', 'en', 'ask'],
+  ['memory leak in javascript', 'en', 'ask'],
+  ['system32', 'en', 'ask'],
+  ['usage of semicolons', 'en', 'ask'],
+  ['what is a gpu', 'en', 'ask'],
+  ['system requirements for cyberpunk', 'en', 'ask'],
+  ['performance review tips', 'en', 'ask'],
+  ['disk is full what to do', 'en', 'ask'],
+  // On its way: a word alone that starts one of the bar's own words.
+  ['netw', 'en', 'usage', 'network'],
+  ['syst', 'en', 'usage', ''],
+  ['perfect', 'en', 'ask'],
+  ['net', 'en', 'ask'],
 
   // --- English: the weather ---
   ['weather', 'en', 'weather', ''],

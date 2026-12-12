@@ -15,8 +15,11 @@ export type View =
   | { name: 'expanded'; activity?: Activity }
   // The batteries panel, from the bar or a battery peek, sized by its rings (panelSize in power.ts).
   | { name: 'expanded'; batteries: Size }
+  // The gauges panel, from the bar or the hot peek, sized by its rows (gaugesSize in thermal.ts).
+  | { name: 'expanded'; gauges: Size }
   | { name: 'compact' | 'peek'; activity: Activity; size?: Size }
-  // A battery peek, over whatever has the island for a few seconds: plugging in, a low battery, a device.
+  // A battery peek, over whatever has the island for a few seconds: plugging in, a low battery, a device, a part
+  // running hot.
   | { name: 'power'; power: Power }
   // The first-launch welcome: the greeting, the command bar's shortcut, then the right-click. Its width is measured
   // from its text.
@@ -166,9 +169,11 @@ export function resolveView(state: {
   power?: Power
   /** The batteries panel's size, while it is open. */
   batteries?: Size
+  /** The gauges panel's size, while it is open. */
+  gauges?: Size
 }): View {
   const { activity, hovered, expanded, peeking, bar, rows, launch, weather, clock, timer, welcome, blank, power } = state
-  const { batteries, capture } = state
+  const { batteries, gauges, capture } = state
   if (bar) return rows ? { name: 'bar', rows } : { name: 'bar' }
   if (capture) return capture
   if (launch) return { name: 'launch' }
@@ -178,6 +183,7 @@ export function resolveView(state: {
   if (clock) return { name: 'hover' }
   const done = activity?.kind === 'timer' && !!timer?.ended
   if (expanded && batteries) return { name: 'expanded', batteries }
+  if (expanded && gauges) return { name: 'expanded', gauges }
   if (expanded && !done) {
     const own = activity?.kind === 'music' || activity?.kind === 'timer'
     return own ? { name: 'expanded', activity } : { name: 'expanded' }
@@ -197,6 +203,7 @@ export function sizeOf(view: View): Size {
   if (view.name === 'welcome') return { width: view.width, height: WELCOME_H }
   if (view.name === 'capture') return { width: view.width, height: CAPTURE_H }
   if ('batteries' in view) return view.batteries
+  if ('gauges' in view) return view.gauges
   if ('size' in view && view.size) return view.size
   if (view.name === 'expanded' && view.activity?.kind === 'music') return PLAYER
   if (view.name === 'expanded') return SIZES.expanded

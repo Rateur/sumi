@@ -56,6 +56,12 @@ Google Fast Pair is built into earbuds and headphones from Sony, Nothing and CMF
 
 A controller on a cable isn't read: it's charging.
 
+### Razer mice on their receiver
+
+A wireless Razer mouse on its USB receiver gives Windows no level. Sumi asks the receiver for it, the one question Razer's own app asks, as the mouse connects and every 5 minutes. Nothing that changes how the mouse works is sent, and Synapse keeps working beside it. While the mouse sleeps, the last level stays. On Bluetooth, the mouse gives Windows its level.
+
+Tested on the Basilisk Mobile. Thirty-nine other receivers are in place, from the DeathAdder to the Viper and the Naga, but not tested yet: if you have one, [tell me whether its level shows](https://github.com/Rateur/sumi/issues/new), or send a fix. The list of models and their timings come from [razer-battery-report](https://github.com/xzeldon/razer-battery-report), MIT licence. Thanks to it.
+
 ## In the command bar
 
 Type `battery`, or just `bat`, or `battery level`, or in French `batterie`, `autonomie` or `niveau de batterie`. The chip is the answer: `64 % · about 3 h 10 left`, `64 % · plugged in` or `64 % · on battery`, then each device, such as `Headset 80 %`. Enter opens the panel. On a PC without a battery or such a device, the chip says "This PC has no battery" and Enter does nothing.
@@ -71,4 +77,4 @@ Type `battery`, or just `bat`, or `battery level`, or in French `batterie`, `aut
 
 ## Privacy
 
-The levels come from Windows when they change, and stay on your PC. A JBL speaker's comes from a short Bluetooth LE connection to your own speaker, and the other ones Sumi reads itself travel only over Bluetooth or the Xbox adapter, between the device and your PC. Nothing is logged, stored or sent. When each device last peeked is kept in memory only, and forgotten when Sumi quits.
+The levels come from Windows when they change, and stay on your PC. A JBL speaker's comes from a short Bluetooth LE connection to your own speaker, and the other ones Sumi reads itself travel only over Bluetooth, the Xbox adapter or a mouse's receiver, between the device and your PC. Nothing is logged, stored or sent. When each device last peeked is kept in memory only, and forgotten when Sumi quits.

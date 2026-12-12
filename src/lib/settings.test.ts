@@ -15,7 +15,7 @@ describe('DEFAULTS', () => {
   it('speak the file as Rust writes it', () => {
     // The same text is in src-tauri/src/settings.rs.
     expect(JSON.stringify(DEFAULTS)).toBe(
-      '{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20}',
+      '{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null}',
     )
   })
 })

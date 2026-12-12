@@ -4,6 +4,36 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+Your PC's temperatures and usage from the command bar, and the battery of Razer mice on their receiver.
+
+### Added
+
+- Type `temp`, `temperature` or `heat` in the command bar, or in French `température` or `chaleur`. The chip gives the temperatures of the graphics card and the NVMe drives, such as `GPU 57 °C · SSD 54 °C`. Enter opens a panel with one ring per part. Green is fine, red is at its limit or above.
+- Type `cpu`, `gpu`, `ram`, `disk`, `network`, `perf` or `system`, or in French `mémoire`, `disque`, `réseau` or `système`. The chip gives the usage, such as `CPU 12 % · Memory 9.8 / 32 GB`. Enter opens the same panel, with the usage in a column on the left.
+- The usage in the panel changes every second while it's open. Sumi stops reading it as soon as the panel closes.
+- A red peek when a part runs too hot, with its temperature and its name. It shows when the part is at its limit or above on two reads a minute apart. A click on it opens the panel.
+- The overheating warning is on by default. Turn it off in Settings, or set its limit to **Recommended**, the one each part gives, or to 70, 80 or 90 °C. While it's on, Sumi reads the temperatures once a minute.
+- The battery of a wireless Razer mouse on its USB receiver, which Windows doesn't show. Sumi asks the receiver as the mouse connects and every 5 minutes, and Synapse keeps working beside it. The list of models comes from [razer-battery-report](https://github.com/xzeldon/razer-battery-report) (MIT). Thanks to it.
+- Of the Razer receivers, only the Basilisk Mobile's was tested. The 39 others are in place. If you have one, [tell me whether its level shows](https://github.com/Rateur/sumi/issues/new).
+
+### Changed
+
+- The roadmap goes further, on the site and in the README. Choosing the screen comes in 0.12.
+
+### Known limits
+
+- No processor temperature. Reading it takes a kernel driver, and Sumi never installs one.
+- SATA drives, hard drives and USB drives give no temperature.
+- A laptop's graphics card isn't shown while it sleeps. Sumi never wakes it up to read it.
+- The processor's usage can differ a little from Task Manager's.
+- The history keeps text only, no files or images.
+- The capture was tried on one screen only.
+- The island still shows on the main screen only. Choosing the screen comes in 0.12.
+- No automatic updates. Install new versions by hand.
+- The installer isn't signed yet. Your browser may hold the download, and Windows warns about an unknown publisher.
+
 ## [0.10.2] - 2026-12-06
 
 Mute Windows' sound from the music player, and a lighter Sumi at rest.
@@ -302,7 +332,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.10.2...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/Rateur/sumi/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/Rateur/sumi/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/Rateur/sumi/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Rateur/sumi/compare/v0.9.1...v0.10.0
