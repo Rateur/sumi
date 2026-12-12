@@ -27,7 +27,7 @@ export type View =
   // The screen capture's pill: the HEX under the loupe, the box being drawn, then what was copied. Measured too.
   | Capture
 
-export type Welcome = { name: 'welcome'; step: 'hello' | 'keys' | 'menu'; width: number }
+export type Welcome = { name: 'welcome'; step: 'hello' | 'keys' | 'menu' | 'news'; width: number }
 export type Capture = { name: 'capture'; step: 'pick' | 'box' | 'done'; width: number }
 
 export interface Size {

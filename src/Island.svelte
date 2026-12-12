@@ -147,7 +147,7 @@
     type Part,
   } from './lib/thermal'
   import { meters, readOut as readUsage, title as usageTitle, type Load } from './lib/usage'
-  import { WORDS, announce, keysOf } from './lib/welcome'
+  import { WORDS, announce, keysOf, newsLine } from './lib/welcome'
   import { langFor, type Settings, type View as SettingsView } from './lib/settings'
   import {
     AUTO,
@@ -1326,6 +1326,11 @@
   let greet: HTMLElement | undefined
   let row = $state<HTMLElement>()
   let rightClick: HTMLElement | undefined
+  // After an update to another release, the welcome says what's new instead, and a click opens it (news_pending).
+  let news = false
+  let newsNode: HTMLElement | undefined
+  let version = $state('')
+  const newsText = $derived(newsLine(version, lang))
 
   const ask = <T>(command: string, fallback: T) =>
     tauri ? invoke<T>(command).catch(() => fallback) : Promise.resolve(fallback)
@@ -1337,13 +1342,20 @@
     colour = settings.colour
     hot = settings.hot
   }
-  ask<SettingsView | null>('settings_view', null).then((view) => view && apply(view.settings))
+  ask<SettingsView | null>('settings_view', null).then((view) => {
+    if (!view) return
+    apply(view.settings)
+    version = view.version
+  })
   Promise.all([
     ask<Presence>('island_presence', 'shown'),
     ask('welcome_pending', false),
     ask<string | null>('bar_shortcut', null),
     document.fonts.ready,
-  ]).then(([state, pending, registered]) => {
+    ask('news_pending', false),
+  ]).then(([state, welcomed, registered, , due]) => {
+    news = !welcomed && due
+    const pending = welcomed || news
     // Set a frame ahead, so the hidden shortcut row is in the page when play() measures it. The demo brings its own.
     if (tauri) shortcut = registered ?? undefined
     requestAnimationFrame(() => {
@@ -1395,7 +1407,7 @@
     })
     const hello = beat('hello', greet)
     // Without a shortcut, the right-click comes in its place.
-    const lines = [beat('keys', row), beat('menu', rightClick)].filter((line) => line.width)
+    const lines = (news ? [beat('news', newsNode)] : [beat('keys', row), beat('menu', rightClick)]).filter((line) => line.width)
     greeting = 'playing'
     first = arrangement.island?.id
     const t0 = performance.now() - (dropping ? 0 : WELCOME.ink)
@@ -1414,12 +1426,13 @@
       absorb()
       blank = mark = false
       welcome = hello
-      spoken = announce(shortcut, lang)
+      spoken = news ? newsText : announce(shortcut, lang)
     })
     lines.forEach((line, i) => at(WELCOME.lines + i * WELCOME.each, () => (welcome = line)))
     // Seen once the first line has shown for a second.
     at(WELCOME.lines + 1000, save)
-    at(WELCOME.lines + lines.length * WELCOME.each, fold)
+    // The news' one line stays two beats, the time to click it.
+    at(WELCOME.lines + (news ? 2 : lines.length) * WELCOME.each, fold)
   }
 
   // A cursor resting on the island holds the last line: the fold waits until 300 ms after it leaves (point).
@@ -1444,6 +1457,12 @@
     welcome = undefined
     greeting = again && !saved ? 'waiting' : 'over'
     if (spoken) setTimeout(() => (spoken = ''), 1500)
+  }
+
+  // A click on the news opens them in the settings window, and counts as seen.
+  function seeNews() {
+    skip()
+    if (tauri) invoke('settings_open', { page: 'news' }).catch(console.error)
   }
 
   function save() {
@@ -3135,7 +3154,7 @@
       aria-expanded={done ? undefined : expanded}
       lang={done ? lang : undefined}
       onpointerdown={(event) => event.button === 0 && event.currentTarget.setPointerCapture(event.pointerId)}
-      onclick={() => (greeting === 'playing' ? skip() : expanded ? (expanded = false) : open())}
+      onclick={() => (greeting === 'playing' ? (news ? seeNews() : skip()) : expanded ? (expanded = false) : open())}
     ></button>
   {/if}
   <!-- Laid out at the size it is headed for, and revealed by the shape as it grows. The page is in English, like the
@@ -3503,6 +3522,8 @@
       {/each}
     {:else if parts.welcome === 'menu'}
       <span class="caption" in:enter out:exit>{WORDS[lang].menu}</span>
+    {:else if parts.welcome === 'news'}
+      <span class="caption" in:enter out:exit>{newsText}</span>
     {/if}
     {#if parts.music}
       <span
@@ -3534,6 +3555,7 @@
   <!-- The welcome's widths are read here, and the capture's pill's. -->
   <span class="greet" bind:this={greet}>{WORDS[lang].hello}</span>
   <span class="caption" bind:this={rightClick}>{WORDS[lang].menu}</span>
+  <span class="caption" bind:this={newsNode}>{newsText}</span>
   <span class="row capture" bind:this={pickRow}>
     <span class="swatch"></span><span class="hex">#000000</span><span class="muted">{CAPTURE_WORDS[lang].drag}</span>
   </span>

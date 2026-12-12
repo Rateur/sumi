@@ -99,10 +99,14 @@ export const GLYPHS = {
   command: ['M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.5 10.5l3 3', 16],
   clipboard: [ITEMS.clip, 16],
   weather: [DRAWINGS.cloud, 24],
+  news: ['M8 2.3c2.3 3 4.2 5.4 4.2 7.6a4.2 4.2 0 0 1-8.4 0c0-2.2 1.9-4.6 4.2-7.6z', 16],
   about: ['M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8 7.5v3.5M8 5.2v.1', 16],
 } as const satisfies Record<string, readonly [string, number]>
 
 export type Page = keyof typeof GLYPHS
+
+/** The release the What's new page tells, and what it brings, each shown on the island above it. */
+export const NEWS = { release: '0.13', items: ['ink'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 export const CAPTURE =
@@ -117,6 +121,7 @@ export const WORDS = {
       command: 'Command bar',
       clipboard: 'Clipboard',
       weather: 'Weather',
+      news: 'What’s new',
       about: 'About',
     },
     minimize: 'Minimize',
@@ -182,6 +187,12 @@ export const WORDS = {
     kept: 'Kept on this PC, encrypted.',
     nothing: 'Nothing kept.',
     forget: 'Forget',
+    news: {
+      title: (release: string) => `New in ${release}`,
+      start: 'Getting started',
+      try: 'Try it',
+      items: { ink: ['Settings in ink', 'Each page shows on the island what it changes, and the ink follows your choices.'] },
+    },
     licence: 'Free and open source, MIT licence.',
     code: 'Source code',
     bug: 'Report a bug',
@@ -198,6 +209,7 @@ export const WORDS = {
       command: 'Barre de commande',
       clipboard: 'Presse-papiers',
       weather: 'Météo',
+      news: 'Nouveautés',
       about: 'À propos',
     },
     minimize: 'Réduire',
@@ -263,6 +275,12 @@ export const WORDS = {
     kept: 'Gardés sur ce PC, chiffrés.',
     nothing: 'Rien n’est gardé.',
     forget: 'Oublier',
+    news: {
+      title: (release: string) => `Nouveautés de la ${release}`,
+      start: 'Prise en main',
+      try: 'Essayer',
+      items: { ink: ['Des réglages à l’encre', 'Chaque page montre sur l’île ce qu’elle change, et l’encre suit vos choix.'] },
+    },
     licence: 'Gratuit et open source, licence MIT.',
     code: 'Code source',
     bug: 'Signaler un bug',

@@ -11,7 +11,7 @@
 //! then ends, and `bar` hears the command bar's shortcuts through Windows. `clipboard` hears copies from a thread of its
 //! own that sleeps in its message loop, once the history is allowed. `capture` runs a thread only from its shortcut
 //! until its windows are gone, and emits capture://pixel and capture://box meanwhile. `timers`, `welcome` and `weather`
-//! only answer the page: the first plays the timers' chime, the second keeps the first-launch welcome's flag, the last
+//! only answer the page: the first plays the timers' chime, the second keeps the welcome's flag, which also says when a release's news are due, the last
 //! the weather's yes and city, and emits weather://forget from the tray's forget. `settings` keeps the settings file
 //! and opens the settings window, and emits settings://changed as it changes them; `startup` writes the `Run` value
 //! that starts Sumi with Windows. `thermal` reads the temperatures as the page asks, and while the hot warning is on,
@@ -125,6 +125,7 @@ pub fn run() {
             weather::weather_allow,
             weather::weather_city,
             welcome::welcome_pending,
+            welcome::news_pending,
             welcome::welcome_done
         ])
         .setup(|app| {

@@ -45,6 +45,10 @@ Changez le raccourci de la barre de commande, de l'historique du presse-papiers 
 
 **Oublier** efface votre accord et la dernière ville demandée, comme **Oublier la météo** dans le menu de l'icône. Voir [Météo](../weather/).
 
+## Nouveautés
+
+Ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les trois raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers ou la capture, comme le font ses touches. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
+
 ## À propos
 
 La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.

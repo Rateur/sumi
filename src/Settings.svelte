@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core'
-  import { listen as hear } from '@tauri-apps/api/event'
+  import { emit, listen as hear } from '@tauri-apps/api/event'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { tick, untrack } from 'svelte'
   import { quintOut } from 'svelte/easing'
@@ -12,9 +12,9 @@
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from './lib/settings'
   import { HOTS, degrees } from './lib/thermal'
-  import { CAPTURE, GLYPHS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
+  import { CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
   import { DRAWINGS, chip, sky } from './lib/weather'
-  import { keysOf } from './lib/welcome'
+  import { WORDS as WELCOME, keysOf } from './lib/welcome'
 
   // The settings window: the island, opened. A pill of pages on top, under it the island showing what the page
   // changes, then the page's settings on black panels. Each change goes to Rust at once (settings.rs), which keeps it,
@@ -40,8 +40,10 @@
   let ready = $state(!tauri)
   const lang = $derived(langFor(view.settings.language, location.search, navigator.language))
   const words = $derived(WORDS[lang])
-  const PAGES: Page[] = ['general', 'activities', 'command', 'clipboard', 'weather', 'about']
-  let page = $state<Page>('general')
+  const PAGES: Page[] = ['general', 'activities', 'command', 'clipboard', 'weather', 'news', 'about']
+  // The page asked for: in the URL's fragment as the window opens, then by settings://page (settings.rs).
+  const asked = (id: string) => (PAGES as string[]).includes(id)
+  let page = $state<Page>(asked(location.hash.slice(1)) ? (location.hash.slice(1) as Page) : 'general')
   const reduced = $derived(prefersReducedMotion.current)
   let width = $state(0)
 
@@ -80,6 +82,7 @@
     refresh()
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
     hear('island://screens', refresh)
+    hear<string>('settings://page', ({ payload }) => asked(payload) && (page = payload as Page))
   }
 
   // --- Motion helpers: one-shot, transform and opacity only, so nothing is left running ---
@@ -165,6 +168,16 @@
       .then(() => tick())
       .then(() => document.querySelector<HTMLElement>('nav button[aria-current]')?.focus())
 
+  // --- Nouveautés: what the release brings, then the shortcuts to try; the island shows the one pointed at ---
+
+  let told = $state<(typeof NEWS.items)[number] | Which>(NEWS.items[0])
+  const tell = (what: typeof told) => {
+    told = what
+    if (what !== 'ink') shown = what
+  }
+  // Tried from here, a shortcut's own event opens what it opens, as the keys would.
+  const tryIt = (which: Which) => tauri && emit(`${which}://toggle`).catch(console.error)
+
   // --- The island under the nav: one black shape that springs to what each page shows ---
 
   const heroSize = $derived.by((): [number, number] => {
@@ -173,9 +186,10 @@
     if (page === 'command') return [480, 44]
     if (page === 'clipboard') return [480, view.clipboard[1] ? 170 : 90]
     if (page === 'weather') return view.weather ? [300, 56] : [200, 34]
+    if (page === 'news') return told === 'ink' ? [300, 56] : [480, 44]
     return [132, 34]
   })
-  const slotHeight = $derived(page === 'command' ? 110 : page === 'about' ? 92 : heroSize[1] + 16)
+  const slotHeight = $derived(page === 'command' || page === 'news' ? 110 : page === 'about' ? 92 : heroSize[1] + 16)
   let islEl = $state<HTMLElement>()
   let ringEl = $state<HTMLElement>()
   let stackEl = $state<HTMLElement>()
@@ -780,6 +794,20 @@
                       <span class="fresh pc">{CLIPBOARD_WORDS[lang].fresh}</span>
                     {/if}
                   </div>
+                {:else if page === 'news'}
+                  {#key told}
+                    {#if told === 'ink'}
+                      <!-- The ink runs from one choice to the next, once, as in the settings. -->
+                      <div class="demo pc" out:scale={LEAVE}>
+                        {#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}
+                        <span class="demo-ink" aria-hidden="true">{#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}</span>
+                      </div>
+                    {:else}
+                      <div class="bar pc" out:scale={LEAVE}>
+                        {@render glyph(BAR[told][0], 16, 16)}<span>{BAR[told][1]}</span>
+                      </div>
+                    {/if}
+                  {/key}
                 {:else if page === 'weather'}
                   {#if view.weather}
                     <div class="peek pc" out:scale={LEAVE}>
@@ -795,7 +823,7 @@
               </div>
             {/key}
           </div>
-          {#if page === 'command'}
+          {#if page === 'command' || (page === 'news' && told !== 'ink')}
             <div class="keys">
               {#key `${shown}${shownKeys?.join()}`}
                 {#each shownKeys ?? [words.none] as key, k (k)}<kbd style:--i={k}>{key}</kbd>{/each}
@@ -1000,6 +1028,35 @@
                       view.settings.colour,
                       (id) => set({ colour: id as Settings['colour'] }),
                     )}
+                  </div>
+                </div>
+              {:else if page === 'news'}
+                <h2>{words.news.title(NEWS.release)}</h2>
+                <div class="panel">
+                  {#each NEWS.items as item (item)}
+                    {@const [title, line] = words.news.items[item]}
+                    <div class="row" role="group" onpointerenter={() => tell(item)}>
+                      <span class="text">
+                        <span class="title">{title}</span>
+                        <span class="caption">{line}</span>
+                      </span>
+                    </div>
+                  {/each}
+                </div>
+                <h2>{words.news.start}</h2>
+                <div class="panel">
+                  {#each SHORTCUTS as which, i (which)}
+                    {@const keys = keysOf(view.keys[i] ?? undefined, lang)}
+                    <div class="row" role="group" onpointerenter={() => tell(which)}>
+                      <span class="title">{words.which[which]}</span>
+                      <span class="caps">{#each keys ?? [words.none] as key, k (k)}<kbd>{key}</kbd>{/each}</span>
+                      <button type="button" class="button" disabled={!keys} onfocus={() => tell(which)} onclick={() => tryIt(which)}
+                        >{words.news.try}</button
+                      >
+                    </div>
+                  {/each}
+                  <div class="row">
+                    <span class="title">{WELCOME[lang].menu}</span>
                   </div>
                 </div>
               {:else if page === 'weather'}
@@ -2232,6 +2289,70 @@
     justify-content: center;
     gap: 8px;
     font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+  }
+
+  /* --- Nouveautés: three choices whose ink runs from the first to the last, once, in the island --- */
+  .demo,
+  .demo-ink {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    border-radius: 16px;
+    font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+  }
+
+  .demo {
+    position: absolute;
+    left: 236px;
+    top: 12px;
+    width: 168px;
+    background: rgb(233 227 213 / 0.08);
+  }
+
+  .demo span,
+  .demo-ink span {
+    flex: 1;
+    text-align: center;
+  }
+
+  @keyframes run {
+    0%,
+    12% {
+      clip-path: inset(0 112px 0 0 round 16px);
+    }
+    30% {
+      clip-path: inset(3px 56px 3px 6px round 13px);
+    }
+    44%,
+    56% {
+      clip-path: inset(0 56px 0 56px round 16px);
+    }
+    74% {
+      clip-path: inset(3px 0 3px 62px round 13px);
+    }
+    88%,
+    100% {
+      clip-path: inset(0 0 0 112px round 16px);
+    }
+  }
+
+  .demo-ink {
+    position: absolute;
+    inset: 0;
+    background: var(--on);
+    color: #0b0b0f;
+    clip-path: inset(0 0 0 112px round 16px);
+    animation: run 2.4s cubic-bezier(0.3, 0, 0, 1) 0.3s both;
+  }
+
+  .caps {
+    display: flex;
+    gap: 4px;
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 
   /* --- À propos: the island, and the drop that splits off it, as in the mark --- */

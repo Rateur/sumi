@@ -94,7 +94,7 @@ pub fn build(app: &App, tip: String) -> tauri::Result<()> {
             "clear" => clipboard::clear(app),
             "forget" => weather::forget(app),
             "settings" => {
-                settings::open(app);
+                settings::open(app, None);
             }
             "quit" => app.exit(0),
             _ => {}

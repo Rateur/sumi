@@ -45,6 +45,10 @@ Change the shortcut of the command bar, the clipboard history and the capture. C
 
 **Forget** deletes your yes and the city you last asked for, as **Forget the weather** in the tray icon's menu does. See [Weather](../weather/).
 
+## What's new
+
+What the version brings, each with what it looks like on the island, then the three shortcuts with their keys. **Try it** opens the command bar, the clipboard history or the capture, as its keys do. After an update, the island says what's new once: click it to open this page.
+
 ## About
 
 The version, the source code and a bug report on GitHub. **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.

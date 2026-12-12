@@ -40,7 +40,7 @@ Chaque étape sort dans sa propre version. La 0.13 est en cours, et les 0.14 et 
 - [x] Les réglages (langue, raccourcis, lancement avec Windows, ce qui se range seul, le carillon du minuteur, l'alerte de batterie) (0.10.0)
 - [x] L'utilisation de votre PC, en direct, et ses températures, depuis la barre de commande (`cpu`, `temp`), avec une alerte quand une pièce chauffe trop ; la batterie des souris Razer sur leur dongle USB (0.11.0)
 - [x] Choisir l'écran où se trouve l'île, et la garder hors des partages d'écran (0.12.0)
-- [ ] Des réglages à l'encre de Sumi : une goutte tombe dans la page que vous ouvrez, et saute sur l'écran que vous choisissez (0.13)
+- [ ] Des réglages à l'encre de Sumi : une goutte tombe dans la page que vous ouvrez, et saute sur l'écran que vous choisissez ; les nouveautés après chaque mise à jour (0.13)
 - [ ] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13)
 - [ ] La barre vide montre vos dernières lignes, et `?` ce qu'elle comprend ; `Ctrl+K` liste toutes les actions (0.14)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (0.15)

@@ -40,7 +40,7 @@ Each step ships as its own version. 0.13 is under way, and 0.14 and 0.15 come ne
 - [x] Settings (language, shortcuts, start with Windows, what tucks itself away, the timer's chime, the battery warning) (0.10.0)
 - [x] Your PC's usage, live, and its temperatures, from the command bar (`cpu`, `temp`), with a warning when a part runs too hot; the battery of Razer mice on their USB receiver (0.11.0)
 - [x] Choose the screen the island sits on, and keep it out of screen sharing (0.12.0)
-- [ ] Settings in Sumi's ink: a drop falls into the page you open, and jumps to the screen you pick (0.13)
+- [ ] Settings in Sumi's ink: a drop falls into the page you open, and jumps to the screen you pick; what's new after each update (0.13)
 - [ ] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13)
 - [ ] An empty command bar shows your last lines and `?` what it understands; `Ctrl+K` lists every action (0.14)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
