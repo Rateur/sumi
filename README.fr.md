@@ -40,7 +40,7 @@ Chaque étape sort dans sa propre version. La 0.14 est en cours, et la 0.15 suit
 - [x] Les réglages (langue, raccourcis, lancement avec Windows, ce qui se range seul, le carillon du minuteur, l'alerte de batterie) (0.10.0)
 - [x] L'utilisation de votre PC, en direct, et ses températures, depuis la barre de commande (`cpu`, `temp`), avec une alerte quand une pièce chauffe trop ; la batterie des souris Razer sur leur dongle USB (0.11.0)
 - [x] Choisir l'écran où se trouve l'île, et la garder hors des partages d'écran (0.12.0)
-- [x] Des réglages à l'encre de Sumi : une goutte tombe dans la page que vous ouvrez, et saute sur l'écran que vous choisissez ; les nouveautés après chaque mise à jour (0.13.0)
+- [x] Des réglages à l'encre de Sumi : une pilule de pages, et l'île montre ce que change chaque page ; les nouveautés après chaque mise à jour (0.13.0)
 - [x] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13.0)
 - [ ] La barre vide montre vos dernières lignes, et `?` ce qu'elle comprend ; `Ctrl+K` liste toutes les actions (0.14)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (0.15)
@@ -53,7 +53,7 @@ Chaque étape sort dans sa propre version. La 0.14 est en cours, et la 0.15 suit
 - [ ] Fichiers et dossiers par leur nom : `f rapport`, `dossier Projets`
 - [ ] Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre pour y aller
 - [ ] Une étagère : déposez des fichiers sur l'île, ressortez-les ou partagez-les plus tard
-- [ ] Plus de batteries : les claviers et souris sur un récepteur Logitech, et plus d'enceintes JBL, comme la Charge 5 et la Clip 5
+- [ ] Plus de batteries : les claviers et souris sur un récepteur Logitech, et les enceintes JBL au protocole plus récent, comme la Go 5 et la Xtreme 5
 - [ ] Les mises à jour automatiques et le Microsoft Store (1.0)
 
 ## Comment c'est fait

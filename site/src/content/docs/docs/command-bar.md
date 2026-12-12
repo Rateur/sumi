@@ -8,17 +8,17 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 ## What to type
 
 - **A timer**: `25m`, `90s`, `1h30`, `10 min timer` or `set a timer for ten minutes`. The bar folds into the timer: see [Timers](../timers/).
-- **A calculation**: `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20%` or `15% of 80`. The chip gives the answer, and Enter copies it. A comma works as the decimal point too.
+- **A calculation**: `12*7`, `12 × 7`, `2^10`, `(1+2)*3`, `√16`, `80 + 20%` or `15% of 80`. The chip gives the answer, and Enter copies it. A comma works as the decimal point too, except before exactly three digits: `1,500` is fifteen hundred.
 - **A conversion**: a number, a unit, then `in`, `to` or `en` and another unit: `5 km in mi`, `100 °F to °C`, `2 h in min`, `1 GB in MiB`. Lengths, weights, volumes, speeds, durations, data, temperatures and areas. The chip gives the answer, and Enter copies it with its unit.
-- **Big type**: `large`, then anything: `large 12*7` shows 84 in big type on the island, `large what time is it` the time, and `large` with any other text that text, for someone to read from afar. A click on it, Esc or a click elsewhere closes it.
-- **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify` or `open the settings`. A missing accent is fine, and after a verb, a typo too.
+- **Big type**: `large`, then anything: `large 12*7` shows 84 in big type on the island, `large what time is it` the time. Any other text shows as typed, big enough to read across a room. `big` works too. A click on it, Esc or a click elsewhere closes it.
+- **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify`, or `open the settings` for Windows' Settings. A missing accent is fine, and after a verb, a typo too.
 - **The time or the date**: `what time is it` or `what's the date`. The chip gives the answer, and Enter shows it in the island with the date.
 - **The battery**: `battery` or `battery level`, or just its start, `bat`. The chip gives the level, where the power comes from and your connected devices, and Enter opens the batteries panel. See [Battery](../battery/).
 - **The usage**: `cpu`, `gpu`, `ram` or `memory`, `disk`, `network`, or `usage`, `perf` or `system` for the processor and the memory. The chip gives the figure, such as `CPU 12 % · Memory 9.8 / 32 GB`, and Enter opens the usage and temperatures panel, live. See [Usage and temperatures](../temperatures/).
 - **The temperatures**: `temperature`, `temp` or `heat`, or just their start, `tem` or `hea`. The chip gives each part, such as `GPU 57 °C · SSD 54 °C`, and Enter opens the same panel. See [Usage and temperatures](../temperatures/).
 - **The weather**: `weather in Paris`, `weather Paris tomorrow`, or `weather` alone for the city you last asked for. The first time, the bar asks before anything is sent. See [Weather](../weather/).
 - **The clipboard history**: `clipboard`, `clipboard history`, or in French `presse-papiers` or `historique`. Enter opens the list in the bar, as `Win+Alt+V` does. See [Clipboard history](../clipboard/).
-- **The capture**: `capture`, `eyedropper` or `color picker`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
+- **The capture**: `capture`, `eyedropper`, `colour picker`, or in French `pipette`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
 - **Sumi's settings**: `settings` or `sumi settings`. Tab moves to Windows' Settings app. See [Settings](../settings/).
 - **A question**: anything else goes to Claude. Name an assistant first to pick another: `ask chatgpt …`, `gemini …`, `perplexity …`, or `search …` for the search engine.
 
@@ -37,7 +37,7 @@ The chip says what Enter will do, before you press it. It never guesses from you
 
 ## Where your question goes
 
-Sumi doesn't answer. It opens the app when it allows it, otherwise your browser, with your question filled in, and you send it from there. Claude opens in its app when it's installed. ChatGPT, Gemini, Perplexity and the search engine open in your browser, and the chip says so.
+Sumi doesn't answer. It opens the assistant with your question filled in, and you send it from there. Claude opens in its app when it's installed. ChatGPT, Gemini, Perplexity and the search engine open in your browser, and the chip says so.
 
 After Enter, the island shows what opens for a moment. If nothing can open, it says so.
 
@@ -47,7 +47,7 @@ Sumi sends nothing, except the weather once you allow it: the city goes to Open-
 
 ## Limits
 
-- One thing per line: a timer, an app, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture or a question.
+- One thing per line: a timer, a calculation, a conversion, big type, an app, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture, Sumi's settings or a question.
 - The start of a word that could still become a question or one of the bar's own words, such as `what` or `time`, opens no app by itself. Type the full name: `whatsapp`.
 - An app installed in the last few minutes may only show up the next time you open the bar.
 - While the island is hidden in fullscreen, the shortcut does nothing.

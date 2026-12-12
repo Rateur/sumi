@@ -393,4 +393,4 @@ With reduced motion, the island fades in where it is, already the logo, and each
 
 - **Click to expand, not hover.** At the top of a Windows screen the cursor crosses the island on its way to browser tabs and title bars. Hover only gives a hint.
 - **Small at rest, hidden in fullscreen.** Island apps on Windows draw complaints for covering content and for idle CPU use. The target is close to 0 % CPU when nothing happens. On a laptop with an Intel Core i9-14900HX and 32 logical processors, Sumi 0.10.2 sat at rest for 90 s, with the PC in use. Together, sumi.exe and its six WebView2 processes used about 0.38 % of one core, about a hundredth of a percent of the whole processor. Each process's processor time was read at the start and at the end, and the PC's own work makes that figure noisy. Wake-ups, counted the same way, are steady. Sumi's main thread wakes up 9 to 23 times a minute, down from more than 500.
-- **Compact, expanded and bubble** follow the model people already know from phones. The names, drawings and code are ours.
+- **Compact, expanded and bubble** follow the model people already know from phones. The names, drawings and code are Sumi's own.

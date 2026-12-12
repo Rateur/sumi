@@ -23,7 +23,7 @@ The pages are icons in a pill at the top; the page you're on says its name. Rest
 
 ## Activities
 
-For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. What stays brings the island back as it starts. See [Tuck](../tuck/).
+For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. One set to stay visible brings a tucked island back when it starts. See [Tuck](../tuck/).
 
 A call, the microphone or camera dot and a timer that rings always stay visible.
 
@@ -47,7 +47,7 @@ Change the shortcut of the command bar, the clipboard history and the capture. C
 
 ## What's new
 
-What the version brings, each with what it looks like on the island, then the three shortcuts with their keys. **Try it** opens the command bar, the clipboard history or the capture, as its keys do. After an update, the island says what's new once: click it to open this page.
+The page shows what the version brings, each item shown on the island above it, then the three shortcuts with their keys. **Try it** opens the command bar, the clipboard history or the capture, as its shortcut does. After an update, the island says what's new once: click it to open this page.
 
 ## About
 

@@ -41,5 +41,4 @@ In fullscreen, a game or a video keeps the screen: only the chime plays. When it
 ## Limits
 
 - No alarm at a time of day, no stopwatch and no pomodoro.
-- The sound can't be turned off yet.
 - A timer doesn't survive quitting Sumi or restarting Windows: nothing it shows is written to disk.

@@ -40,7 +40,7 @@ Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Step
 - [x] Settings (language, shortcuts, start with Windows, what tucks itself away, the timer's chime, the battery warning) (0.10.0)
 - [x] Your PC's usage, live, and its temperatures, from the command bar (`cpu`, `temp`), with a warning when a part runs too hot; the battery of Razer mice on their USB receiver (0.11.0)
 - [x] Choose the screen the island sits on, and keep it out of screen sharing (0.12.0)
-- [x] Settings in Sumi's ink: a drop falls into the page you open, and jumps to the screen you pick; what's new after each update (0.13.0)
+- [x] Settings in Sumi's ink: a pill of pages, and the island shows what each page changes; what's new after each update (0.13.0)
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [ ] An empty command bar shows your last lines and `?` what it understands; `Ctrl+K` lists every action (0.14)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
@@ -53,7 +53,7 @@ Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Step
 - [ ] Files and folders by name: `f report`, `folder Projects`
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
-- [ ] More batteries: keyboards and mice on a Logitech receiver, and more JBL speakers, such as the Charge 5 and the Clip 5
+- [ ] More batteries: keyboards and mice on a Logitech receiver, and JBL speakers on the newer protocol, such as the Go 5 and the Xtreme 5
 - [ ] Automatic updates and the Microsoft Store (1.0)
 
 ## How it's built
