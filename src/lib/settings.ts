@@ -7,6 +7,7 @@
 import type { Format } from './clipboard'
 import { langOf, type Lang } from './intent'
 import { LOW } from './power'
+import type { Hot } from './thermal'
 import { AUTO } from './tuck'
 
 export type Language = 'system' | 'en' | 'fr'
@@ -25,7 +26,9 @@ export const LOWS = [10, 15, LOW] as const
 
 /**
  * What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults.
- * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at.
+ * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at. `heat` is whether a
+ * part running hot peeks, and `hot` the temperature it peeks at, one of `HOTS` in thermal.ts, or `null` for each
+ * part's own.
  */
 export interface Settings {
   language: Language
@@ -34,6 +37,8 @@ export interface Settings {
   colour: Format
   chime: boolean
   low: (typeof LOWS)[number]
+  heat: boolean
+  hot: Hot | null
 }
 
 export const DEFAULTS: Settings = {
@@ -43,6 +48,8 @@ export const DEFAULTS: Settings = {
   colour: 'hex',
   chime: true,
   low: LOW,
+  heat: true,
+  hot: null,
 }
 
 /**

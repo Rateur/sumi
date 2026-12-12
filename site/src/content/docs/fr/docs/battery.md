@@ -56,6 +56,12 @@ Google Fast Pair est intégré aux écouteurs et aux casques de Sony, Nothing et
 
 Une manette branchée par câble n'est pas lue : elle charge.
 
+### Souris Razer sur leur dongle
+
+Une souris Razer sans fil sur son dongle USB ne donne pas son niveau à Windows. Sumi le demande au dongle, avec la seule question que pose l'appli de Razer, à la connexion puis toutes les 5 minutes. Rien qui change le fonctionnement de la souris n'est envoyé, et Synapse continue de marcher à côté. Quand la souris est en veille, le dernier niveau reste. En Bluetooth, la souris donne son niveau à Windows.
+
+Testé sur la Basilisk Mobile. Trente-neuf autres dongles sont pris en charge, de la DeathAdder à la Viper et à la Naga, mais pas encore testés : si vous en avez un, [dites-moi si son niveau s'affiche](https://github.com/Rateur/sumi/issues/new), ou proposez une correction. La liste des modèles et leurs délais viennent de [razer-battery-report](https://github.com/xzeldon/razer-battery-report), licence MIT. Merci à lui.
+
 ## Dans la barre de commande
 
 Tapez `batterie`, ou juste `bat`, `autonomie` ou `niveau de batterie`, ou en anglais `battery` ou `battery level`. La pastille est la réponse : `64 % · environ 3 h 10`, `64 % · sur secteur` ou `64 % · sur batterie`, puis chaque appareil, comme `Casque 80 %`. Entrée ouvre le panneau. Sur un PC sans batterie ni appareil de ce genre, la pastille dit « Pas de batterie sur ce PC » et Entrée ne fait rien.
@@ -71,4 +77,4 @@ Tapez `batterie`, ou juste `bat`, `autonomie` ou `niveau de batterie`, ou en ang
 
 ## Confidentialité
 
-Les niveaux viennent de Windows quand ils changent, et restent sur votre PC. Celui d'une enceinte JBL vient d'une courte connexion Bluetooth LE à votre propre enceinte, et les autres que Sumi lit lui-même ne passent qu'en Bluetooth ou par l'adaptateur Xbox, entre l'appareil et votre PC. Rien n'est écrit dans un journal, stocké ni envoyé. Le moment où chaque appareil s'est affiché pour la dernière fois n'est gardé qu'en mémoire, et oublié quand Sumi se ferme.
+Les niveaux viennent de Windows quand ils changent, et restent sur votre PC. Celui d'une enceinte JBL vient d'une courte connexion Bluetooth LE à votre propre enceinte, et les autres que Sumi lit lui-même ne passent qu'en Bluetooth, par l'adaptateur Xbox ou par le dongle d'une souris, entre l'appareil et votre PC. Rien n'est écrit dans un journal, stocké ni envoyé. Le moment où chaque appareil s'est affiché pour la dernière fois n'est gardé qu'en mémoire, et oublié quand Sumi se ferme.

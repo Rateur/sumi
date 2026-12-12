@@ -6,6 +6,7 @@ import type { Captured } from './capture'
 import type { Player } from './music'
 import type { Battery, Device, Power } from './power'
 import type { Privacy, PrivacyApp } from './privacy'
+import type { Part } from './thermal'
 import { ended, isTimer, order, pause, resume } from './timers'
 import type { Forecast } from './weather'
 
@@ -124,6 +125,13 @@ const SETS: Record<string, Battery> = {
   unknown: { ...pc, devices: [DEVICES[0], DEVICES[2], JBL] },
 }
 
+// The parts the maintainer's laptop reads: its graphics card and two NVMe drives.
+const PARTS: Part[] = [
+  { name: 'NVIDIA GeForce RTX 4070 Laptop GPU', kind: 'gpu', celsius: 57, warning: 85 },
+  { name: 'Samsung SSD 990 EVO Plus 1TB', kind: 'drive', celsius: 54, warning: 81 },
+  { name: 'SAMSUNG MZVL21T0HCLR-00BH1', kind: 'drive', celsius: 48, warning: 81 },
+]
+
 // Open-Meteo's forecast for Lyon, recorded on 20 November 2026 at 21:15 there, cut to that day's hours. The demo
 // answers from it and never touches the network: Paris gets that morning, with rain at 14 h, and Oslo a clear night.
 // Any other city is not found, and 'offline' cuts the network.
@@ -240,6 +248,8 @@ const KEYS: Record<string, string> = {
   V: 'clipboard',
   F: 'forget',
   C: 'capture',
+  H: 'hot',
+  T: 'temperatures',
 }
 
 /**
@@ -259,7 +269,8 @@ const KEYS: Record<string, string> = {
  X runs its battery low ('low'), Q connects a speaker ('device') and Shift+Q disconnects it ('gone'), and S opens the batteries panel ('batteries'), as the
  bar's `batterie` and Enter do; 'one', 'three' and 'five' give it that many rings, 'mains' and 'saver' turn those on,
  'drain' takes the PC to 18 % and back, 'device-low' runs the controller low, 'jbl' connects a speaker without a level, 'late' connects it with the level
- it gives 8 s later, and 'unknown' adds it to the panel. `météo Lyon`, `Paris` or `Oslo` in the bar answers from
+ it gives 8 s later, and 'unknown' adds it to the panel. Shift+H runs the graphics card hot ('hot'), and Shift+T opens
+ the gauges panel with the PC's temperatures ('temperatures'), as the bar's `température` and Enter do. `météo Lyon`, `Paris` or `Oslo` in the bar answers from
  recorded forecasts, never the network; 'weather' shows Lyon's peek without the bar, and 'offline' cuts the network or
  brings it back. Shift+V opens the clipboard history in the bar, as Win+Alt+V does ('clipboard'), on a stand-in of
  twelve items, and Shift+F forgets its yes ('forget'): the next Shift+V asks for it, and the yes keeps only the first.
@@ -291,6 +302,8 @@ export function demo(island: {
   power: (power: Power) => void
   batteries: () => void
   battery: Battery | undefined
+  gauges: () => void
+  thermal: Part[] | undefined
   forecast: (city: string) => void
   shortcut: string | undefined
   lookup: (url: string) => Promise<unknown>
@@ -375,6 +388,8 @@ export function demo(island: {
     // As Rust tells it: a speaker's peek waits for the level Sumi asks it for.
     late: () => setTimeout(() => island.power({ kind: 'device', device: { ...JBL, percent: 64 } }), 8000),
     batteries: island.batteries,
+    hot: () => island.power({ kind: 'hot', part: { ...PARTS[0], celsius: 88 } }),
+    temperatures: island.gauges,
     offline: () => (offline = !offline),
     weather: () => island.forecast('Lyon'),
     ...Object.fromEntries(Object.entries(SETS).map(([name, set]) => [name, () => (island.battery = set)])),
@@ -394,6 +409,7 @@ export function demo(island: {
     island.apps = APPS
     island.claudeApp = true
     island.battery = SETS.three
+    island.thermal = PARTS
     island.shortcut = (new URLSearchParams(location.search).get('shortcut') ?? 'Win+Alt+S') || undefined
     island.lookup = recorded
     island.kept = COPIED
