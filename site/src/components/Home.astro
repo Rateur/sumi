@@ -27,9 +27,11 @@ const og = new URL(`${base}og.png`, Astro.site).href;
 // app reads from the cover.
 const song = new URLSearchParams({ title: 'West Lake', artist: 'Ink & Gold', art: cover.src, color: '#c6ab95' });
 const island = `${base}island/index.html?lang=${lang}`;
-// The roadmap's done steps fold into one line that lists their versions; the later ones go without a number.
+// The roadmap's done steps fold into one line that lists their versions; the later ones go without a number, and the
+// README, in the page's language, has the whole list.
 const doneTags = [...new Set(t.roadmap.flatMap((r) => (r.group === 'done' ? [r.tag] : [])))];
 const later = t.roadmap.filter((r) => r.group === 'later');
+const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-route` : `${repo}#roadmap`;
 ---
 
 <!doctype html>
@@ -306,10 +308,13 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 						</ol>
 					</div>
 					<div class="rm-group rm-g-later">
-						<h3 class="rm-h" data-reveal>{t.groups.later}</h3>
-						<ol class="rm-later" data-reveal>
-							{later.map((r) => <li><strong>{r.title}</strong><span>{r.text}</span></li>)}
-						</ol>
+						<div class="rm-horizon" data-reveal>
+							<h3 class="rm-lead">{t.groups.later}</h3>
+							<ol class="rm-later">
+								{later.map((r, i) => <li style={`--i: ${i}`}><strong>{r.title}</strong></li>)}
+							</ol>
+							<a class="rm-all" href={wholeRoadmap}>{t.roadmapAll}</a>
+						</div>
 					</div>
 				</div>
 			</section>
@@ -1363,50 +1368,51 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 	.roadmap {
 		padding-top: 200px;
 	}
-	/* Four groups in time order, linked by one still ink stroke in the margin on the left: full on what's done, ending
-	   in the logo's drop on now, then diluted on next and later. Each group draws its stretch of the stroke, edge to edge
-	   with the next, since the stops follow the groups' heights. Only the stroke and the tags fade; the text keeps its
-	   contrast. */
+	/* Four groups in time order, along one ink stroke in the margin on the left: full on what's done, ending in the
+	   logo's drop on now, then diluted on next and later. The stroke is a single line under the groups; from now's drop
+	   down, paper lies over it, half opaque on next and three quarters on later, so it dilutes without a break and the
+	   stops follow the groups' heights. Only the stroke and the tags fade; the text keeps its contrast. */
 	.rm-groups {
 		--rail: 28px;
 		--next: color-mix(in srgb, var(--ink) 50%, var(--paper));
+		--veil: color-mix(in srgb, var(--paper) 50%, transparent);
+		position: relative;
+		isolation: isolate;
 		margin-top: 56px;
 	}
-	.rm-group {
-		position: relative;
-		padding-left: var(--rail);
-	}
-	.rm-group + .rm-group {
-		padding-top: 72px;
-	}
-	.rm-group::before,
-	.rm-g-now .rm-row::before {
+	.rm-groups::before {
 		content: '';
 		position: absolute;
 		top: 0;
 		bottom: 0;
 		left: 0;
+		z-index: -1;
 		width: 3px;
-		background: var(--stroke);
+		background: var(--ink);
+		transform-origin: top;
 	}
-	.rm-g-done,
-	.rm-g-now {
-		--stroke: var(--ink);
+	.rm-group {
+		padding-left: var(--rail);
 	}
-	.rm-g-next {
-		--stroke: var(--next);
+	.rm-group + .rm-group {
+		padding-top: 72px;
+	}
+	.rm-g-next,
+	.rm-g-later {
+		background: linear-gradient(var(--veil), var(--veil)) 0 0 / 3px 100% no-repeat;
 	}
 	.rm-g-later {
-		--stroke: color-mix(in srgb, var(--ink) 25%, var(--paper));
+		--veil: color-mix(in srgb, var(--paper) 75%, transparent);
 	}
 	/* The ink stops at now's drop; below it, the stroke is already next's. */
-	.rm-g-now .rm-row {
-		position: relative;
-	}
 	.rm-g-now .rm-row::before {
+		content: '';
+		position: absolute;
 		top: 50%;
+		bottom: 0;
 		left: calc(-1 * var(--rail));
-		background: var(--next);
+		width: 3px;
+		background: var(--veil);
 	}
 	.rm-g-now .rm-row::after {
 		content: '';
@@ -1418,6 +1424,60 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 		border-radius: 50%;
 		background: var(--ink);
 		translate: -50% -50%;
+	}
+	/* The row under the cursor, or the keyboard, gets a short tick from the stroke at its title, and the stroke beside it
+	   deepens to full ink. The tick starts at its title's top, where it would sit in the flow, and goes half a line
+	   lower, to the first line's middle. The deepening runs a row's height, or two lines around a later title. */
+	.rm-copy strong::before,
+	.rm-later li::before,
+	.rm-all::before {
+		content: '';
+		display: block;
+		position: absolute;
+		left: calc(-1 * var(--rail));
+		z-index: 1;
+		width: calc(var(--rail) - 8px);
+		height: 3px;
+		margin-top: calc(0.75em - 1.5px);
+		background: var(--ink);
+		scale: 0 1;
+		transform-origin: left;
+		transition: scale 120ms var(--settle);
+	}
+	.rm-copy::before,
+	.rm-later li::after,
+	.rm-all::after {
+		content: '';
+		display: block;
+		position: absolute;
+		left: calc(-1 * var(--rail));
+		z-index: 1;
+		width: 3px;
+		background: linear-gradient(transparent, var(--ink) 30% 70%, transparent);
+		opacity: 0;
+		transition: opacity 120ms var(--settle);
+	}
+	.rm-copy::before {
+		top: 0;
+		bottom: 0;
+	}
+	/* It starts at the title's bottom, so it goes back up to centre on the last line. */
+	.rm-later li::after,
+	.rm-all::after {
+		height: 2.5em;
+		margin-top: -2em;
+	}
+	.rm-row:is(:hover, :focus-visible) .rm-copy strong::before,
+	.rm-later li:hover::before,
+	.rm-all:is(:hover, :focus-visible)::before {
+		scale: 1;
+		transition-duration: 180ms;
+	}
+	.rm-row:is(:hover, :focus-visible) .rm-copy::before,
+	.rm-later li:hover::after,
+	.rm-all:is(:hover, :focus-visible)::after {
+		opacity: 1;
+		transition-duration: 180ms;
 	}
 	.rm-h {
 		margin: 0 0 16px;
@@ -1466,28 +1526,66 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 		padding: 2px 8px;
 		font-size: 13px;
 	}
-	/* Later: a version's title and sentence, with no number yet. */
-	.rm-later {
-		columns: 2;
-		column-gap: 56px;
-		margin: 0;
+	/* Later: one line on the horizon, titles only and no number yet. Each is a step paler than the one before, as ink
+	   thins into paper, and none goes under 60 % ink: 5.0:1 on the paper, still AA. A title goes to the next line whole. */
+	.rm-horizon {
+		position: relative;
 		padding: 0 24px;
+		line-height: 2;
+	}
+	.rm-lead,
+	.rm-all {
+		font-size: 15px;
+	}
+	.rm-lead {
+		display: inline;
+		margin: 0 0.9em 0 0;
+		color: var(--muted);
+		font-weight: 500;
+	}
+	.rm-later {
+		display: inline;
+		margin: 0;
+		padding: 0;
 		list-style: none;
 	}
+	.rm-later li,
+	.rm-all {
+		display: inline-block;
+		line-height: 1.5;
+	}
 	.rm-later li {
-		display: grid;
-		gap: 2px;
-		padding-bottom: 24px;
-		break-inside: avoid;
-		text-wrap: pretty;
+		color: color-mix(in srgb, var(--ink) max(60%, 100% - var(--i) * 5%), var(--paper));
+		transition: color 120ms var(--settle);
+	}
+	.rm-later li:hover {
+		color: var(--ink);
+		transition-duration: 180ms;
 	}
 	.rm-later strong {
 		font-weight: 600;
 	}
-	.rm-later span {
-		color: var(--muted);
+	/* A thin dot between two titles, in the first one's ink. */
+	.rm-later li:not(:last-child) strong::after {
+		content: '';
+		display: inline-block;
+		width: 3px;
+		height: 3px;
+		margin: 0 0.6em;
+		border-radius: 50%;
+		background: currentColor;
+		vertical-align: middle;
+		opacity: 0.5;
+	}
+	/* The space before the link is the last title's, so a link that wraps starts flush with the line. */
+	.rm-later li:last-child {
+		margin-right: 1em;
+	}
+	.rm-all {
+		text-underline-offset: 0.2em;
 	}
 	.rm-row {
+		position: relative;
 		display: grid;
 		grid-template-columns: 360px minmax(0, 1fr) auto;
 		gap: 32px;
@@ -1647,12 +1745,6 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 	.rm-g-next .rm-tag {
 		background: none;
 		box-shadow: inset 0 0 0 1px var(--next);
-		color: var(--muted);
-	}
-	.rm-after {
-		max-width: 60ch;
-		margin: 40px 0 0;
-		padding-left: 24px;
 		color: var(--muted);
 	}
 
@@ -1903,6 +1995,66 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 			}
 		}
 	}
+	/* The roadmap's stroke draws itself as the page scrolls: its tip stays three quarters of the way down the screen.
+	   Now's drop gathers on the tip 20 px above its place, rides it down, lands and settles round. Both follow the
+	   scroll only, so nothing moves while the page stands still. Without scroll timelines, the stroke is all there. */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.rm-groups,
+			.rm-g-now .rm-row {
+				view-timeline-inset: 0 25%;
+			}
+			.rm-groups {
+				view-timeline-name: --rm-ink;
+			}
+			.rm-g-now .rm-row {
+				view-timeline-name: --rm-drop;
+			}
+			/* Longhands only: the minifier would fold a timeline into the `animation` shorthand, where browsers drop it. */
+			.rm-groups::before,
+			.rm-g-now .rm-row::after {
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+			}
+			.rm-groups::before {
+				animation-name: rm-draw;
+				animation-timeline: --rm-ink;
+				animation-range: entry-crossing 0% entry-crossing 100%;
+			}
+			.rm-g-now .rm-row::after {
+				animation-name: rm-drop;
+				animation-timeline: --rm-drop;
+				animation-range: entry-crossing calc(50% - 20px) entry-crossing calc(50% + 12px);
+			}
+			@keyframes rm-draw {
+				from {
+					scale: 1 0;
+				}
+			}
+			/* Over 32 px of scroll: 20 px riding the tip, then 12 px to settle. */
+			@keyframes rm-drop {
+				0% {
+					opacity: 0;
+					translate: -50% calc(-50% - 20px);
+					scale: 0.4;
+				}
+				25% {
+					opacity: 1;
+				}
+				45% {
+					scale: 0.85 1.15;
+				}
+				62.5% {
+					translate: -50% -50%;
+					scale: 1.2 0.8;
+				}
+				100% {
+					translate: -50% -50%;
+					scale: 1;
+				}
+			}
+		}
+	}
 
 	@media (max-width: 760px) {
 		.sentence {
@@ -1944,10 +2096,20 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 		.rm-groups {
 			--rail: 0px;
 		}
-		.rm-group::before,
+		.rm-groups::before,
 		.rm-g-now .rm-row::before,
-		.rm-g-now .rm-row::after {
+		.rm-g-now .rm-row::after,
+		.rm-copy strong::before,
+		.rm-copy::before,
+		.rm-later li::before,
+		.rm-later li::after,
+		.rm-all::before,
+		.rm-all::after {
 			display: none;
+		}
+		.rm-g-next,
+		.rm-g-later {
+			background: none;
 		}
 		.rm-h {
 			padding-left: 16px;
@@ -1957,12 +2119,8 @@ const later = t.roadmap.filter((r) => r.group === 'later');
 			justify-content: flex-start;
 			max-width: none;
 		}
-		.rm-later {
-			columns: 1;
+		.rm-horizon {
 			padding: 0 16px;
-		}
-		.rm-after {
-			padding-left: 16px;
 		}
 		.giant {
 			font-size: 30vw;
