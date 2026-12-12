@@ -1,6 +1,6 @@
 /**
  * The PC's temperatures, as Rust reads them (src-tauri/src/thermal.rs): the bar's chip, the hot peek's words and the
- * gauges panel. A gauge is any reading with a ring, a name and a value: the usage joins the temperatures there.
+ * gauges panel. A gauge is any reading with a ring, a name and a value: the usage's rows (usage.ts) are gauges too.
  */
 
 import type { Lang } from './intent'
@@ -31,15 +31,16 @@ export type Heat = { kind: 'hot'; part: Part }
 /**
  * The gauges panel: `width` px wide, a row every `row` px from `pad` px down, `side` px from the edges, each a `ring`
  * px ring, the batteries' small one, then its name `gap` px further and its value at the right end. `max` rows at
- * most: the island's window has no room for more.
+ * most: the island's window has no room for more. The usage and the temperatures together would pass that, so each
+ * gets a column, side by side `side` px apart in a panel `wide` px wide.
  */
-export const GAUGES = { width: 360, row: 36, pad: 16, side: 24, ring: 28, gap: 12, max: 6 } as const
+export const GAUGES = { width: 360, wide: 560, row: 36, pad: 16, side: 24, ring: 28, gap: 12, max: 6 } as const
 
 /** A row of the gauges panel: its ring filled to `fill` out of 100 in `color`, around its glyph, then its name and its
  * value. */
 export interface Gauge {
   id: string
-  glyph: Kind
+  glyph: Kind | 'cpu' | 'memory' | 'network'
   name: string
   value: string
   fill: number
@@ -47,11 +48,17 @@ export interface Gauge {
   spoken: string
 }
 
-/** The panel's height for so many rows: 68 px for one, 104 for two, 248 for six. */
-export const gaugesSize = (rows: number): Size => ({
-  width: GAUGES.width,
-  height: 2 * GAUGES.pad + Math.min(rows, GAUGES.max) * GAUGES.row,
-})
+/**
+ * The panel's size for its columns' rows: one column, or two side by side once both have rows, as tall as the taller:
+ * 68 px for one row, 104 for two, 248 for six.
+ */
+export function gaugesSize(...columns: number[]): Size {
+  const shown = columns.filter((rows) => rows > 0)
+  return {
+    width: shown.length > 1 ? GAUGES.wide : GAUGES.width,
+    height: 2 * GAUGES.pad + Math.min(Math.max(0, ...shown), GAUGES.max) * GAUGES.row,
+  }
+}
 
 const WORDS = {
   fr: {
@@ -67,6 +74,9 @@ const WORDS = {
     kind: { gpu: 'GPU', drive: 'SSD' },
   },
 } as const
+
+/** The column's name in the panel, for a screen reader. */
+export const title = (lang: Lang): string => WORDS[lang].title
 
 /** A temperature, with a narrow no-break space before its unit, so it never wraps. */
 export const degrees = (celsius: number): string => `${Math.round(celsius)}\u202f°C`

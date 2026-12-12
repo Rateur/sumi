@@ -66,6 +66,13 @@ describe('gauges', () => {
     expect(gaugesSize(6)).toEqual({ width: 360, height: 248 })
     expect(gaugesSize(9)).toEqual(gaugesSize(6))
   })
+
+  it('puts the usage and the temperatures side by side, as tall as the taller column', () => {
+    expect(gaugesSize(5, 3)).toEqual({ width: 560, height: 212 })
+    expect(gaugesSize(4, 6)).toEqual({ width: 560, height: 248 })
+    expect(gaugesSize(5, 0)).toEqual({ width: 360, height: 212 })
+    expect(gaugesSize(0, 3)).toEqual(gaugesSize(3))
+  })
 })
 
 describe('the hot peek', () => {

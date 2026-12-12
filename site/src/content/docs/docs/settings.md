@@ -27,7 +27,7 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 - **Chime when a timer ends**: on by default. Off, a timer that ends still peeks, without a sound. See [Timers](../timers/).
 - **Low battery warning**: at 20 %, 15 % or 10 %, for the PC and Bluetooth devices. 20 % by default. See [Battery](../battery/).
-- **Overheating warning**: on by default, for the graphics card and the drives. While it's on, Sumi reads their temperatures once a minute; off, it reads them only when you ask. See [Temperatures](../temperatures/).
+- **Overheating warning**: on by default, for the graphics card and the drives. While it's on, Sumi reads their temperatures once a minute; off, it reads them only when you ask. See [Usage and temperatures](../temperatures/).
 - **Warn at**: **Recommended**, the default, takes the limit each part gives, or 85 °C for a graphics card and 70 °C for a drive that gives none. Or pick 70, 80 or 90 °C for every part. Shown while the warning is on.
 
 ## Command bar
