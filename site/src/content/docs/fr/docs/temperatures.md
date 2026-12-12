@@ -42,7 +42,7 @@ Rien de tout ça ne demande de droits d'administrateur.
 
 ## Dans la barre de commande
 
-- **L'utilisation** : `processeur` ou `cpu`, `carte graphique` ou `gpu`, `mémoire` ou `ram`, `disque`, `réseau`, chacun pour sa pièce, comme `Carte graphique 37 %`. `perf`, `performances`, `utilisation` ou `système` donnent le processeur et la mémoire : `Processeur 12 % · Mémoire 9,8 / 32 Go`. Dès quatre lettres, leur début marche aussi : `proc`, `util`, ou `mém` avec son accent. En anglais : `processor`, `memory`, `disk`, `network`, `performance`, `usage` ou `system`. La pastille lit l'utilisation une fois, à l'ouverture de la barre. Entrée ouvre le panneau, où elle est en direct.
+- **L'utilisation** : `processeur` ou `cpu`, `carte graphique` ou `gpu`, `mémoire` ou `ram`, `disque`, `réseau`, chacun pour sa pièce, comme `Carte graphique 37 %`. `perf`, `performances`, `utilisation` ou `système` donnent le processeur et la mémoire : `Processeur 12 % · Mémoire 9,8 / 32 Go`. Dès quatre lettres, leur début marche aussi : `proc`, `util`, ou `mém` avec son accent. En anglais : `processor`, `memory`, `disk`, `network`, `performance`, `usage` ou `system`. La pastille lit l'utilisation une fois, quand vous tapez l'un de ces mots. Entrée ouvre le panneau, où elle est en direct.
 - **Les températures** : `température`, `températures`, `temp`, `temps` ou `chaleur`, ou juste `tem` ou `chal`, ou en anglais `temperature` ou `heat`. La pastille est la réponse : `Carte graphique 57 °C · SSD 54 °C`. Entrée ouvre le panneau. Quand rien n'est lisible, la pastille dit « Aucune température lisible sur ce PC » et Entrée ne fait rien.
 
 ## Limites
@@ -57,4 +57,4 @@ Rien de tout ça ne demande de droits d'administrateur.
 
 ## Confidentialité
 
-L'utilisation et les températures viennent de Windows et des SSD eux-mêmes, et restent sur votre PC. L'utilisation n'est lue qu'à l'ouverture de la barre de commande et tant que le panneau est ouvert. Rien n'est écrit dans un journal, stocké ni envoyé. Vos réglages ne gardent que l'état de l'alerte et la limite choisie.
+L'utilisation et les températures viennent de Windows et des SSD eux-mêmes, et restent sur votre PC. L'utilisation n'est lue que quand vous tapez l'un de ses mots dans la barre de commande, et tant que le panneau est ouvert. Rien n'est écrit dans un journal, stocké ni envoyé. Vos réglages ne gardent que l'état de l'alerte et la limite choisie.

@@ -2109,10 +2109,18 @@
       .catch(console.error)
     // The usage changes from one second to the next: the last bar's is no answer.
     load = undefined
+  }
+
+  // The usage is sampled once a line asks for it, not as every bar opens: it's half a second of Windows' counters.
+  let sampling = false
+  $effect(() => {
+    if (!barOpen || load || sampling || !options.some((choice) => choice.kind === 'usage')) return
+    sampling = true
     invoke<Load>('usage_sample')
       .then((read) => (load = read))
       .catch(console.error)
-  }
+      .finally(() => (sampling = false))
+  })
 
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
   // opening: that one takes it.

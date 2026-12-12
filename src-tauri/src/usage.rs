@@ -1,7 +1,7 @@
 //! The PC's usage, as Task Manager shows it: the processor's busy share, the memory in use, the busiest graphics
 //! engine, the busiest drive's active time and the busiest network link's throughput. The processor and the memory
 //! come from two plain calls, the rest from Windows' performance counters, asked by their English names so a French
-//! Windows answers too. A share needs two reads a moment apart: one sample as the command bar opens, for its chip, and
+//! Windows answers too. A share needs two reads a moment apart: one sample once a line in the command bar asks for it, for its chip, and
 //! while the gauges panel is open, a sample a second on a thread of its own, which ends as the panel closes. Nothing
 //! runs at rest. A graphics engine's use is the count Windows keeps of the time it ran, so a laptop's sleeping second
 //! card isn't asked anything. What it reads goes to the page and nowhere else: nothing is logged or stored.

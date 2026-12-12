@@ -42,7 +42,7 @@ None of it needs admin rights.
 
 ## In the command bar
 
-- **The usage**: `cpu` or `processor`, `gpu`, `ram` or `memory`, `disk`, `network`, each for its own part, such as `GPU 37 %`. `perf`, `performance`, `usage` or `system` give the processor and the memory: `CPU 12 % · Memory 9.8 / 32 GB`. From four letters, their start works too: `proc`, `netw`. In French: `processeur`, `carte graphique`, `mémoire`, `disque`, `réseau`, `performances`, `utilisation` or `système`. The chip reads the usage once, as the bar opens. Enter opens the panel, where it's live.
+- **The usage**: `cpu` or `processor`, `gpu`, `ram` or `memory`, `disk`, `network`, each for its own part, such as `GPU 37 %`. `perf`, `performance`, `usage` or `system` give the processor and the memory: `CPU 12 % · Memory 9.8 / 32 GB`. From four letters, their start works too: `proc`, `netw`. In French: `processeur`, `carte graphique`, `mémoire`, `disque`, `réseau`, `performances`, `utilisation` or `système`. The chip reads the usage once, as you type one of these words. Enter opens the panel, where it's live.
 - **The temperatures**: `temperature`, `temperatures`, `temp` or `heat`, or just `tem` or `hea`, or in French `température`, `temps` or `chaleur`. The chip is the answer: `GPU 57 °C · SSD 54 °C`. Enter opens the panel. When nothing can be read, the chip says "No temperature to read on this PC" and Enter does nothing.
 
 ## Limits
@@ -57,4 +57,4 @@ None of it needs admin rights.
 
 ## Privacy
 
-The usage and the temperatures come from Windows and from the drives themselves, and stay on your PC. The usage is read only as the command bar opens and while the panel is open. Nothing is logged, stored or sent. Your settings keep only whether the warning is on and the limit you picked.
+The usage and the temperatures come from Windows and from the drives themselves, and stay on your PC. The usage is read only when you type one of its words in the command bar, and while the panel is open. Nothing is logged, stored or sent. Your settings keep only whether the warning is on and the limit you picked.
