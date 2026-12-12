@@ -1,19 +1,101 @@
-//! The island's window: kept at the top center of the primary screen, letting clicks through everywhere but the
-//! shapes the page draws, closing the open panel on Esc, a click elsewhere or a change of app, and telling the page
-//! when a window is dragged, so the island tucks out of Snap layouts' way.
+//! The island's window: kept at the top center of the screen the settings pick, the main one by default, letting
+//! clicks through everywhere but the shapes the page draws, closing the open panel on Esc, a click elsewhere or a
+//! change of app, and telling the page when a window is dragged, so the island tucks out of Snap layouts' way. It
+//! moves to another screen while hidden, and keeps out of screen shares when the settings ask.
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 
 use crate::fullscreen::{self, Presence};
+use crate::{settings, tray};
 
 /// Poll ticks between the island starting to slide up and its window hiding. The content leaves, then the
 /// island slides up (`FULLSCREEN` in src/lib/motion.ts): about 550 ms in all.
 const HIDE_AFTER: u32 = 20;
+/// Poll ticks after the window hides, at most, for a move to another screen to land: Windows gives the window the new
+/// screen's scale in between, which resizes it.
+const LAND: u32 = 10;
+
+/// A screen the island can sit on. Mirrored as `Screen` in src/lib/settings.ts.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct Screen {
+    /// Windows' path for the monitor, as `\\?\DISPLAY#BOE0B81#4&7f7fffe&0&UID8388688#{…}`: what the settings keep.
+    pub id: String,
+    /// The monitor's own name, as Windows' display settings show it, or empty when it gives none.
+    pub name: String,
+    pub main: bool,
+    /// Left, top, right, bottom, in physical pixels.
+    pub bounds: [i32; 4],
+    /// Its work area, without the taskbar, the same way: the settings' map draws the taskbar in the gap.
+    pub work: [i32; 4],
+    #[serde(skip)]
+    pub dpi: u32,
+    /// Its `HMONITOR`, which Windows gives anew when the screens change.
+    #[serde(skip)]
+    pub monitor: usize,
+}
+
+/// The model code in a monitor's path, `BOE0B81` in `\\?\DISPLAY#BOE0B81#…`.
+fn model(id: &str) -> Option<&str> {
+    id.split('#').nth(1).filter(|code| !code.is_empty())
+}
+
+/// The screen `id` names: the one with that path, or else the only one of the same model, since a switch of graphics
+/// card can give the same screen a new path.
+pub fn chosen<'a>(screens: &'a [Screen], id: Option<&str>) -> Option<&'a Screen> {
+    let id = id?;
+    screens.iter().find(|s| s.id == id).or_else(|| {
+        let code = model(id)?;
+        let mut same = screens.iter().filter(|s| model(&s.id) == Some(code));
+        let one = same.next()?;
+        same.next().is_none().then_some(one)
+    })
+}
+
+/// The screen the island sits on: the one `id` names while it is there, else the main one.
+pub fn pick<'a>(screens: &'a [Screen], id: Option<&str>) -> Option<&'a Screen> {
+    chosen(screens, id)
+        .or_else(|| screens.iter().find(|s| s.main))
+        .or(screens.first())
+}
+
+/// Set by the settings when another screen is picked, read by the poll at its next tick.
+static REPICK: AtomicBool = AtomicBool::new(false);
+
+/// Moves the island to the screen the settings now pick, from the poll's next tick.
+pub fn repick() {
+    REPICK.store(true, Ordering::Relaxed);
+}
+
+/// Whether a move to another screen, `since` ticks after the island started to slide up, shows the window again: once
+/// it hid, and `placed` says place() found it in place, or the wait ran out.
+fn lands(since: u32, placed: bool) -> bool {
+    since > HIDE_AFTER && (placed || since >= HIDE_AFTER + LAND)
+}
+
+/// Keeps the island out of screen shares, recordings and screenshots while `hidden`, and always when the settings
+/// ask. The clipboard history's list and the capture hide it for a while: as they end, the setting holds again.
+#[cfg(windows)]
+pub fn exclude(window: &WebviewWindow, hidden: bool) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE, WDA_NONE,
+    };
+    let affinity = if hidden || settings::get(window.app_handle()).unshared {
+        WDA_EXCLUDEFROMCAPTURE
+    } else {
+        WDA_NONE
+    };
+    if let Ok(hwnd) = window.hwnd() {
+        unsafe { SetWindowDisplayAffinity(hwnd.0, affinity) };
+    }
+}
+
+#[cfg(not(windows))]
+pub fn exclude(_: &WebviewWindow, _: bool) {}
 
 /// Bounds in CSS pixels, relative to the window: the island, and the bubble and the privacy tag when they show.
 /// Mirrored in `src/lib/shapes.ts`.
@@ -207,10 +289,11 @@ fn foreground() -> usize {
     0
 }
 
-/// The window's width, and the cursor from its top-left corner, in physical pixels. Plain Win32 calls from the
-/// poll's thread: Tauri's getters make the same ones, but each after a round trip to the main thread.
+/// The window's rectangle as left, top and width, and the cursor from its top-left corner, in physical pixels. Plain
+/// Win32 calls from the poll's thread: Tauri's getters make the same ones, but each after a round trip to the main
+/// thread.
 #[cfg(windows)]
-fn window_and_cursor(window: usize) -> Option<(i32, i32, i32)> {
+fn window_and_cursor(window: usize) -> Option<([i32; 3], i32, i32)> {
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
 
@@ -225,87 +308,242 @@ fn window_and_cursor(window: usize) -> Option<(i32, i32, i32)> {
     let read =
         unsafe { GetCursorPos(&mut cursor) != 0 && GetWindowRect(window as HWND, &mut rect) != 0 };
     read.then_some((
-        rect.right - rect.left,
+        [rect.left, rect.top, rect.right - rect.left],
         cursor.x - rect.left,
         cursor.y - rect.top,
     ))
 }
 
 #[cfg(not(windows))]
-fn window_and_cursor(_: usize) -> Option<(i32, i32, i32)> {
+fn window_and_cursor(_: usize) -> Option<([i32; 3], i32, i32)> {
     None
 }
 
-/// The primary screen's size in physical pixels, read from the poll's thread.
+/// The island's screen, as an `HMONITOR`, and its size in physical pixels: the screen under the window's top center,
+/// where the island is, even when a screen narrower than the window leaves most of it on a neighbour.
 #[cfg(windows)]
-fn screen() -> (i32, i32) {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
-    // SAFETY: no pointer and no handle; a failed read returns 0.
-    unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) }
-}
-
-#[cfg(not(windows))]
-fn screen() -> (i32, i32) {
-    (0, 0)
-}
-
-/// What `place` reads: the primary screen's work area, the window's rectangle and client area, and its DPI.
-type Placement = ([i32; 4], [i32; 4], [i32; 4], u32);
-
-/// The same values as `place` reads, but with plain Win32 calls from the poll's thread: each of Tauri's getters waits
-/// for the main thread to answer.
-#[cfg(windows)]
-fn placement(window: usize) -> Option<Placement> {
+pub fn screen(window: usize) -> (usize, (i32, i32)) {
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint,
+        GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
     };
-    use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect};
-
-    let sides = |r: RECT| [r.left, r.top, r.right, r.bottom];
-    // SAFETY: each call writes only to a local, and a window or a screen that went away makes them fail rather than
-    // misread.
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetWindowRect;
+    // SAFETY: each call writes only to a local. A window that went away reads as the main screen's corner, and a
+    // screen that went away gives a size of 0.
     unsafe {
+        let mut rect: RECT = std::mem::zeroed();
+        GetWindowRect(window as HWND, &mut rect);
+        let top = POINT {
+            x: rect.left + (rect.right - rect.left) / 2,
+            y: rect.top,
+        };
+        let monitor = MonitorFromPoint(top, MONITOR_DEFAULTTONEAREST);
         let mut info = MONITORINFO {
             cbSize: size_of::<MONITORINFO>() as u32,
             ..std::mem::zeroed()
         };
-        let (mut outer, mut inner): (RECT, RECT) = (std::mem::zeroed(), std::mem::zeroed());
-        let primary = MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY);
-        let read = GetMonitorInfoW(primary, &mut info) != 0
-            && GetWindowRect(window as HWND, &mut outer) != 0
-            && GetClientRect(window as HWND, &mut inner) != 0;
-        let dpi = GetDpiForWindow(window as HWND);
-        (read && dpi != 0).then(|| (sides(info.rcWork), sides(outer), sides(inner), dpi))
+        GetMonitorInfoW(monitor, &mut info);
+        let r = info.rcMonitor;
+        (monitor as usize, (r.right - r.left, r.bottom - r.top))
     }
 }
 
 #[cfg(not(windows))]
-fn placement(_: usize) -> Option<Placement> {
+pub fn screen(_: usize) -> (usize, (i32, i32)) {
+    (0, (0, 0))
+}
+
+/// Whether the cursor is on the island's screen.
+#[cfg(windows)]
+fn cursor_on(window: usize) -> bool {
+    use windows_sys::Win32::Foundation::POINT;
+    use windows_sys::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromPoint};
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
+    let mut cursor = POINT { x: 0, y: 0 };
+    // SAFETY: the call writes only to a local.
+    unsafe {
+        GetCursorPos(&mut cursor) != 0
+            && MonitorFromPoint(cursor, MONITOR_DEFAULTTONULL) as usize == screen(window).0
+    }
+}
+
+#[cfg(not(windows))]
+fn cursor_on(_: usize) -> bool {
+    true
+}
+
+/// Every screen, with the names Windows gives them, in its order. Empty when it can't tell: the island stays put.
+#[cfg(windows)]
+pub fn screens() -> Vec<Screen> {
+    use windows_sys::Win32::Devices::Display::{
+        DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
+        DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
+        DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes,
+        QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
+    };
+    use windows_sys::Win32::Foundation::{LPARAM, RECT};
+    use windows_sys::Win32::Graphics::Gdi::{
+        EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW,
+    };
+    use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+    use windows_sys::Win32::UI::WindowsAndMessaging::MONITORINFOF_PRIMARY;
+    use windows_sys::core::BOOL;
+
+    fn text(wide: &[u16]) -> String {
+        let end = wide.iter().position(|&c| c == 0).unwrap_or(wide.len());
+        String::from_utf16_lossy(&wide[..end])
+    }
+
+    unsafe extern "system" fn each(monitor: HMONITOR, _: HDC, _: *mut RECT, list: LPARAM) -> BOOL {
+        // SAFETY: `list` is the Vec below, which EnumDisplayMonitors lends to this callback on the same thread, one
+        // call at a time, and only until it returns.
+        unsafe { (*(list as *mut Vec<HMONITOR>)).push(monitor) };
+        1
+    }
+
+    // Each screen's GDI name, as `\\.\DISPLAY1`, with its path and its own name, from Windows' display paths.
+    let mut named = Vec::new();
+    let (mut paths, mut modes) = (0u32, 0u32);
+    // SAFETY: each call writes only to locals sized from the counts Windows gave, and to the two structs, whose
+    // header says their size. A failed call leaves the names out.
+    unsafe {
+        if GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut paths, &mut modes) == 0 {
+            let mut path: Vec<DISPLAYCONFIG_PATH_INFO> =
+                (0..paths).map(|_| std::mem::zeroed()).collect();
+            let mut mode: Vec<DISPLAYCONFIG_MODE_INFO> =
+                (0..modes).map(|_| std::mem::zeroed()).collect();
+            if QueryDisplayConfig(
+                QDC_ONLY_ACTIVE_PATHS,
+                &mut paths,
+                path.as_mut_ptr(),
+                &mut modes,
+                mode.as_mut_ptr(),
+                std::ptr::null_mut(),
+            ) == 0
+            {
+                path.truncate(paths as usize);
+                for p in &path {
+                    let mut source: DISPLAYCONFIG_SOURCE_DEVICE_NAME = std::mem::zeroed();
+                    source.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
+                    source.header.size = size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32;
+                    source.header.adapterId = p.sourceInfo.adapterId;
+                    source.header.id = p.sourceInfo.id;
+                    let mut target: DISPLAYCONFIG_TARGET_DEVICE_NAME = std::mem::zeroed();
+                    target.header.r#type = DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME;
+                    target.header.size = size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32;
+                    target.header.adapterId = p.targetInfo.adapterId;
+                    target.header.id = p.targetInfo.id;
+                    if DisplayConfigGetDeviceInfo((&raw mut source).cast()) == 0
+                        && DisplayConfigGetDeviceInfo((&raw mut target).cast()) == 0
+                    {
+                        named.push((
+                            text(&source.viewGdiDeviceName),
+                            text(&target.monitorDevicePath),
+                            text(&target.monitorFriendlyDeviceName),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
+    let mut monitors: Vec<HMONITOR> = Vec::new();
+    // SAFETY: the callback only pushes to `monitors`, which outlives the call.
+    unsafe {
+        EnumDisplayMonitors(
+            std::ptr::null_mut(),
+            std::ptr::null(),
+            Some(each),
+            (&raw mut monitors) as LPARAM,
+        )
+    };
+    let sides = |r: RECT| [r.left, r.top, r.right, r.bottom];
+    monitors
+        .into_iter()
+        .filter_map(|monitor| {
+            // SAFETY: each call writes only to a local, whose size it is told; a screen that went away fails.
+            unsafe {
+                let mut info: MONITORINFOEXW = std::mem::zeroed();
+                info.monitorInfo.cbSize = size_of::<MONITORINFOEXW>() as u32;
+                let (mut dpi, mut unused) = (0u32, 0u32);
+                if GetMonitorInfoW(monitor, (&raw mut info).cast()) == 0
+                    || GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi, &mut unused) != 0
+                {
+                    return None;
+                }
+                let device = text(&info.szDevice);
+                let (id, name) = named
+                    .iter()
+                    .find(|(gdi, ..)| *gdi == device)
+                    .map(|(_, id, name)| (id.clone(), name.clone()))
+                    .unwrap_or_default();
+                Some(Screen {
+                    id,
+                    name,
+                    main: info.monitorInfo.dwFlags & MONITORINFOF_PRIMARY != 0,
+                    bounds: sides(info.monitorInfo.rcMonitor),
+                    work: sides(info.monitorInfo.rcWork),
+                    dpi,
+                    monitor: monitor as usize,
+                })
+            }
+        })
+        .collect()
+}
+
+#[cfg(not(windows))]
+pub fn screens() -> Vec<Screen> {
+    Vec::new()
+}
+
+/// What `place` reads: the screen's work area and DPI, the window's rectangle and client area, and its DPI.
+type Placement = ([i32; 4], u32, [i32; 4], [i32; 4], u32);
+
+/// The same values as `place` reads, but with plain Win32 calls from the poll's thread: each of Tauri's getters waits
+/// for the main thread to answer.
+#[cfg(windows)]
+fn placement(window: usize, screen: &Screen) -> Option<Placement> {
+    use windows_sys::Win32::Foundation::{HWND, RECT};
+    use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetClientRect, GetWindowRect};
+
+    let sides = |r: RECT| [r.left, r.top, r.right, r.bottom];
+    // SAFETY: each call writes only to a local, and a window that went away makes them fail rather than misread.
+    unsafe {
+        let (mut outer, mut inner): (RECT, RECT) = (std::mem::zeroed(), std::mem::zeroed());
+        let read = GetWindowRect(window as HWND, &mut outer) != 0
+            && GetClientRect(window as HWND, &mut inner) != 0;
+        let dpi = GetDpiForWindow(window as HWND);
+        (read && dpi != 0).then(|| (screen.work, screen.dpi, sides(outer), sides(inner), dpi))
+    }
+}
+
+#[cfg(not(windows))]
+fn placement(_: usize, _: &Screen) -> Option<Placement> {
     None
 }
 
-/// The wait, after the island comes back, for the primary screen's size from before the hide: a game's resolution
-/// can come back a moment after the game leaves the front.
+/// The wait, after the island comes back, for its screen's size from before the hide: a game's resolution can come
+/// back a moment after the game leaves the front.
 struct Settle {
     /// Ticks left to wait.
     left: u32,
-    /// The primary screen's size to come back to.
+    /// The screen's size to come back to.
     before: (i32, i32),
 }
 
 impl Settle {
     /// One tick while the island shows, with the screen's size `now`: whether the poll moves the window. While
-    /// waiting, only once the screen is back. Otherwise on a new window width, which a new scale brings, and once a
-    /// second. The size to come back to is taken only when the presence check ran, and never while waiting: a game
-    /// that changes the resolution after it comes to the front stays unseen until the next check.
-    fn step(&mut self, now: (i32, i32), checked: bool, width_changed: bool, second: bool) -> bool {
+    /// waiting, only once the screen is back. Otherwise once the window `moved` or changed size, as a new scale or a
+    /// screen that goes does, and once a second. The size to come back to is taken only when the presence check ran,
+    /// and never while waiting: a game that changes the resolution after it comes to the front stays unseen until the
+    /// next check.
+    fn step(&mut self, now: (i32, i32), checked: bool, moved: bool, second: bool) -> bool {
         if self.left == 0 {
             if checked {
                 self.before = now;
             }
-            return width_changed || second;
+            return moved || second;
         }
         if now == self.before {
             self.left = 0;
@@ -328,14 +566,13 @@ pub fn top_center(area_x: i32, area_y: i32, area_width: u32, width: u32) -> (i32
     (area_x + offset as i32, area_y)
 }
 
-/// Gives the window back its size and moves it to the top center of the primary screen's work area, if it isn't
-/// there yet, and says whether it already was. Callers don't run it while `fullscreen::set_visible` keeps it hidden:
-/// during a game, the work area is the game's resolution, and the window would come back off center.
-pub fn place(window: &WebviewWindow) -> tauri::Result<bool> {
-    let Some(monitor) = window.primary_monitor()? else {
-        return Ok(false);
-    };
+/// Gives the window its size on `screen` and moves it to the top center of that screen's work area, in physical pixels,
+/// if it isn't there yet, and says whether it already was. The size comes from the screen's scale, which the window's
+/// own takes until Windows moves it over. Callers don't run it while `fullscreen::set_visible` keeps it hidden for a
+/// game: during one, the work area is the game's resolution, and the window would come back off center.
+pub fn place(window: &WebviewWindow, screen: &Screen) -> tauri::Result<bool> {
     let mut was = true;
+    let mut width = window.outer_size()?.width;
     // Windows 10 keeps the old pixel size across a change of scale when windows don't draw while dragged.
     if let Some(config) = window
         .config()
@@ -345,19 +582,15 @@ pub fn place(window: &WebviewWindow) -> tauri::Result<bool> {
         .find(|w| w.label == window.label())
     {
         let size = LogicalSize::new(config.width, config.height)
-            .to_physical::<u32>(window.scale_factor()?);
+            .to_physical::<u32>(f64::from(screen.dpi) / 96.0);
         if window.inner_size()? != size {
             window.set_size(size)?;
+            width = size.width;
             was = false;
         }
     }
-    let area = monitor.work_area();
-    let (x, y) = top_center(
-        area.position.x,
-        area.position.y,
-        area.size.width,
-        window.outer_size()?.width,
-    );
+    let [left, top, right, _] = screen.work;
+    let (x, y) = top_center(left, top, (right - left).max(0) as u32, width);
     if window.outer_position()? != PhysicalPosition::new(x, y) {
         window.set_position(PhysicalPosition::new(x, y))?;
         was = false;
@@ -368,7 +601,8 @@ pub fn place(window: &WebviewWindow) -> tauri::Result<bool> {
 /// Lets clicks and drags through everywhere except over the island, tells the frontend when the cursor
 /// enters it, with the hover time to wait, or leaves it, when the open panel should close, when a window is
 /// dragged, and of a click elsewhere while the island waits to tuck itself, keeps the window in place when the
-/// resolution, the scale or the taskbar changes, and hides it while something is fullscreen.
+/// resolution, the scale or the taskbar changes, moves it to the screen the settings pick, the tray icon's scale
+/// with the main screen's, and hides it while something is fullscreen.
 // shortcut: polls the cursor 30 times a second, so a press is judged where the cursor is at the next tick, and the
 // first touch or pen tap on the island reaches the app underneath. A window region built from the rects would decide
 // on the press itself: switch when touch matters or profiling shows a cost.
@@ -384,12 +618,15 @@ pub fn follow_cursor(
         let hwnd = window.hwnd().map_or(0, |hwnd| hwnd.0 as usize);
         #[cfg(not(windows))]
         let hwnd = 0;
-        let mut width = 0;
+        let mut rect = [0; 3];
         let mut scale = 1.0;
         let mut settle = Settle {
             left: 0,
-            before: screen(),
+            before: screen(hwnd).1,
         };
+        // The screens last read, and the one the island goes on.
+        let mut known = Vec::new();
+        let mut target: Option<Screen> = None;
         // What place() last found in place.
         let mut placed = None;
         let mut over = None;
@@ -400,12 +637,18 @@ pub fn follow_cursor(
         // Going, the island slides up off the screen and then the window hides. Coming back, the window
         // shows first and then the island drops down.
         let mut hide_at = None;
+        // The tick a move to another screen began, while it lasts: the same slide up, then the drop on the new one.
+        let mut hop: Option<u32> = None;
         // The command bar brings the island itself to the front: that change of app is not one that closes it.
         let own = hwnd;
         fullscreen::wakes_me();
         loop {
             // The poll rests until the next check, unless a change of app or the screen coming back on wakes it first.
-            let resting = rests(presence, hide_at.is_some(), fullscreen::dark());
+            let resting = rests(
+                presence,
+                hide_at.is_some() || hop.is_some(),
+                fullscreen::dark(),
+            );
             if resting {
                 std::thread::park_timeout(Duration::from_secs(1));
             } else {
@@ -415,6 +658,22 @@ pub fn follow_cursor(
             if hide_at == Some(tick) {
                 hide_at = None;
                 let _ = fullscreen::set_visible(&window, false);
+            }
+            if let Some(start) = hop {
+                let since = tick.wrapping_sub(start);
+                if since >= HIDE_AFTER {
+                    if since == HIDE_AFTER {
+                        let _ = fullscreen::set_visible(&window, false);
+                    }
+                    let placed = target
+                        .as_ref()
+                        .is_none_or(|screen| place(&window, screen).unwrap_or(false));
+                    if lands(since, placed) {
+                        hop = None;
+                        let _ = fullscreen::set_visible(&window, true);
+                        let _ = app.emit("island://presence", presence);
+                    }
+                }
             }
             let second = tick.is_multiple_of(30);
             // F11 and in-page fullscreen keep the same window in front: the once-a-second check catches them.
@@ -432,7 +691,13 @@ pub fn follow_cursor(
                         if hides {
                             // The app gets every click from now on, even one where the island was.
                             let _ = window.set_ignore_cursor_events(true);
-                            hide_at = Some(tick.wrapping_add(HIDE_AFTER));
+                            // A move to another screen already slid the island up: its window hides when it would
+                            // have, or stays hidden where it is.
+                            hide_at = match hop.take() {
+                                Some(start) => (tick.wrapping_sub(start) < HIDE_AFTER)
+                                    .then(|| start.wrapping_add(HIDE_AFTER)),
+                                None => Some(tick.wrapping_add(HIDE_AFTER)),
+                            };
                         } else if hide_at.take().is_none() {
                             // Back after the window hid, rather than before. Placed below, once the screen is back.
                             let _ = fullscreen::set_visible(&window, true);
@@ -442,34 +707,68 @@ pub fn follow_cursor(
                     if let Ok(mut current) = app.state::<IslandPresence>().0.lock() {
                         *current = now;
                     }
-                    let _ = app.emit("island://presence", now);
+                    // A move under way tells the page once it lands.
+                    if hop.is_none() {
+                        let _ = app.emit("island://presence", now);
+                    }
                     presence = now;
                 }
             }
-            if presence == Presence::Hidden {
+            if presence == Presence::Hidden || hop.is_some() {
                 continue;
             }
-            let Some((now_width, x, y)) = window_and_cursor(hwnd) else {
+            let Some((now_rect, x, y)) = window_and_cursor(hwnd) else {
                 continue;
             };
-            // Windows resizes the window for a new scale: center it again at once, not at the next second.
-            let width_changed = now_width != width;
-            if width_changed {
-                width = now_width;
+            // Windows resizes the window for a new scale, and moves it off a screen that goes: center it again at
+            // once, not at the next second.
+            let moved = now_rect != rect;
+            if now_rect[2] != rect[2] {
                 // shortcut: where Windows keeps the old pixel width on a new scale (Windows 10, no contents while
                 // dragging), the hit test uses the old scale until the once-a-second place() resizes the window.
                 // Read the scale every second too if that shows.
                 scale = window.scale_factor().unwrap_or(scale);
             }
-            if settle.step(screen(), checked, width_changed, second) {
+            rect = now_rect;
+            let (monitor, size) = screen(hwnd);
+            if second || moved || REPICK.swap(false, Ordering::Relaxed) {
+                let now = screens();
+                if now != known {
+                    // The settings window lists them again.
+                    let _ = app.emit("island://screens", ());
+                    known = now;
+                }
+                if let Some(main) = known.iter().find(|s| s.main) {
+                    tray::rescale(&app, main.dpi);
+                }
+                target = pick(&known, settings::get(&app).screen.as_deref()).cloned();
+                // On another screen, the island slides up, its window moves while hidden, and the island drops.
+                if target.as_ref().is_some_and(|s| s.monitor != monitor) {
+                    hop = Some(tick);
+                    app.state::<IslandExpanded>()
+                        .0
+                        .store(false, Ordering::Relaxed);
+                    over = None;
+                    placed = None;
+                    let _ = window.set_ignore_cursor_events(true);
+                    let _ = app.emit("island://presence", Presence::Hidden);
+                    continue;
+                }
+            }
+            if settle.step(size, checked, moved, second)
+                && let Some(screen) = target.as_ref().filter(|s| s.monitor == monitor)
+            {
                 // place() waits on the main thread for each value it reads: it runs only once one of them changed.
-                let now = placement(hwnd);
+                let now = placement(hwnd, screen);
                 if now.is_none() || now != placed {
-                    let was = place(&window).unwrap_or(false);
+                    let was = place(&window, screen).unwrap_or(false);
                     placed = now.filter(|_| was);
                 }
             }
-            if let Some(moving) = moves.step(fullscreen::moving(), (x, y), drag()) {
+            // A window dragged on another screen leaves the island alone.
+            if let Some(moving) =
+                moves.step(fullscreen::moving() && cursor_on(hwnd), (x, y), drag())
+            {
                 let _ = app.emit("island://moving", moving);
             }
             let (x, y) = (f64::from(x) / scale, f64::from(y) / scale);
@@ -691,6 +990,78 @@ mod tests {
     fn the_poll_keeps_its_pace_while_the_island_slides_up() {
         assert!(!rests(Presence::Hidden, true, false));
         assert!(!rests(Presence::Hidden, true, true));
+    }
+
+    const GUID: &str = "{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}";
+
+    fn shown(model: &str, instance: &str, main: bool) -> Screen {
+        Screen {
+            id: format!(r"\\?\DISPLAY#{model}#{instance}#{GUID}"),
+            main,
+            ..Screen::default()
+        }
+    }
+
+    #[test]
+    fn follows_the_main_screen_until_one_is_chosen() {
+        let screens = [
+            shown("DEL41A8", "5&1&0&UID4352", false),
+            shown("BOE0B81", "4&7f7fffe&0&UID8388688", true),
+        ];
+        assert_eq!(pick(&screens, None), Some(&screens[1]));
+        assert_eq!(pick(&screens, Some(&screens[0].id)), Some(&screens[0]));
+        assert_eq!(chosen(&screens, None), None);
+    }
+
+    #[test]
+    fn a_chosen_screen_unplugged_falls_back_to_the_main_one_and_stays_chosen() {
+        let screens = [shown("BOE0B81", "4&7f7fffe&0&UID8388688", true)];
+        let gone = shown("DEL41A8", "5&1&0&UID4352", false).id;
+        assert_eq!(chosen(&screens, Some(&gone)), None);
+        assert_eq!(pick(&screens, Some(&gone)), Some(&screens[0]));
+    }
+
+    #[test]
+    fn the_same_screen_on_another_graphics_card_is_still_the_one_chosen() {
+        // This PC's panel has one path on its Intel GPU and another on its NVIDIA one.
+        let screens = [
+            shown("BOE0B81", "5&441b526&0&UID4357", false),
+            shown("DEL41A8", "5&1&0&UID4352", true),
+        ];
+        let before = shown("BOE0B81", "4&7f7fffe&0&UID8388688", false).id;
+        assert_eq!(pick(&screens, Some(&before)), Some(&screens[0]));
+    }
+
+    #[test]
+    fn two_screens_of_the_same_model_are_told_apart_by_their_path_only() {
+        let screens = [
+            shown("DEL41A8", "5&1&0&UID4352", true),
+            shown("DEL41A8", "5&1&0&UID4353", false),
+        ];
+        assert_eq!(pick(&screens, Some(&screens[1].id)), Some(&screens[1]));
+        let other = shown("DEL41A8", "4&9&0&UID1", false).id;
+        assert_eq!(pick(&screens, Some(&other)), Some(&screens[0]));
+    }
+
+    #[test]
+    fn without_a_main_screen_or_a_path_it_takes_the_first_one() {
+        let screens = [shown("DEL41A8", "5&1&0&UID4352", false), Screen::default()];
+        assert_eq!(pick(&screens, None), Some(&screens[0]));
+        assert_eq!(pick(&screens, Some("garbage")), Some(&screens[0]));
+        assert_eq!(pick(&[], None), None);
+        assert_eq!(model(""), None);
+    }
+
+    #[test]
+    fn a_move_to_another_screen_lands_once_the_window_is_in_place() {
+        // Sliding up, the window stays.
+        assert!(!lands(0, true));
+        // It hides and moves, and Windows gives it the new scale before the next tick.
+        assert!(!lands(HIDE_AFTER, true));
+        assert!(!lands(HIDE_AFTER + 1, false));
+        assert!(lands(HIDE_AFTER + 2, true));
+        // A screen that never takes it shows it all the same.
+        assert!(lands(HIDE_AFTER + LAND, false));
     }
 
     #[test]

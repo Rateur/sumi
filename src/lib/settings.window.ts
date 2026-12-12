@@ -1,9 +1,72 @@
-/** The settings window's words, its rail's glyphs, and the shortcut a key press records. Only the window loads it. */
+/**
+ * The settings window's words, its rail's glyphs, the shortcut a key press records, and how the screen card names the
+ * screens and draws their map. Only the window loads it.
+ */
 
 import { GLYPHS as ITEMS } from './clipboard'
 import type { Lang } from './intent'
-import { SLIDERS } from './settings'
+import { SLIDERS, type Screen } from './settings'
 import { DRAWINGS } from './weather'
+
+/** Where a screen is beside the main one: along the axis its centre is farther from the main one's. */
+export function side(screen: Screen, main: Screen): 'left' | 'right' | 'upper' | 'lower' {
+  const centre = ([left, top, right, bottom]: Screen['bounds']) => [(left + right) / 2, (top + bottom) / 2]
+  const [[x, y], [mx, my]] = [centre(screen.bounds), centre(main.bounds)]
+  if (Math.abs(x - mx) >= Math.abs(y - my)) return x < mx ? 'left' : 'right'
+  return y < my ? 'upper' : 'lower'
+}
+
+/** A screen as the card names it: the main one as such, another by its own name or else by where it is, then its size. */
+export function screenName(screen: Screen, screens: readonly Screen[], lang: Lang): string {
+  const words = WORDS[lang].screens
+  const main = screens.find((s) => s.main) ?? screens[0]
+  const [left, top, right, bottom] = screen.bounds
+  const name = screen === main ? words.main : screen.name || words[side(screen, main)]
+  return `${name}, ${right - left} × ${bottom - top}`
+}
+
+/**
+ * The screen card: the line it says, whether it offers the screens, the one it checks and the one the island is on,
+ * from every screen, the path the settings keep (`picked`) and the screen it names now (`chosen`). Following the main
+ * screen checks it. A chosen screen that's missing checks none, still offers the others, and leaves the island on the
+ * main one, as `pick` in island.rs does.
+ */
+export function screenCard(screens: readonly Screen[], picked: string | null, chosen: string | null) {
+  const missing = picked !== null && chosen === null
+  const line = missing ? 'missing' : screens.length < 2 ? 'one' : picked ? 'picked' : 'follows'
+  const island = chosen ?? (screens.find((s) => s.main) ?? screens[0])?.id ?? ''
+  return { line, offers: missing || screens.length > 1, checked: missing ? '' : island, island } as const
+}
+
+/** Half the map's gap between neighbours, and its smallest side, for the target size. */
+const INSET = 2
+const SMALLEST = 24
+
+/**
+ * The screen card's map: each screen where Windows arranges it, scaled to fit `width` × `height` px and centred, inset
+ * so neighbours show a gap, and never under 24 px a side. `band` is the edge its work area leaves to the taskbar, none
+ * when the taskbar hides itself, and `pill` how far across the screen the island's top centre is, from 0 to 1.
+ */
+export function screenMap(screens: readonly Screen[], width: number, height: number) {
+  const [left, top] = [0, 1].map((i) => Math.min(...screens.map((s) => s.bounds[i])))
+  const [right, bottom] = [2, 3].map((i) => Math.max(...screens.map((s) => s.bounds[i])))
+  const scale = Math.min(width / (right - left), height / (bottom - top))
+  const [x0, y0] = [(width - (right - left) * scale) / 2, (height - (bottom - top) * scale) / 2]
+  return screens.map(({ id, main, bounds: [l, t, r, b], work: [wl, wt, wr, wb] }) => {
+    const w = Math.max((r - l) * scale - 2 * INSET, SMALLEST)
+    const h = Math.max((b - t) * scale - 2 * INSET, SMALLEST)
+    return {
+      id,
+      main,
+      x: Math.round(x0 + ((l + r) / 2 - left) * scale - w / 2),
+      y: Math.round(y0 + ((t + b) / 2 - top) * scale - h / 2),
+      w: Math.round(w),
+      h: Math.round(h),
+      band: wb < b ? 'bottom' : wt > t ? 'top' : wl > l ? 'left' : wr < r ? 'right' : null,
+      pill: ((wl + wr) / 2 - l) / (r - l),
+    }
+  })
+}
 
 const MODIFIERS = new Set(['Control', 'Alt', 'AltGraph', 'Shift', 'Meta', 'OS'])
 
@@ -57,6 +120,23 @@ export const WORDS = {
     startup: 'Start with Windows',
     language: 'Language',
     languages: { system: 'System', en: 'English', fr: 'Français' },
+    screen: 'Screen',
+    mapMain: 'Main',
+    screens: {
+      main: 'Main screen',
+      left: 'Left screen',
+      right: 'Right screen',
+      upper: 'Upper screen',
+      lower: 'Lower screen',
+    },
+    lines: {
+      follows: 'The island follows your main screen.',
+      picked: 'When this screen is unplugged, the island moves to the main screen. The island comes back with this screen.',
+      missing: 'The screen you chose isn’t connected. Until it is, the island is on the main screen.',
+      one: 'Plug in a second screen to choose where the island sits.',
+    },
+    unshared: 'Hide from screen sharing',
+    unsharedFor: 'Keeps the island out of screen shares, recordings and screenshots.',
     atRestTitle: 'At rest',
     atRest: 'After 10 s at rest, the island stays or tucks itself into a line at the top of the screen.',
     chosen: { music: 'Music', timer: 'Running timer', time: 'Time' },
@@ -118,6 +198,23 @@ export const WORDS = {
     startup: 'Lancer avec Windows',
     language: 'Langue',
     languages: { system: 'Système', en: 'English', fr: 'Français' },
+    screen: 'Écran',
+    mapMain: 'Principal',
+    screens: {
+      main: 'Écran principal',
+      left: 'Écran de gauche',
+      right: 'Écran de droite',
+      upper: 'Écran du haut',
+      lower: 'Écran du bas',
+    },
+    lines: {
+      follows: 'L’île suit votre écran principal.',
+      picked: 'Quand cet écran est débranché, l’île passe sur l’écran principal. L’île revient dès qu’il est rebranché.',
+      missing: 'L’écran choisi n’est pas branché. En attendant, l’île est sur l’écran principal.',
+      one: 'Branchez un second écran pour choisir où se trouve l’île.',
+    },
+    unshared: 'Masquer lors du partage d’écran',
+    unsharedFor: 'L’île n’apparaît ni dans les partages d’écran, ni dans les enregistrements, ni sur les captures d’écran.',
     atRestTitle: 'Au repos',
     atRest: 'Après 10 s au repos, l’île reste visible ou se range en un trait en haut de l’écran.',
     chosen: { music: 'Musique', timer: 'Minuteur en cours', time: 'Heure' },

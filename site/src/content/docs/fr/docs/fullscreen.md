@@ -3,14 +3,14 @@ title: Plein écran
 description: L'île disparaît pendant les jeux, les vidéos et les diaporamas.
 ---
 
-Quand un jeu, une vidéo ou un diaporama occupe tout votre écran principal, l'île remonte hors de l'écran et sa fenêtre se masque. Quand l'app quitte le plein écran, l'île redescend. Elle ne prend jamais le focus.
+Quand un jeu, une vidéo ou un diaporama occupe tout l'écran de l'île, l'île remonte hors de l'écran et sa fenêtre se masque. Quand l'app quitte le plein écran, l'île redescend. Elle ne prend jamais le focus.
 
 Elle se masque quand :
 
-- une fenêtre sans bordure couvre tout votre écran principal, comme une vidéo en plein écran ou un jeu en mode fenêtré sans bordure ;
+- une fenêtre sans bordure couvre tout l'écran de l'île, comme une vidéo en plein écran ou un jeu en mode fenêtré sans bordure ;
 - Windows signale un jeu en plein écran exclusif ou une présentation.
 
-Une fenêtre agrandie, Alt+Tab et la vue des tâches la laissent en place. Un clic sur un autre écran pendant une vidéo la garde masquée.
+Une fenêtre agrandie, Alt+Tab et la vue des tâches la laissent en place, tout comme une vidéo qui occupe un autre écran. Un clic sur un autre écran pendant une vidéo la garde masquée.
 
 ## Limites
 

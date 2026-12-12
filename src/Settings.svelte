@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core'
+  import { listen as hear } from '@tauri-apps/api/event'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { tick } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
@@ -10,7 +11,7 @@
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Settings, type View, type Which } from './lib/settings'
   import { HOTS, degrees } from './lib/thermal'
-  import { GLYPHS, WORDS, recorded, type Page } from './lib/settings.window'
+  import { GLYPHS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
   import { keysOf } from './lib/welcome'
 
   // The settings window: a rail of pages and their cards. Each change goes to Rust at once (settings.rs), which keeps
@@ -25,6 +26,13 @@
     clipboard: [true, true],
     weather: true,
     version: 'dev',
+    // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
+    screens: [
+      { id: 'laptop', name: '', main: true, bounds: [0, 0, 1920, 1080], work: [0, 0, 1920, 1032] },
+      { id: 'wide', name: 'DELL U2720Q', main: false, bounds: [1920, -360, 4480, 1080], work: [1920, -360, 4480, 1008] },
+      { id: 'tall', name: '', main: false, bounds: [-1080, -840, 0, 1080], work: [-1080, -840, 0, 1080] },
+    ],
+    chosen: null,
   })
   let ready = $state(!tauri)
   const lang = $derived(langFor(view.settings.language, location.search, navigator.language))
@@ -48,6 +56,7 @@
     if (command === 'settings_set') {
       view.settings = args.settings
       view.keys = SHORTCUTS.map((which, i) => args.settings.shortcuts[which] ?? FIRST_FREE[i])
+      view.chosen = view.screens.find((s) => s.id === args.settings.screen)?.id ?? null
     } else if (command === 'settings_startup') view.startup = args.on
     else if (args.act === 'pause') view.clipboard = [false, view.clipboard[1]]
     else if (args.act === 'clear') view.clipboard = [view.clipboard[0], view.clipboard[0]]
@@ -56,7 +65,8 @@
 
   const set = (patch: Partial<Settings>) => call('settings_set', { settings: { ...view.settings, ...patch } })
 
-  // What the tray changed meanwhile, such as a pause, shows as the window comes back to the front.
+  // What the tray changed meanwhile, such as a pause, shows as the window comes back to the front, and a screen
+  // plugged in or out as the island hears it.
   const refresh = () =>
     invoke<View>('settings_view').then((next) => {
       view = next
@@ -65,7 +75,16 @@
   if (tauri) {
     refresh()
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
+    hear('island://screens', refresh)
   }
+  const card = $derived(screenCard(view.screens, view.settings.screen, view.chosen))
+  // A click on the main screen goes back to following it, as before any choice.
+  const pickScreen = (id: string) => {
+    const screen = view.screens.find((s) => s.id === id)?.main ? null : id
+    if (screen !== view.settings.screen) set({ screen })
+  }
+  let mapWidth = $state(0)
+  let mapHeight = $state(0)
 
   // Mica shows through only on Windows 11, which WebView2 reports as platform version 13 and up. Elsewhere, and
   // until it is known, the window paints its own paper.
@@ -189,14 +208,14 @@
     aria-labelledby={labelledby}
     onkeydown={(e) => arrows(e, options.map((o) => o.id), value, pick)}
   >
-    {#each options as option (option.id)}
+    {#each options as option, i (option.id)}
       <button
         type="button"
         role="radio"
         data-id={option.id}
         lang={option.lang}
         aria-checked={option.id === value}
-        tabindex={option.id === value ? 0 : -1}
+        tabindex={option.id === value || (i === 0 && !options.some((o) => o.id === value)) ? 0 : -1}
         onclick={() => pick(option.id)}>{option.text}</button
       >
     {/each}
@@ -261,6 +280,57 @@
                   view.settings.language,
                   (id) => set({ language: id as Settings['language'] }),
                 )}
+              </div>
+              <div class="card">
+                <span class="text">
+                  <span id="screen" class="title">{words.screen}</span>
+                  <span class="caption">{words.lines[card.line]}</span>
+                </span>
+                {#if view.screens.length}
+                  <!-- The screens as Windows arranges them, for the mouse: the radios below stay what the keyboard and
+                       screen readers use. -->
+                  <div
+                    class="map"
+                    aria-hidden="true"
+                    bind:clientWidth={mapWidth}
+                    bind:clientHeight={mapHeight}
+                    onclick={(e) => {
+                      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-screen]')?.dataset.screen
+                      if (id) pickScreen(id)
+                    }}
+                  >
+                    {#each screenMap(view.screens, mapWidth, mapHeight) as s (s.id)}
+                      <div
+                        class="screen"
+                        class:on={s.id === card.checked}
+                        data-screen={s.id}
+                        style:left="{s.x}px"
+                        style:top="{s.y}px"
+                        style:width="{s.w}px"
+                        style:height="{s.h}px"
+                      >
+                        {#if s.band}<span class="band {s.band}"></span>{/if}
+                        {#if s.id === card.island}<span class="pill" style:left="{s.pill * 100}%"></span>{/if}
+                        {#if s.main}<span class="main">{words.mapMain}</span>{/if}
+                      </div>
+                    {/each}
+                  </div>
+                {/if}
+                {#if card.offers}
+                  {@render choice(
+                    'screen',
+                    view.screens.map((s) => ({ id: s.id, text: screenName(s, view.screens, lang) })),
+                    card.checked,
+                    pickScreen,
+                  )}
+                {/if}
+              </div>
+              <div class="card">
+                <span class="text">
+                  <span id="unshared" class="title">{words.unshared}</span>
+                  <span class="caption">{words.unsharedFor}</span>
+                </span>
+                {@render toggle(view.settings.unshared, 'unshared', () => set({ unshared: !view.settings.unshared }))}
               </div>
             {:else if page === 'activities'}
               <h2>{words.atRestTitle}</h2>
@@ -781,6 +851,110 @@
     color: var(--on-text);
   }
 
+  /* The screen map, 120 px tall across the card: paper screens in a grey line, the island's in ink, as its radio. */
+  .map {
+    position: relative;
+    flex: 1 0 100%;
+    height: 120px;
+  }
+
+  .screen {
+    position: absolute;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    border-radius: 4px;
+    border: 1px solid var(--stroke);
+    background: var(--card);
+    color: var(--text2);
+    transition:
+      background-color 0.15s ease-out,
+      border-color 0.15s ease-out,
+      color 0.15s ease-out;
+  }
+
+  .screen:not(.on) {
+    cursor: pointer;
+  }
+
+  .screen:not(.on):hover {
+    border-color: var(--text);
+  }
+
+  .screen.on {
+    background: var(--on);
+    border-color: var(--on);
+    color: var(--on-text);
+  }
+
+  /* The taskbar, on the edge Windows gives it. */
+  .band {
+    position: absolute;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .band.bottom,
+  .band.top {
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .band.left,
+  .band.right {
+    top: 0;
+    bottom: 0;
+    width: 3px;
+  }
+
+  .band.bottom {
+    bottom: 0;
+  }
+
+  .band.top {
+    top: 0;
+  }
+
+  .band.left {
+    left: 0;
+  }
+
+  .band.right {
+    right: 0;
+  }
+
+  /* The island, at the top centre of the work area. */
+  .pill {
+    position: absolute;
+    top: 3px;
+    width: 12px;
+    height: 3px;
+    border-radius: 1.5px;
+    transform: translateX(-50%);
+    background: var(--on);
+  }
+
+  .band.top + .pill {
+    top: 6px;
+  }
+
+  .on .pill {
+    background: var(--on-text);
+  }
+
+  .main {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  @container (width < 64px) or (height < 40px) {
+    .main {
+      display: none;
+    }
+  }
+
   .button {
     min-height: 32px;
     padding: 0 14px;
@@ -941,6 +1115,34 @@
     }
 
     .toggle.on .knob {
+      background: HighlightText;
+    }
+
+    .map {
+      forced-color-adjust: none;
+    }
+
+    .screen {
+      background: Canvas;
+      border-color: CanvasText;
+      color: CanvasText;
+    }
+
+    .screen.on,
+    .screen:not(.on):hover {
+      border-color: Highlight;
+    }
+
+    .screen.on {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .pill {
+      background: CanvasText;
+    }
+
+    .on .pill {
       background: HighlightText;
     }
   }

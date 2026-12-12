@@ -1,6 +1,6 @@
 ---
 title: Réglages
-description: Choisissez la langue, ce qui se range seul, le carillon du minuteur, les alertes de batterie et de surchauffe et les raccourcis. Chaque choix s'applique tout de suite.
+description: Choisissez la langue, l'écran, ce qui se range seul, le carillon du minuteur, les alertes de batterie et de surchauffe et les raccourcis. Chaque choix s'applique tout de suite.
 ---
 
 Chaque changement s'applique tout de suite. Il n'y a pas de bouton Enregistrer.
@@ -18,6 +18,8 @@ Avec un grand texte, la liste des pages se replie sur ses icônes. Posez le curs
 
 - **Lancer avec Windows** : activé dès le premier lancement, pour que Sumi démarre quand vous ouvrez votre session. Les **Applications de démarrage** du Gestionnaire des tâches peuvent aussi le désactiver, et l'interrupteur s'affiche alors désactivé. L'activer ici le réactive dans le Gestionnaire des tâches.
 - **Langue** : Système, English ou Français. Système suit la langue d'affichage de Windows. L'île, le menu de l'icône et cette fenêtre la suivent.
+- **Écran** : cliquez dans le plan sur l'écran où se trouve l'île, ou choisissez-le par son nom et sa taille. Le plan montre vos écrans comme Windows les dispose, leurs barres des tâches, et où se trouve l'île. Par défaut, et quand vous choisissez à nouveau l'écran principal, l'île suit votre écran principal. Quand l'écran choisi est débranché, l'île passe sur l'écran principal. L'île y revient dès qu'il est rebranché. Avec un seul écran, il n'y a rien à choisir.
+- **Masquer lors du partage d'écran** : désactivé par défaut. Activé, l'île n'apparaît ni dans les partages d'écran, ni dans les enregistrements, ni sur les captures d'écran, dans Teams, Discord, OBS ou l'Outil Capture. Vous la voyez toujours.
 
 ## Activités
 
@@ -49,8 +51,8 @@ La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** r
 
 ## Où ils sont gardés
 
-Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte simple, qui ne contient rien d'autre. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
+Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte simple, qui ne contient rien d'autre. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
 
 ## Limites
 
-- L'île reste sur l'écran principal. Le choix de l'écran arrive en 0.12.
+- **Masquer lors du partage d'écran** tient l'île hors de ce que Windows capture. Une caméra ou une carte d'acquisition voit toujours votre écran.

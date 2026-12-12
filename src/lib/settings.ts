@@ -28,7 +28,8 @@ export const LOWS = [10, 15, LOW] as const
  * What the file holds (`Settings` in settings.rs). A shortcut left `null` is the first free one of its defaults.
  * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at. `heat` is whether a
  * part running hot peeks, and `hot` the temperature it peeks at, one of `HOTS` in thermal.ts, or `null` for each
- * part's own.
+ * part's own. `screen` is Windows' path for the screen the island sits on, or `null` to follow the main screen, and
+ * `unshared` whether the island keeps out of screen shares.
  */
 export interface Settings {
   language: Language
@@ -39,6 +40,8 @@ export interface Settings {
   low: (typeof LOWS)[number]
   heat: boolean
   hot: Hot | null
+  screen: string | null
+  unshared: boolean
 }
 
 export const DEFAULTS: Settings = {
@@ -50,12 +53,26 @@ export const DEFAULTS: Settings = {
   low: LOW,
   heat: true,
   hot: null,
+  screen: null,
+  unshared: false,
+}
+
+/**
+ * A screen the island can sit on (`Screen` in island.rs): Windows' path for it, its own name or `''` when it gives
+ * none, whether it is the main one, and its left, top, right and bottom in physical pixels, then its work area's.
+ */
+export interface Screen {
+  id: string
+  name: string
+  main: boolean
+  bounds: [number, number, number, number]
+  work: [number, number, number, number]
 }
 
 /**
  * What the window shows (`View` in settings.rs): the settings, the shortcut each one got in `SHORTCUTS`' order,
- * whether Sumi starts with Windows, whether the clipboard history is on and whether one is kept, and whether the
- * weather's yes is kept.
+ * whether Sumi starts with Windows, whether the clipboard history is on and whether one is kept, whether the
+ * weather's yes is kept, every screen, and the path of the one the settings pick while it is there.
  */
 export interface View {
   settings: Settings
@@ -64,6 +81,8 @@ export interface View {
   clipboard: [boolean, boolean]
   weather: boolean
   version: string
+  screens: Screen[]
+  chosen: string | null
 }
 
 /** The island's language: the one picked, or else the browser's, which `?lang=` overrides as the site's frames do. */

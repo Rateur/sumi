@@ -10,7 +10,7 @@ use serde::Deserialize;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, Emitter, Manager, WebviewWindow, WindowEvent, Wry};
+use tauri::{App, AppHandle, Emitter, Manager, WebviewWindow, Wry};
 
 use crate::{bar, clipboard, settings, weather};
 
@@ -71,7 +71,13 @@ pub fn build(app: &App, tip: String) -> tauri::Result<()> {
     let forget = MenuItem::with_id(app, "forget", "Forget the weather", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Sumi", true, None::<&str>)?;
-    let size = side(scale(app.handle()));
+    // The tray is on the main screen's taskbar, whatever screen the island sits on.
+    let size = side(
+        app.primary_monitor()
+            .ok()
+            .flatten()
+            .map_or(1.0, |monitor| monitor.scale_factor()),
+    );
     // The clipboard history's items come in once clipboard::watch has read whether it is on, the weather's once
     // weather::menu has looked for its yes.
     let menu = Menu::with_items(app, &[&settings, &tuck, &quit])?;
@@ -115,22 +121,18 @@ pub fn build(app: &App, tip: String) -> tauri::Result<()> {
         quit,
         drawn: Mutex::new((Badge::Plain, size)),
     });
-
-    // The island sits on the primary screen, whose taskbar holds the tray: a new scale there redraws the icon.
-    if let Some(window) = app.get_webview_window("island") {
-        let app = app.handle().clone();
-        window.on_window_event(move |event| {
-            if let WindowEvent::ScaleFactorChanged { scale_factor, .. } = event {
-                show(&app, None, side(*scale_factor));
-            }
-        });
-    }
     Ok(())
+}
+
+/// Draws the icon again at the size the main screen's `dpi` gives, if it changed: the island's poll reads it once a
+/// second.
+pub fn rescale(app: &AppHandle, dpi: u32) {
+    show(app, None, Some(side(f64::from(dpi) / 96.0)));
 }
 
 #[tauri::command]
 pub fn set_tray(app: AppHandle, tray: Tray) {
-    show(&app, Some(tray.badge), side(scale(&app)));
+    show(&app, Some(tray.badge), None);
     // Before setup has made the tray, the page sets it again at its next change.
     if let Some(parts) = app.try_state::<Parts>() {
         let _ = parts.icon.set_tooltip(Some(tray.tip));
@@ -188,25 +190,20 @@ pub fn weather(app: &AppHandle, kept: bool) {
     }
 }
 
-/// Draws the icon again, only when its corner (`badge`, or the one it has) or its size changed.
-fn show(app: &AppHandle, badge: Option<Badge>, side: u32) {
+/// Draws the icon again, only when its corner (`badge`, or the one it has) or its size (`side`, or the one it has)
+/// changed.
+fn show(app: &AppHandle, badge: Option<Badge>, side: Option<u32>) {
     let Some(parts) = app.try_state::<Parts>() else {
         return;
     };
     let Ok(mut drawn) = parts.drawn.lock() else {
         return;
     };
-    let next = (badge.unwrap_or(drawn.0), side);
+    let next = (badge.unwrap_or(drawn.0), side.unwrap_or(drawn.1));
     // One that fails, while the taskbar isn't up, is drawn at the next change.
     if *drawn != next && parts.icon.set_icon(Some(image(next.0, next.1))).is_ok() {
         *drawn = next;
     }
-}
-
-fn scale(app: &AppHandle) -> f64 {
-    app.get_webview_window("island")
-        .and_then(|window| window.scale_factor().ok())
-        .unwrap_or(1.0)
 }
 
 /// The size Windows shows a tray icon at, its small icon size: 16 px at 100 %, 20 at 125 %, 24 at 150 %, 32 at 200 %.
