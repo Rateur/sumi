@@ -2,7 +2,7 @@ import { choices, fold, type App, type Choice, type Lang, type Options } from '.
 import { LIST } from './shapes'
 
 /**
- * What the command bar does, listed by `?` and Ctrl+K, without the DOM: each action's name and a line that does it.
+ * What the command bar does, listed by `?` and Win+Alt+A, without the DOM: each action's name and a line that does it.
  * Enter on one that needs nothing more runs it; on the others, such as a timer's length or a city, it puts the line
  * in the bar to try. Each line is read through the bar's own rules as the list opens, so an action that can't happen
  * now, a running timer's pause with none running, isn't listed.

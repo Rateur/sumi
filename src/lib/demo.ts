@@ -294,6 +294,7 @@ export function demo(island: {
   fullscreen: () => void
   bar: () => void
   clipboard: () => void
+  list: () => void
   capture: () => void
   captured: (captured: Captured) => void
   boxed: () => void
@@ -358,6 +359,7 @@ export function demo(island: {
     fullscreen: island.fullscreen,
     bar: island.bar,
     clipboard: island.clipboard,
+    actions: island.list,
     forget: () => (island.kept = null),
     capture: () => {
       island.capture()
@@ -377,6 +379,7 @@ export function demo(island: {
     // the clipboard history's highlight and turn its action.
     enter: () => key('Enter'),
     down: () => key('ArrowDown'),
+    up: () => key('ArrowUp'),
     tab: () => key('Tab'),
     clear: () => (island.activities = island.activities.filter((a) => !isTimer(a))),
     welcome: island.welcome,

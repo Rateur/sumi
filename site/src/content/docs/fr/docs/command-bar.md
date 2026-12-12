@@ -37,7 +37,7 @@ La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle apprend de vo
 
 ## Tout ce qu'elle fait
 
-Tapez `?` seul ou appuyez sur **Ctrl+K** : la barre liste ce qu'elle fait, chaque action avec une ligne qui la lance, comme `25m` pour un minuteur ou `cpu` pour l'utilisation. Tapez pour filtrer, **↑** et **↓** pour choisir. **Entrée** ouvre ce qui n'a besoin de rien d'autre, comme les batteries ou la capture. Pour le reste, comme un minuteur ou une question, elle met la ligne dans la barre, à modifier ou à envoyer. **Ctrl+K** à nouveau revient à la barre, et **Échap** la ferme.
+Appuyez sur **Win+Alt+A** de n'importe où, ou tapez `?` seul dans la barre : elle liste ce qu'elle fait, chaque action avec une ligne qui la lance, comme `25m` pour un minuteur ou `cpu` pour l'utilisation. Tapez pour filtrer, **↑** et **↓** pour choisir. **Entrée** ouvre ce qui n'a besoin de rien d'autre, comme les batteries ou la capture. Pour le reste, comme un minuteur ou une question, elle met la ligne dans la barre, à modifier ou à envoyer. **Échap** ou à nouveau **Win+Alt+A** la ferme.
 
 ## Vos habitudes
 

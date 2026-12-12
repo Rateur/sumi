@@ -17,8 +17,8 @@ export type Rest = 'stays' | 'tucks'
 export const CHOSEN = ['music', 'timer', 'time'] as const
 export type Chosen = (typeof CHOSEN)[number]
 
-/** Sumi's three shortcuts, in Rust's order (src-tauri/src/bar.rs). */
-export const SHORTCUTS = ['bar', 'clipboard', 'capture'] as const
+/** Sumi's four shortcuts, in Rust's order (src-tauri/src/bar.rs). */
+export const SHORTCUTS = ['bar', 'clipboard', 'capture', 'actions'] as const
 export type Which = (typeof SHORTCUTS)[number]
 
 /** The battery levels the low peek may fire at (`LOWS` in settings.rs). Above `LOW`, a ring isn't red yet. */
@@ -48,7 +48,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   language: 'system',
   tuck: { music: AUTO.music, timer: AUTO.timer, time: AUTO.time },
-  shortcuts: { bar: null, clipboard: null, capture: null },
+  shortcuts: { bar: null, clipboard: null, capture: null, actions: null },
   colour: 'hex',
   chime: true,
   low: LOW,

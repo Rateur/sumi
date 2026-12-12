@@ -71,16 +71,22 @@ pub struct Shortcuts {
     pub bar: Option<String>,
     pub clipboard: Option<String>,
     pub capture: Option<String>,
+    pub actions: Option<String>,
 }
 
 impl Shortcuts {
-    /// In bar.rs's order: the command bar, the clipboard history, the capture.
-    pub fn each(&self) -> [Option<&str>; 3] {
-        [&self.bar, &self.clipboard, &self.capture].map(Option::as_deref)
+    /// In bar.rs's order: the command bar, the clipboard history, the capture, the list of actions.
+    pub fn each(&self) -> [Option<&str>; 4] {
+        [&self.bar, &self.clipboard, &self.capture, &self.actions].map(Option::as_deref)
     }
 
-    fn each_mut(&mut self) -> [&mut Option<String>; 3] {
-        [&mut self.bar, &mut self.clipboard, &mut self.capture]
+    fn each_mut(&mut self) -> [&mut Option<String>; 4] {
+        [
+            &mut self.bar,
+            &mut self.clipboard,
+            &mut self.capture,
+            &mut self.actions,
+        ]
     }
 }
 
@@ -214,7 +220,7 @@ pub fn get(app: &AppHandle) -> Settings {
 pub struct View {
     settings: Settings,
     /// The shortcut each one got, in bar.rs's order: the one picked, a default, or none.
-    keys: [Option<String>; 3],
+    keys: [Option<String>; 4],
     /// Whether Sumi starts with Windows.
     startup: bool,
     /// Whether the clipboard history is on, and whether one is kept.
@@ -391,7 +397,7 @@ pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -411,13 +417,13 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
         assert_eq!(
             settings.shortcuts.each(),
-            [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X")]
+            [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X"), None]
         );
         assert_eq!(settings.colour, Colour::Hsl);
         assert!(!settings.chime);
@@ -506,7 +512,10 @@ mod tests {
         let settings = Settings::parse(
             br#"{"shortcuts":{"bar":"S","clipboard":"Shift+V","capture":"Win+Alt+C"}}"#,
         );
-        assert_eq!(settings.shortcuts.each(), [None, None, Some("Win+Alt+C")]);
+        assert_eq!(
+            settings.shortcuts.each(),
+            [None, None, Some("Win+Alt+C"), None]
+        );
     }
 
     #[test]

@@ -306,7 +306,7 @@
   let found: string[] = []
   const searchable = $derived(history?.map((text) => searchKey(text, kindOf(text, paths), lang)) ?? [])
   const matches = $derived(history ? matching(history, searchable, query) : [])
-  // What the bar does, listed under it by `?` or Ctrl+K, as `query` filters it.
+  // What the bar does, listed under it by `?` or Win+Alt+A, as `query` filters it.
   let helping = $state(false)
   // The rows a list under the bar shows.
   const listed = $derived.by(() =>
@@ -444,7 +444,7 @@
             ? rank(choices(line, given), line, habits, given.now)
             : predicted.map((p) => p.choice),
   )
-  // The list by `?` or Ctrl+K: an app's line is the one you open most.
+  // The list by `?` or Win+Alt+A: an app's line is the one you open most.
   const everything = $derived(
     helping ? actions(given, predict(habits, given.now, habits.length).find((p) => p.key.startsWith('app:'))?.line) : [],
   )
@@ -1234,6 +1234,7 @@
       listen('bar://toggle', () => toggleBar()),
       listen('clipboard://toggle', toggleHistory),
       listen('capture://toggle', toggleCapture),
+      listen('actions://toggle', toggleActions),
       listen<string>('capture://pixel', ({ payload }) => pixel(payload)),
       listen('capture://box', boxed),
       listen('island://tuck', toggleTuck),
@@ -2300,7 +2301,15 @@
     if (tauri) invoke('habits_keep', { habits }).catch(console.error)
   }
 
-  // `?` on its own, or Ctrl+K: the bar lists what it does, from the line or the clipboard history.
+  // Win+Alt+A opens the bar on what it does; pressed again, it closes.
+  function toggleActions() {
+    if (barOpen && helping) return closeBar()
+    if (hidden || capturing) return
+    if (!barOpen) toggleBar()
+    list()
+  }
+
+  // `?` on its own, or the shortcut: the bar lists what it does, from the line or the clipboard history.
   function list() {
     if (!barOpen || asking || allowing) return
     history = undefined
@@ -2898,6 +2907,7 @@
         fullscreen: () => fullscreen(!hidden),
         bar: toggleBar,
         clipboard: toggleHistory,
+        list: toggleActions,
         capture: toggleCapture,
         captured: (captured: Captured) => settleCapture?.(captured),
         boxed,
@@ -2974,11 +2984,6 @@
     if (capturing) return steer(event, true)
     // As in VS Code. The island hears keys only while the bar or a panel opened from it has the focus.
     if (event.ctrlKey && !event.altKey && event.key === ',' && (barOpen || expanded)) return openSettings()
-    // As in GitHub and Linear: every action. Pressed again, back to the line.
-    if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'k' && barOpen) {
-      event.preventDefault()
-      return helping ? (helping = false) : list()
-    }
     if (tauri || event.key !== 'Escape') return
     if (grown) return (grown = undefined)
     expanded = false

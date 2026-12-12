@@ -109,6 +109,9 @@ export type Page = keyof typeof GLYPHS
 export const NEWS = { release: '0.13', items: ['ink', 'calc'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
+/** The list of actions' glyph, for the same preview: three dotted lines. */
+export const ACTIONS = 'M3 4.5h.01M3 8h.01M3 11.5h.01M6 4.5h7M6 8h7M6 11.5h7'
+
 export const CAPTURE =
   'M3 5.5V4a1 1 0 0 1 1-1h1.5M10.5 3H12a1 1 0 0 1 1 1v1.5M13 10.5V12a1 1 0 0 1-1 1h-1.5M5.5 13H4a1 1 0 0 1-1-1v-1.5M8 6.2v3.6M6.2 8h3.6'
 
@@ -166,7 +169,7 @@ export const WORDS = {
     recommended: 'Recommended',
     shortcuts: 'Shortcuts',
     bar: 'Timer, app, question…',
-    which: { bar: 'Open the command bar', clipboard: 'Clipboard history', capture: 'Capture' },
+    which: { bar: 'Open the command bar', clipboard: 'Clipboard history', capture: 'Capture', actions: 'Every action' },
     none: 'None',
     press: 'Press keys',
     escape: 'Esc to cancel.',
@@ -260,7 +263,7 @@ export const WORDS = {
     recommended: 'Recommandé',
     shortcuts: 'Raccourcis',
     bar: 'Minuteur, app, question…',
-    which: { bar: 'Ouvrir la barre de commande', clipboard: 'Historique du presse-papiers', capture: 'Capture' },
+    which: { bar: 'Ouvrir la barre de commande', clipboard: 'Historique du presse-papiers', capture: 'Capture', actions: 'Toutes les actions' },
     none: 'Aucun',
     press: 'Appuyez sur les touches',
     escape: 'Échap pour annuler.',

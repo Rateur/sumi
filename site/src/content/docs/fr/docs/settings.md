@@ -34,7 +34,7 @@ Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent to
 
 ## Barre de commande
 
-Changez le raccourci de la barre de commande, de l'historique du presse-papiers et de la capture. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
+Changez le raccourci de la barre de commande, de l'historique du presse-papiers, de la capture et de la liste de toutes les actions. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
 
 **Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il est activé d'office. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
 
@@ -49,7 +49,7 @@ Changez le raccourci de la barre de commande, de l'historique du presse-papiers 
 
 ## Nouveautés
 
-La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les trois raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers ou la capture, comme son raccourci. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
+La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les quatre raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers, la capture ou la liste de toutes les actions, comme son raccourci. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
 
 ## À propos
 

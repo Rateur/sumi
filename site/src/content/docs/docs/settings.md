@@ -34,7 +34,7 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 ## Command bar
 
-Change the shortcut of the command bar, the clipboard history and the capture. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
+Change the shortcut of the command bar, the clipboard history, the capture and the list of every action. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
 
 **Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is on from the start. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
 
@@ -49,7 +49,7 @@ Change the shortcut of the command bar, the clipboard history and the capture. C
 
 ## What's new
 
-The page shows what the version brings, each item shown on the island above it, then the three shortcuts with their keys. **Try it** opens the command bar, the clipboard history or the capture, as its shortcut does. After an update, the island says what's new once: click it to open this page.
+The page shows what the version brings, each item shown on the island above it, then the four shortcuts with their keys. **Try it** opens the command bar, the clipboard history, the capture or the list of every action, as its shortcut does. After an update, the island says what's new once: click it to open this page.
 
 ## About
 

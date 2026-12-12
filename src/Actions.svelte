@@ -8,7 +8,7 @@
   import { Spring } from './lib/spring'
   import Mark, { type Listed } from './Mark.svelte'
 
-  // What the bar does, listed under its own row by `?` or Ctrl+K: the field and the count, then a row per action, its
+  // What the bar does, listed under its own row by `?` or Win+Alt+A: the field and the count, then a row per action, its
   // mark, its name and the line that does it, with the ink highlight and the chip that rides it, as the clipboard
   // history's list has them. The shape stays in Island.svelte, which lends its content transitions and the height it
   // draws. These springs run here, only while they move.
