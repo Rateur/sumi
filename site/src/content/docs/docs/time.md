@@ -3,9 +3,9 @@ title: Time
 description: At rest, the island shows the time.
 ---
 
-At rest, the island shows the time in your language's format: `21:05` in French, `9:05 PM` in US English. It refreshes once a minute and does nothing in between.
+At rest, the island shows the time in the format of Windows' display language: `21:05` in French, `9:05 PM` in US English. It refreshes once a minute and does nothing in between.
 
-The island sits 8 px below the top edge of your main screen, centered, or of the screen you pick in [Settings](../settings/). Clicks beside it reach the window underneath, and it never takes focus from the app you're using.
+The island sits 8 px below the top edge of your main screen, centred, or of the screen you pick in [Settings](../settings/). Clicks beside it reach the window underneath, and it never takes focus from the app you're using.
 
 ## Date and panel
 
