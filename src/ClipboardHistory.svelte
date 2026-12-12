@@ -488,6 +488,8 @@
   }
 
   function keydown(event: KeyboardEvent) {
+    // While an IME composes, its keys pick and move through its words.
+    if (event.isComposing) return
     if (event.key === 'Shift') {
       toward(1, 'y')
       shift = true

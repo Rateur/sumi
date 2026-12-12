@@ -95,7 +95,7 @@
     words,
     type Timer,
   } from './lib/timers'
-  import { ASSISTANTS, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
+  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
   import {
     BOLT,
     COMPACT,
@@ -2146,18 +2146,20 @@
   // The monogram of an app whose icon hasn't come yet, as in the privacy card.
   const MONOGRAM = 'rgb(255 255 255 / 0.16)'
 
-  // The app on the chip gets its icon from Rust, once. The monogram keeps its place until it arrives.
+  // Each app on the chip or a Tab away, the ones that tied too, gets its icon from Rust, once. The monogram keeps its
+  // place until it arrives.
   $effect(() => {
-    const top = options[0]
-    const id = top?.kind === 'app' ? top.app.id : undefined
-    if (!tauri || !id || id in icons) return
-    icons[id] = null
-    invoke<Listed['icon']>('app_icon', { id })
-      .then((icon) => {
-        icons[id] = icon
-        if (icon) apps = apps.map((app) => (app.id === id ? { ...app, icon } : app))
-      })
-      .catch(console.error)
+    if (!tauri) return
+    for (const { id } of appsOf(options)) {
+      if (!id || id in icons) continue
+      icons[id] = null
+      invoke<Listed['icon']>('app_icon', { id })
+        .then((icon) => {
+          icons[id] = icon
+          if (icon) apps = apps.map((app) => (app.id === id ? { ...app, icon } : app))
+        })
+        .catch(console.error)
+    }
   })
 
   // The peek after Enter: what opens, or that it couldn't.

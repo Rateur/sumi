@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { choices, findApp, formatDuration, langOf, normalize, parseTimer, type App, type Choice, type Timer } from './intent'
+import {
+  appsOf,
+  choices,
+  findApp,
+  formatDuration,
+  keyOf,
+  langOf,
+  normalize,
+  parseTimer,
+  type App,
+  type Choice,
+  type Timer,
+} from './intent'
 import { common, corpus, installed, type Row } from './intent.corpus'
 import type { Load } from './usage'
 
@@ -369,6 +381,31 @@ describe('choices', () => {
     it('sends a name it does not know to the assistant', () => {
       expect(top('stop riz', running)).toMatchObject({ kind: 'ask' })
     })
+  })
+})
+
+describe('appsOf', () => {
+  it('gives every app a line offers, the ones Tab reaches too, so each gets its icon', () => {
+    const list = ['Discord', 'Disco Elysium', 'Spotify'].map((name) => ({ name }))
+    expect(appsOf(choices('disco', { ...fr, apps: list })).map((a) => a.name)).toEqual(['Discord', 'Disco Elysium'])
+    expect(appsOf(choices('spotify', { ...fr, apps: list })).map((a) => a.name)).toEqual(['Spotify'])
+    expect(appsOf(choices('25m', fr))).toEqual([])
+  })
+})
+
+describe('keyOf', () => {
+  const key = (key: string, more: Partial<KeyboardEvent> = {}) => keyOf({ key, shiftKey: false, isComposing: false, ...more })
+
+  it('runs, turns and closes', () => {
+    expect(key('Enter')).toBe('run')
+    expect(key('Tab')).toBe('next')
+    expect(key('Tab', { shiftKey: true })).toBe('previous')
+    expect(key('Escape')).toBe('close')
+    expect(key('a')).toBeUndefined()
+  })
+
+  it('leaves Enter, Tab and Esc to an IME while it composes', () => {
+    for (const k of ['Enter', 'Tab', 'Escape']) expect(key(k, { isComposing: true })).toBeUndefined()
   })
 })
 

@@ -27,6 +27,7 @@ Write as you speak: around a verb, `please`, `can you` or `hey Sumi` change noth
 
 The chip says what Enter will do, before you press it. It never guesses from your habits: the same line always gives the same chip.
 
+- **Enter**, or a click on the chip, does what it says.
 - **Tab** turns it to the next target, **Shift+Tab** to the previous one: the first guess, the apps that tied, Claude, ChatGPT, Gemini, Perplexity, then the search engine. So `notes` opens Notes, and one Tab asks Claude about notes instead.
 - **Esc** closes the bar and gives the focus back to the window you were in. A click elsewhere or switching apps closes it too.
 - **Ctrl+,** closes the bar and opens Sumi's settings.
