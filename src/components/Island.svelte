@@ -6,7 +6,7 @@
   import { MediaQuery, SvelteMap } from 'svelte/reactivity'
   import { fade as dissolve } from 'svelte/transition'
   import { innerHeight, innerWidth } from 'svelte/reactivity/window'
-  import { arrange, asleep, peeks, stillPicked, type Activity, type Arrangement, type Presence } from './lib/activities'
+  import { arrange, asleep, peeks, stillPicked, type Activity, type Arrangement, type Presence } from '../lib/activities'
   import {
     formatBubbleTime,
     formatCountdown,
@@ -14,8 +14,8 @@
     formatShortDate,
     formatTime,
     msUntilNextMinute,
-  } from './lib/clock'
-  import { tint } from './lib/color'
+  } from '../lib/clock'
+  import { tint } from '../lib/color'
   import {
     CAPTURE,
     CLOSE,
@@ -37,8 +37,8 @@
     motion,
     squash,
     type Axis,
-  } from './lib/motion'
-  import { label, light, quiet, tagged, type Privacy } from './lib/privacy'
+  } from '../lib/motion'
+  import { label, light, quiet, tagged, type Privacy } from '../lib/privacy'
   import {
     BUBBLE,
     GAP,
@@ -59,7 +59,7 @@
     type TimerFit,
     type View,
     type Welcome,
-  } from './lib/shapes'
+  } from '../lib/shapes'
   import {
     MUTE,
     advancing,
@@ -76,8 +76,8 @@
     type Player,
     type Players,
     type Snapshot,
-  } from './lib/music'
-  import { Spring } from './lib/spring'
+  } from '../lib/music'
+  import { Spring } from '../lib/spring'
   import {
     add,
     chimeSlot,
@@ -96,10 +96,10 @@
     start as startTimer,
     words,
     type Timer,
-  } from './lib/timers'
-  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
-  import { habitKey, predict, rank, remember, type Habit } from './lib/habits'
-  import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from './lib/actions'
+  } from '../lib/timers'
+  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from '../lib/intent'
+  import { habitKey, predict, rank, remember, type Habit } from '../lib/habits'
+  import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from '../lib/actions'
   import {
     BOLT,
     COMPACT,
@@ -119,7 +119,7 @@
     type Low,
     type Peeked,
     type Power,
-  } from './lib/power'
+  } from '../lib/power'
   import {
     DRAWINGS,
     FETCH,
@@ -138,7 +138,7 @@
     type City,
     type Kept,
     type Sky,
-  } from './lib/weather'
+  } from '../lib/weather'
   import {
     gauges,
     gaugesSize,
@@ -149,10 +149,10 @@
     title as heatTitle,
     type Hot,
     type Part,
-  } from './lib/thermal'
-  import { meters, readOut as readUsage, title as usageTitle, type Load } from './lib/usage'
-  import { UPDATE_WORDS, WORDS, announce, keysOf, newsLine, updateLine } from './lib/welcome'
-  import { langFor, type Settings, type View as SettingsView } from './lib/settings'
+  } from '../lib/thermal'
+  import { meters, readOut as readUsage, title as usageTitle, type Load } from '../lib/usage'
+  import { UPDATE_WORDS, WORDS, announce, keysOf, newsLine, updateLine } from '../lib/welcome'
+  import { langFor, type Settings, type View as SettingsView } from '../lib/settings'
   import {
     AUTO,
     DRAINS,
@@ -168,8 +168,8 @@
     type Notch,
     type Policy,
     type Tucker,
-  } from './lib/tuck'
-  import { TRAY, badge, tip, type Tray } from './lib/tray'
+  } from '../lib/tuck'
+  import { TRAY, badge, tip, type Tray } from '../lib/tray'
   import {
     CLIPBOARD_WORDS,
     GLYPHS,
@@ -185,7 +185,7 @@
     type Action,
     type Format,
     type Landed,
-  } from './lib/clipboard'
+  } from '../lib/clipboard'
   import {
     CAPTURE_GLYPHS,
     CAPTURE_KEYS,
@@ -193,7 +193,7 @@
     result as copied,
     type CaptureKey,
     type Captured,
-  } from './lib/capture'
+  } from '../lib/capture'
   import Actions from './Actions.svelte'
   import ClipboardHistory from './ClipboardHistory.svelte'
   import CommandBar from './CommandBar.svelte'
@@ -2944,7 +2944,7 @@
 
   // The site's live examples run the same demo, from `npm run showcase`.
   if (import.meta.env.DEV || import.meta.env.MODE === 'showcase') {
-    import('./lib/demo').then(({ demo }) =>
+    import('../lib/demo').then(({ demo }) =>
       demo({
         get activities() {
           return activities

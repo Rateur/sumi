@@ -33,7 +33,7 @@ const settings = `${base}island/settings.html?lang=${lang}`;
 // README, in the page's language, has the whole list.
 const doneTags = [...new Set(t.roadmap.flatMap((r) => (r.group === 'done' ? [r.tag] : [])))];
 const later = t.roadmap.filter((r) => r.group === 'later');
-const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-route` : `${repo}#roadmap`;
+const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md#feuille-de-route` : `${repo}#roadmap`;
 ---
 
 <!doctype html>

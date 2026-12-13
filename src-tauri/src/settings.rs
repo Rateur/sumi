@@ -1,6 +1,6 @@
 //! Sumi's settings: one plain JSON file in the app's data folder, with no secret in it. It is read once at start,
 //! and a damaged or unknown value falls back to its default rather than stop Sumi. The settings window
-//! (src/Settings.svelte) changes it, and each change applies at once: the shortcuts here, the rest in the island,
+//! (src/components/Settings.svelte) changes it, and each change applies at once: the shortcuts here, the rest in the island,
 //! which hears settings://changed. The window opens from the tray's menu and the command bar.
 
 use std::io::Read;

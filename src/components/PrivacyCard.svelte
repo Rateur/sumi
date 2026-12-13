@@ -14,8 +14,8 @@
 <script lang="ts">
   import { invoke, isTauri } from '@tauri-apps/api/core'
   import type { TransitionConfig } from 'svelte/transition'
-  import { lasted, light, type Privacy, type PrivacyApp } from './lib/privacy'
-  import { CARD, cardSize } from './lib/shapes'
+  import { lasted, light, type Privacy, type PrivacyApp } from '../lib/privacy'
+  import { CARD, cardSize } from '../lib/shapes'
 
   // What the privacy tag opens into. The tag's shape, springs and timers stay in Island.svelte, which lends its
   // content transitions so the rows come in as the island's own content does.
