@@ -8,7 +8,7 @@
     <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/Rateur/sumi?style=flat-square&color=8B5CF6"></a>
   </p>
-  <p><b>English</b> · <a href="README.fr.md">Français</a></p>
+  <p><b>English</b> · <a href="docs/readme/README.fr.md">Français</a></p>
 </div>
 
 ![Sumi at the top of the screen: the time, the date under the cursor, a song and its player with the volume, the paused song in the bubble and a click that plays it, the microphone's disc and its card, the command bar starting a timer, the island swiped up into a line and brought back, the batteries panel and then the temperatures and usage panel from the command bar, the clipboard history with a color turned to RGB with Tab and pasted, 12*7 typed in the command bar and its answer copied, 84 in big type, then the settings from the command bar](.github/assets/demo.gif)

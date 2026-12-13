@@ -1,17 +1,17 @@
 <div align="center">
-  <img src=".github/assets/logo.svg" width="112" height="112" alt="">
+  <img src="../../.github/assets/logo.svg" width="112" height="112" alt="">
   <h1>Sumi</h1>
   <p>Une île gratuite et open source en haut de votre écran Windows.</p>
   <p>
     <a href="https://github.com/Rateur/sumi/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/Rateur/sumi?style=flat-square&color=0B0B0F"></a>
     <a href="https://github.com/Rateur/sumi/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Rateur/sumi/ci.yml?branch=dev&style=flat-square&label=CI"></a>
     <img alt="Windows 10 et 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square">
-    <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/github/license/Rateur/sumi?style=flat-square&color=8B5CF6"></a>
+    <a href="../../LICENSE"><img alt="Licence MIT" src="https://img.shields.io/github/license/Rateur/sumi?style=flat-square&color=8B5CF6"></a>
   </p>
-  <p><a href="README.md">English</a> · <b>Français</b></p>
+  <p><a href="../../README.md">English</a> · <b>Français</b></p>
 </div>
 
-![Sumi en haut de l'écran : l'heure, la date sous le curseur, une chanson et son lecteur avec le volume, la chanson en pause dans la bulle et un clic qui la relance, le disque du micro et sa carte, la barre de commande qui lance un minuteur, l'île balayée vers le haut en un trait et ramenée, le panneau des batteries puis celui des températures et de l'utilisation depuis la barre de commande, l'historique du presse-papiers avec une couleur passée en RGB avec Tab et collée, 12*7 tapé dans la barre de commande et sa réponse copiée, 84 en très gros, puis les réglages depuis la barre de commande](.github/assets/demo.gif)
+![Sumi en haut de l'écran : l'heure, la date sous le curseur, une chanson et son lecteur avec le volume, la chanson en pause dans la bulle et un clic qui la relance, le disque du micro et sa carte, la barre de commande qui lance un minuteur, l'île balayée vers le haut en un trait et ramenée, le panneau des batteries puis celui des températures et de l'utilisation depuis la barre de commande, l'historique du presse-papiers avec une couleur passée en RGB avec Tab et collée, 12*7 tapé dans la barre de commande et sa réponse copiée, 84 en très gros, puis les réglages depuis la barre de commande](../../.github/assets/demo.gif)
 
 Sumi affiche une petite pilule noire en haut de l'écran. Elle donne l'heure, puis change quand il se passe quelque chose : une chanson démarre, une app allume votre micro, un minuteur se termine. Un clic dessus affiche les commandes.
 
@@ -74,8 +74,8 @@ Sumi ne collecte rien. Sa seule requête réseau est la météo, et seulement ap
 
 ## Contribuer
 
-Le code arrive d'abord sur la branche `dev`. Lisez [le guide de contribution](https://sumi.rateur.fr/fr/docs/contribute/) avant d'ouvrir une pull request : il liste ce que vérifie une relecture, du nommage à la doc dans les deux langues. [Fonctionnement de l'île](https://sumi.rateur.fr/fr/docs/design/) décrit le comportement de l'île, et les agents de code commencent par [AGENTS.md](AGENTS.md) (en anglais). Questions et retours sont les bienvenus dans les [Discussions](https://github.com/Rateur/sumi/discussions).
+Le code arrive d'abord sur la branche `dev`. Lisez [le guide de contribution](https://sumi.rateur.fr/fr/docs/contribute/) avant d'ouvrir une pull request : il liste ce que vérifie une relecture, du nommage à la doc dans les deux langues. [Fonctionnement de l'île](https://sumi.rateur.fr/fr/docs/design/) décrit le comportement de l'île, et les agents de code commencent par [AGENTS.md](../../AGENTS.md) (en anglais). Questions et retours sont les bienvenus dans les [Discussions](https://github.com/Rateur/sumi/discussions).
 
 ## Licence
 
-[MIT](LICENSE). Données météo d'[Open-Meteo](https://open-meteo.com), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).
+[MIT](../../LICENSE). Données météo d'[Open-Meteo](https://open-meteo.com), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).
