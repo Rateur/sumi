@@ -1,58 +1,9 @@
-<script lang="ts" module>
-  import { CAPTURE_GLYPHS } from './lib/capture'
-  import { GLYPHS } from './lib/clipboard'
-  import { ASSISTANTS, keyOf, type App, type Choice, type Lang, type Target } from './lib/intent'
-  import { SLIDERS } from './lib/settings'
-  import { THERMOMETER } from './lib/thermal'
-  import { METER } from './lib/usage'
-  import { DRAWINGS, type Glyph } from './lib/weather'
-
-  /** An app from the list, with the color of the monogram that stands in until its icon loads. Start's apps have
-   * the id Rust opens them by, and their icon once it is read. */
-  export type Listed = App & { color: string; id?: string; icon?: Icon | null }
-  type Icon = { side: number; rgba: string }
-
-  // Monograms for the assistants, until their icons ship.
-  const MARKS: Record<Target, string> = {
-    claude: '#D97757',
-    chatgpt: '#10A37F',
-    gemini: '#4285F4',
-    perplexity: '#20808D',
-    search: '#5F6368',
-  }
-
-  /**
-   * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a thermometer, a meter for the
-   * usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, an equals sign for a
-   * sum, a letter for big type, or the timer's amber ring. `drawing` is a path on 16 units.
-   */
-  export function markOf(choice: Choice<Listed>): {
-    letter?: string
-    color?: string
-    icon?: Icon
-    glyph?: Glyph
-    drawing?: string
-  } {
-    if (choice.kind === 'app' && choice.app.icon) return { icon: choice.app.icon }
-    if (choice.kind === 'app') return { letter: choice.app.name[0], color: choice.app.color }
-    if (choice.kind === 'ask') return { letter: ASSISTANTS[choice.to].name[0], color: MARKS[choice.to] }
-    if (choice.kind === 'weather') return { glyph: 'cloud' }
-    if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
-    if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
-    if (choice.kind === 'settings') return { drawing: SLIDERS }
-    if (choice.kind === 'temperature') return { drawing: THERMOMETER }
-    if (choice.kind === 'usage') return { drawing: METER }
-    if (choice.kind === 'calc') return { drawing: 'M3.5 6h9M3.5 10h9' }
-    if (choice.kind === 'large') return { drawing: 'M3 13.5 8 2.5l5 11M4.8 9.5h6.4' }
-    return {}
-  }
-</script>
-
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TransitionConfig } from 'svelte/transition'
+  import { keyOf, type Choice, type Lang } from './lib/intent'
   import { Spring } from './lib/spring'
-  import { paintIcon } from './PrivacyCard.svelte'
+  import Mark, { type Listed } from './Mark.svelte'
 
   // The command bar's content: the field, and one chip that says what Enter, or a click on it, will do. The bar's
   // shape stays in Island.svelte, which lends its content transitions; the chip's own small springs run here, only
@@ -67,6 +18,7 @@
     enter,
     exit,
     onrun,
+    onhelp,
     onclose,
   }: {
     line: string
@@ -80,6 +32,8 @@
     enter: (node: HTMLElement, params?: { step?: number }) => TransitionConfig
     exit: (node: HTMLElement, params?: { shrinks?: boolean }) => TransitionConfig
     onrun: (choice: Choice<Listed>) => void
+    /** `?` on its own: the bar lists what it does. */
+    onhelp?: () => void
     onclose: () => void
   } = $props()
 
@@ -91,7 +45,6 @@
   $effect(() => {
     if (choice) shown = choice
   })
-  const mark = $derived(shown && markOf(shown))
 
   // The chip's width, its sideways nudge on Tab, the label's 4 px slide and the press, in percent.
   const width = new Spring(0)
@@ -192,29 +145,16 @@
   }
 
   // In a frame on the site, the bar mustn't take the page's focus: keys would type in it instead of scrolling.
+  // A line put in the bar from its list keeps the caret at its end.
   const focus = (node: HTMLInputElement) => {
-    if (window === parent) node.focus()
+    if (window !== parent) return
+    node.focus()
+    node.setSelectionRange(node.value.length, node.value.length)
   }
 </script>
 
-{#snippet face(choice: Choice<Listed>, mark: ReturnType<typeof markOf>)}
-  <span class="mark" style:background={mark.color}>
-    {#if mark.icon}
-      <canvas use:paintIcon={mark.icon}></canvas>
-    {:else if mark.letter}
-      {mark.letter}
-    {:else if choice.kind === 'clock'}
-      <svg class="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 5v3.5l2 1.5" /></svg>
-    {:else if choice.kind === 'battery'}
-      <svg class="battery" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="11" height="7" rx="2" /><path d="M14.5 7v2" /></svg>
-    {:else if mark.glyph}
-      <svg class="sky" viewBox="0 0 24 24"><path d={DRAWINGS[mark.glyph]} /></svg>
-    {:else if mark.drawing}
-      <svg class="drawn" viewBox="0 0 16 16"><path d={mark.drawing} /></svg>
-    {:else}
-      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /></svg>
-    {/if}
-  </span>
+{#snippet face(choice: Choice<Listed>)}
+  <Mark {choice} />
   <span class="label" style:translate="{drawn.slide}px 0">{choice.label}</span>
   <span class="enter">↵</span>
 {/snippet}
@@ -231,7 +171,10 @@
   spellcheck="false"
   autocomplete="off"
   use:focus
-  oninput={() => (pick = 0)}
+  oninput={() => {
+    pick = 0
+    if (line.trim() === '?') onhelp?.()
+  }}
   onkeydown={keydown}
   in:enter|global
   out:exit|global
@@ -257,12 +200,12 @@
   onpointerdown={(event) => event.button === 0 && choice && !running && give()}
   onclick={(event) => event.detail < 2 && run(false)}
 >
-  {#if shown && mark}
+  {#if shown}
     <!-- The ellipsis waits for the chip to settle, so a growing label is revealed, not cut. -->
-    <span class="row" class:moving={drawn.moving}>{@render face(shown, mark)}</span>
+    <span class="row" class:moving={drawn.moving}>{@render face(shown)}</span>
     <!-- Laid out at its own width, out of sight: the chip springs to it. -->
     <span class="row ghost" aria-hidden="true" bind:offsetWidth={natural}>
-      {@render face(choice ?? shown, mark)}
+      {@render face(choice ?? shown)}
     </span>
   {/if}
 </button>
@@ -358,50 +301,6 @@
     visibility: hidden;
   }
 
-  .mark {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 5px;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-  }
-
-  .mark canvas {
-    width: 100%;
-    height: 100%;
-  }
-
-  .mark svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: #fbbf24;
-    stroke-width: 2;
-  }
-
-  .mark svg.clock,
-  .mark svg.battery,
-  .mark svg.sky,
-  .mark svg.drawn {
-    stroke: #fff;
-    stroke-linecap: round;
-  }
-
-  .mark svg.drawn {
-    stroke-width: 1.6;
-    stroke-linejoin: round;
-  }
-
-  /* Drawn on 24 units, so its stroke matches the clock's at 14 px. */
-  .mark svg.sky {
-    stroke-width: 2.8;
-    stroke-linejoin: round;
-  }
-
   .label {
     flex: 0 1 auto;
     min-width: 0;
@@ -418,14 +317,10 @@
     color: rgb(255 255 255 / 0.6);
   }
 
-  /* The slot and the glyph keep their colors in a contrast theme; the chip itself is outlined. */
+  /* The chip is outlined in a contrast theme; the mark keeps its colors (Mark.svelte). */
   @media (forced-colors: active) {
     .chip {
       outline: 1px solid CanvasText;
-    }
-
-    .mark {
-      forced-color-adjust: none;
     }
   }
 

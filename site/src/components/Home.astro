@@ -148,6 +148,16 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 				<p class="ask-note" data-reveal style="--d: 3">{t.askNote}</p>
 			</section>
 
+			<section class="every wrap" aria-labelledby="every-title">
+				<h2 id="every-title" class="h2" data-reveal>{t.everyTitle}</h2>
+				<p class="keys" data-reveal style="--d: 1">{t.everyLine}</p>
+				<div class="clip-stage fits" data-ui data-reveal style="--d: 2" data-scene="every" aria-hidden="true">
+					<span class="scene-keys">Win + Alt + A</span>
+					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+				</div>
+				<p class="ask-note" data-reveal style="--d: 3">{t.everyNote}</p>
+			</section>
+
 			<section class="quiet wrap" aria-labelledby="quiet-title">
 				<div class="quiet-head"><h2 id="quiet-title" class="h2" data-reveal>{t.quietTitle}</h2></div>
 				<div class="quiet-rows">
@@ -615,6 +625,20 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 						[1050, 'down'],
 						[1600, 'tab'],
 						[2150, 'tab'],
+					],
+				},
+				// Win+Alt+A: the list of every action opens, and the highlight walks down it.
+				every: {
+					ms: 2600,
+					end: ['actions', 'down', 'down', 'down'],
+					again: 'actions',
+					steps: [
+						[0, (stage) => stage.classList.add('keyed')],
+						[450, 'actions'],
+						[450, (stage) => stage.classList.remove('keyed')],
+						[1100, 'down'],
+						[1500, 'down'],
+						[1900, 'down'],
 					],
 				},
 				// A video fills the screen and the island slides off; it ends, the time comes back, then tucks itself.
@@ -1235,6 +1259,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 	/* The command bar, played by the app's own island at up to 4/3 of its size. */
 	.ask,
 	.clip,
+	.every,
 	.tune {
 		padding-top: 200px;
 	}

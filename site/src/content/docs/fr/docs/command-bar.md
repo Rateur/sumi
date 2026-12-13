@@ -35,6 +35,10 @@ La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle apprend de vo
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
 - **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
 
+## Tout ce qu'elle fait
+
+Appuyez sur **Win+Alt+A** de n'importe où, ou tapez `?` seul dans la barre : elle liste ce qu'elle fait, chaque action avec une ligne qui la lance, comme `25m` pour un minuteur ou `cpu` pour l'utilisation. Tapez pour filtrer, **↑** et **↓** pour choisir. **Entrée** ouvre ce qui n'a besoin de rien d'autre, comme les batteries ou la capture. Pour le reste, comme un minuteur ou une question, elle met la ligne dans la barre, à modifier ou à envoyer. **Échap** ou à nouveau **Win+Alt+A** la ferme.
+
 ## Vos habitudes
 
 La barre s'adapte à vous au fil de l'usage :

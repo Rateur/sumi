@@ -7,13 +7,14 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
   import logo from './assets/logo.svg'
+  import { ACTION_WORDS } from './lib/actions'
   import { calculate } from './lib/calc'
   import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from './lib/clipboard'
   import { Ink, clip, corner, paces, type Box } from './lib/ink'
   import { percent } from './lib/power'
   import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from './lib/settings'
   import { HOTS, degrees } from './lib/thermal'
-  import { CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
+  import { ACTIONS, CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
   import { DRAWINGS, chip, sky } from './lib/weather'
   import { WORDS as WELCOME, keysOf } from './lib/welcome'
 
@@ -22,7 +23,7 @@
   // applies it and sends back what the window shows. The browser has no Rust: a stand-in keeps the choices, so the
   // window can be tried with `npm run dev` at /settings.html. In the app, nothing shows before Rust's answer.
   const tauri = isTauri()
-  const FIRST_FREE = ['Win+Alt+S', 'Win+Alt+V', 'Win+Alt+C']
+  const FIRST_FREE = ['Win+Alt+S', 'Win+Alt+V', 'Win+Alt+C', 'Win+Alt+A']
   let view = $state<View>({
     settings: DEFAULTS,
     keys: FIRST_FREE,
@@ -419,6 +420,7 @@
     bar: [GLYPHS.command[0], words.bar],
     clipboard: [ITEMS.clip, CLIPBOARD_WORDS[lang].search],
     capture: [CAPTURE, words.which.capture],
+    actions: [ACTIONS, ACTION_WORDS[lang].search],
   } as const)
   const shownKeys = $derived(keysOf(view.keys[SHORTCUTS.indexOf(shown)] ?? undefined, lang))
 

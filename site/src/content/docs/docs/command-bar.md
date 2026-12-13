@@ -35,6 +35,10 @@ The chip says what Enter will do, before you press it. It learns from your habit
 - **Esc** closes the bar and gives the focus back to the window you were in. A click elsewhere or switching apps closes it too.
 - **Ctrl+,** closes the bar and opens Sumi's settings.
 
+## Everything it does
+
+Press **Win+Alt+A** from anywhere, or type `?` on its own in the bar: it lists what it does, each with a line that does it, such as `25m` for a timer or `cpu` for the usage. Type to filter, **↑** and **↓** to choose. **Enter** opens what needs nothing more, such as the batteries or the capture. For the others, such as a timer or a question, it puts the line in the bar for you to change or send. **Esc** or **Win+Alt+A** again closes it.
+
 ## Your habits
 
 The bar adapts to you as you use it:
