@@ -16,7 +16,7 @@
 Sumi affiche une petite pilule noire en haut de l'écran. Elle donne l'heure, puis change quand il se passe quelque chose : une chanson démarre, une app allume votre micro, un minuteur se termine. Un clic dessus affiche les commandes.
 
 > [!NOTE]
-> Sumi est en début de développement. La version 0.13.0 affiche l'heure, ajoute la date quand le curseur se pose dessus, s'ouvre en panneau au clic, se masque quand un jeu ou une vidéo est en plein écran, affiche votre musique avec ses commandes et le volume, met un point à côté de l'île quand une app utilise votre micro ou votre caméra, ouvre une barre de commande pour un minuteur, un calcul, une conversion, une app, la météo ou une question, se range en un trait en haut quand vous la balayez ou la laissez au repos, donne la batterie de votre PC et de vos appareils, même celle que Windows ne montre pas, affiche l'utilisation et les températures de votre PC, avec une alerte quand une pièce chauffe trop, ouvre l'historique du presse-papiers dans la barre de commande, et copie une couleur, un texte ou un code QR depuis l'écran. Dans ses réglages, dessinés à l'encre de Sumi, vous choisissez l'écran où elle se trouve, la langue, les raccourcis et ce qui se range seul, vous la gardez hors des partages d'écran, et vous voyez les nouveautés après chaque mise à jour. À partir de la 0.14, Sumi se met à jour toute seule : l'île dit quand une nouvelle version sort, et un clic l'installe.
+> Sumi est en début de développement. La version 0.14.0 affiche l'heure, ajoute la date quand le curseur se pose dessus, s'ouvre en panneau au clic, se masque quand un jeu ou une vidéo est en plein écran, affiche votre musique avec ses commandes et le volume, met un point à côté de l'île quand une app utilise votre micro ou votre caméra, ouvre une barre de commande pour un minuteur, un calcul, une conversion, une app, la météo ou une question, qui apprend vos habitudes et liste toutes les actions avec `Win+Alt+A`, se range en un trait en haut quand vous la balayez ou la laissez au repos, donne la batterie de votre PC et de vos appareils, même celle que Windows ne montre pas, affiche l'utilisation et les températures de votre PC, avec une alerte quand une pièce chauffe trop, ouvre l'historique du presse-papiers dans la barre de commande, et copie une couleur, un texte ou un code QR depuis l'écran. Dans ses réglages, dessinés à l'encre de Sumi, vous choisissez l'écran où elle se trouve, la langue, les raccourcis et ce qui se range seul, vous la gardez hors des partages d'écran, et vous voyez les nouveautés après chaque mise à jour. Elle se met à jour toute seule : l'île dit quand une nouvelle version sort, et un clic l'installe.
 
 ## Télécharger
 
@@ -26,7 +26,7 @@ L'installateur n'est pas encore signé. Votre navigateur peut le retenir comme p
 
 ## Feuille de route
 
-Chaque étape sort dans sa propre version. La 0.14 est en cours, et la 0.15 suit. Les étapes plus lointaines n'ont pas encore de numéro. La 1.0 peut sortir avant que toutes les cases soient cochées, et ce qui reste viendra après.
+Chaque étape sort dans sa propre version. La 0.15 est en cours. Les étapes plus lointaines n'ont pas encore de numéro. La 1.0 peut sortir avant que toutes les cases soient cochées, et ce qui reste viendra après.
 
 - [x] L'île en haut de l'écran, avec l'heure (0.1.0)
 - [x] Les animations à ressort : posez le curseur sur l'île et elle s'élargit, cliquez et elle s'ouvre (0.2.0)
@@ -42,7 +42,7 @@ Chaque étape sort dans sa propre version. La 0.14 est en cours, et la 0.15 suit
 - [x] Choisir l'écran où se trouve l'île, et la garder hors des partages d'écran (0.12.0)
 - [x] Des réglages à l'encre de Sumi : une pilule de pages, et l'île montre ce que change chaque page ; les nouveautés après chaque mise à jour (0.13.0)
 - [x] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13.0)
-- [ ] La barre apprend de vos choix, sans IA : ce que vous choisissez passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci ; `Win+Alt+A`, ou `?` dans la barre, liste toutes les actions qu'elle comprend ; Sumi se met à jour depuis l'île (0.14)
+- [x] La barre apprend de vos choix, sans IA : ce que vous choisissez passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci ; `Win+Alt+A`, ou `?` dans la barre, liste toutes les actions qu'elle comprend ; Sumi se met à jour depuis l'île (0.14.0)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (0.15)
 - [ ] Masquer l'île quand une app de votre choix est au premier plan : un contributeur s'en occupe, et elle arrivera dans la version en cours quand elle sera prête ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Verrouiller, mettre en veille, redémarrer ou éteindre depuis la barre, et les outils de Windows par leur nom : `emoji`, `dictée`, `capture d'écran`

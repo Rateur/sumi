@@ -106,7 +106,7 @@ export const GLYPHS = {
 export type Page = keyof typeof GLYPHS
 
 /** The release the What's new page tells, and what it brings, each shown on the island above it. */
-export const NEWS = { release: '0.13', items: ['ink', 'calc'] } as const
+export const NEWS = { release: '0.14', items: ['habits', 'actions', 'updates'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 /** The list of actions' glyph, for the same preview: three dotted lines. */
@@ -197,10 +197,11 @@ export const WORDS = {
       start: 'Getting started',
       try: 'Try it',
       items: {
-        ink: ['Settings in ink', 'Each page shows on the island what it changes, and the ink follows your choices.'],
-        calc: ['Calculations in the bar', 'Type 12*7 or 5 km in mi: the answer shows, Enter copies it. Start with large to see it in big type.'],
+        habits: ['A bar that learns', 'What you pick for a line comes first, and the empty bar offers what you use at this hour. No AI: it counts, on this PC.'],
+        actions: ['Every action, Win+Alt+A', 'Lists everything the bar does, each with a line that does it. Type ? in the bar for the same list.'],
+        updates: ['Sumi updates itself', 'The island says when a new version is out, and one click installs it. Check any time on the About page.'],
       },
-      sum: '5 km in mi',
+      offer: 'Open Spotify',
     },
     licence: 'Free and open source, MIT licence.',
     code: 'Source code',
@@ -306,10 +307,11 @@ export const WORDS = {
       start: 'Prise en main',
       try: 'Essayer',
       items: {
-        ink: ['Des réglages à l’encre', 'Chaque page montre sur l’île ce qu’elle change, et l’encre suit vos choix.'],
-        calc: ['Des calculs dans la barre', 'Tapez 12*7 ou 5 km en mi : la réponse s’affiche, Entrée la copie. Commencez par grand pour la voir en très gros.'],
+        habits: ['Une barre qui apprend', 'Ce que vous choisissez pour une ligne passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci. Sans IA : elle compte, sur ce PC.'],
+        actions: ['Toutes les actions, Win+Alt+A', 'Liste tout ce que fait la barre, chaque action avec une ligne qui la lance. Tapez ? dans la barre pour la même liste.'],
+        updates: ['Sumi se met à jour toute seule', 'L’île dit quand une nouvelle version sort, et un clic l’installe. Vérifiez à tout moment à la page À propos.'],
       },
-      sum: '5 km en mi',
+      offer: 'Ouvrir Spotify',
     },
     licence: 'Gratuit et open source, licence MIT.',
     code: 'Code source',
