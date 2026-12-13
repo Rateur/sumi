@@ -4,6 +4,16 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+A command bar that learns your habits, every action one shortcut away, and updates that install themselves.
+
+### Added
+
+- **Sumi updates itself.** At launch and when the settings open, at most once a day, it asks GitHub for a newer version. The island says so once, and a click downloads it, checks it against Sumi's own key, installs it without a window and starts Sumi again. Settings › About has **Check now** and **Install**, and **Check every day** turns the daily check off. Type `updates` in the bar to check at any time.
+- **The command bar learns from your habits.** What you pick for a line comes first the next time, and the empty bar offers what you use at this hour: Tab turns to the next two. Sumi learns by counting, with no AI, and never keeps a question, a sum or big type. What it learns stays on this PC, encrypted for your Windows account. Turn off **Learn from your habits** in Settings, on the Command bar page, and it's deleted.
+- **Everything the bar does**, listed by `Win+Alt+A` from anywhere or `?` on its own in the bar, each with a line that does it. The shortcut can be changed in Settings. Type to filter. Enter opens what needs nothing more, and puts the line in the bar for the rest, such as a timer or a question.
+
 ## [0.13.0] - 2026-12-12
 
 Settings in Sumi's ink, calculations in the command bar, and what's new after each update.
@@ -399,7 +409,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/Rateur/sumi/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Rateur/sumi/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Rateur/sumi/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Rateur/sumi/compare/v0.10.2...v0.11.0

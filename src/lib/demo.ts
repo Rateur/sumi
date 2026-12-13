@@ -1,5 +1,5 @@
 import { isTauri } from '@tauri-apps/api/core'
-import type { Listed } from '../CommandBar.svelte'
+import type { Listed } from '../components/Mark.svelte'
 import { fold, langOf } from './intent'
 import type { Activity } from './activities'
 import type { Captured } from './capture'
@@ -294,6 +294,10 @@ export function demo(island: {
   fullscreen: () => void
   bar: () => void
   clipboard: () => void
+  list: () => void
+  offer: (version: string) => void
+  install: () => void
+  updating: (percent: number) => void
   capture: () => void
   captured: (captured: Captured) => void
   boxed: () => void
@@ -358,6 +362,13 @@ export function demo(island: {
     fullscreen: island.fullscreen,
     bar: island.bar,
     clipboard: island.clipboard,
+    actions: island.list,
+    // A newer Sumi, said on the island, then a click on it and the download's count, as the app shows them.
+    update: () => island.offer('0.15.0'),
+    install: () => {
+      island.install()
+      ;[24, 61, 100].forEach((percent, i) => setTimeout(() => island.updating(percent), 500 * (i + 1)))
+    },
     forget: () => (island.kept = null),
     capture: () => {
       island.capture()
@@ -377,6 +388,7 @@ export function demo(island: {
     // the clipboard history's highlight and turn its action.
     enter: () => key('Enter'),
     down: () => key('ArrowDown'),
+    up: () => key('ArrowUp'),
     tab: () => key('Tab'),
     clear: () => (island.activities = island.activities.filter((a) => !isTimer(a))),
     welcome: island.welcome,

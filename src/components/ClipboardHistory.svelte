@@ -16,11 +16,11 @@
     written,
     type Action,
     type Format,
-  } from './lib/clipboard'
-  import type { Lang } from './lib/intent'
-  import { ENTER, EXIT, FILTER_IN, HL, bezier } from './lib/motion'
-  import { LIST } from './lib/shapes'
-  import { Spring } from './lib/spring'
+  } from '../lib/clipboard'
+  import type { Lang } from '../lib/intent'
+  import { ENTER, EXIT, FILTER_IN, HL, bezier } from '../lib/motion'
+  import { LIST } from '../lib/shapes'
+  import { Spring } from '../lib/spring'
 
   // The clipboard history's list, under the bar's own row: the field and the count, the rows, the ink highlight and
   // the chip that rides it. Each row shows its type, and on its right the dim word for what Tab gives next. The shape

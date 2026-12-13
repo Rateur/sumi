@@ -34,7 +34,9 @@ Un appel, le point du micro ou de la caméra et un minuteur qui sonne restent to
 
 ## Barre de commande
 
-Changez le raccourci de la barre de commande, de l'historique du presse-papiers et de la capture. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
+Changez le raccourci de la barre de commande, de l'historique du presse-papiers, de la capture et de la liste de toutes les actions. Cliquez sur un raccourci, puis appuyez sur les nouvelles touches : Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace. Échap annule. Si une autre app utilise déjà ces touches, la fenêtre l'indique et garde l'ancien raccourci.
+
+**Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il est activé d'office. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
 
 ## Presse-papiers
 
@@ -47,15 +49,15 @@ Changez le raccourci de la barre de commande, de l'historique du presse-papiers 
 
 ## Nouveautés
 
-La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les trois raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers ou la capture, comme son raccourci. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
+La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur l'île, puis les quatre raccourcis avec leurs touches. **Essayer** ouvre la barre de commande, l'historique du presse-papiers, la capture ou la liste de toutes les actions, comme son raccourci. Après une mise à jour, l'île annonce les nouveautés une fois : cliquez dessus pour ouvrir cette page.
 
 ## À propos
 
-La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
+La version, le code source et un rapport de bug sur GitHub. **Mises à jour** dit si Sumi est à jour, avec **Rechercher**, ou **Installer** quand une nouvelle version est prête. **Vérifier chaque jour**, activé d'office, laisse Sumi demander à GitHub au lancement et à l'ouverture des réglages, au plus une fois par jour. Voir [Mises à jour](../updates/). **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
 
 ## Où ils sont gardés
 
-Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
+Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. Ce qu'apprend la barre de commande de vos habitudes est dans un fichier à part, `habits`, dans `%LOCALAPPDATA%\io.github.rateur.sumi`, chiffré par Windows pour votre compte. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
 
 ## Limites
 

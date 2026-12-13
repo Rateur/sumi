@@ -65,6 +65,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'capture' }
   // Sumi's settings window: « Réglages de Sumi ».
   | { kind: 'settings' }
+  // Whether GitHub has a newer Sumi: « Rechercher les mises à jour ».
+  | { kind: 'update' }
   // `peek` is what the island shows after Enter: 'Claude', or 'Claude · navigateur' when it opens on the web.
   | { kind: 'ask'; to: Target; question: string; web: boolean; peek: string }
 )
@@ -114,6 +116,7 @@ const WORDS = {
     clipboard: 'Presse-papiers',
     capture: 'Capture',
     settings: 'Réglages de Sumi',
+    update: 'Rechercher les mises à jour',
     none: (q: string) => `Aucune app « ${q} »`,
     copied: (v: string) => `${v} copié`,
     large: (t: string) => `En grand · ${t}`,
@@ -131,6 +134,7 @@ const WORDS = {
     clipboard: 'Clipboard',
     capture: 'Capture',
     settings: 'Sumi settings',
+    update: 'Check for updates',
     none: (q: string) => `No app "${q}"`,
     copied: (v: string) => `Copied ${v}`,
     large: (t: string) => `Large · ${t}`,
@@ -927,6 +931,9 @@ const CAPTURE = /^(?:capture|capturer|pipette|eyedropper|colou?r picker)$/
 const LARGE = /^(?:en grand|grand|large|big)\s+(.+)$/i
 
 const SETTINGS = /^(?:(?:reglages?|parametres?|settings?)(?:(?: de)? sumi)?|sumi (?:settings|reglages|parametres))$/
+/** Sumi's updates, as the line reads folded: « mises à jour », « mettre à jour sumi », 'check for updates'. */
+const UPDATES =
+  /^(?:(?:(?:re)?cherche[rz]?|verifie[rz]?) (?:les |des )?mises? a jour|mises? a jour(?: de sumi)?|met(?:s|tre|tez)? a jour sumi|(?:check|look) for updates?|updates?(?: sumi)?|update sumi)$/
 
 // --- The weather ---
 
@@ -1179,6 +1186,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       if (windows) tied.push(windows)
       return [{ kind: 'settings', label: WORDS[lang].settings }, typed]
     }
+    if (UPDATES.test(whole.text) || UPDATES.test(text)) return [{ kind: 'update', label: WORDS[lang].update }, typed]
     if (named) return [open(named), typed]
     if (NEGATION.test(text)) return [ask(order[0], typed, claudeApp, lang), typed]
     // A tail still being typed holds what the line says without it: 'quelle heure st' and 'ouvre discord st' on

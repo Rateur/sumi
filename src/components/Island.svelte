@@ -6,7 +6,7 @@
   import { MediaQuery, SvelteMap } from 'svelte/reactivity'
   import { fade as dissolve } from 'svelte/transition'
   import { innerHeight, innerWidth } from 'svelte/reactivity/window'
-  import { arrange, asleep, peeks, stillPicked, type Activity, type Arrangement, type Presence } from './lib/activities'
+  import { arrange, asleep, peeks, stillPicked, type Activity, type Arrangement, type Presence } from '../lib/activities'
   import {
     formatBubbleTime,
     formatCountdown,
@@ -14,8 +14,8 @@
     formatShortDate,
     formatTime,
     msUntilNextMinute,
-  } from './lib/clock'
-  import { tint } from './lib/color'
+  } from '../lib/clock'
+  import { tint } from '../lib/color'
   import {
     CAPTURE,
     CLOSE,
@@ -37,8 +37,8 @@
     motion,
     squash,
     type Axis,
-  } from './lib/motion'
-  import { label, light, quiet, tagged, type Privacy } from './lib/privacy'
+  } from '../lib/motion'
+  import { label, light, quiet, tagged, type Privacy } from '../lib/privacy'
   import {
     BUBBLE,
     GAP,
@@ -59,7 +59,7 @@
     type TimerFit,
     type View,
     type Welcome,
-  } from './lib/shapes'
+  } from '../lib/shapes'
   import {
     MUTE,
     advancing,
@@ -76,8 +76,8 @@
     type Player,
     type Players,
     type Snapshot,
-  } from './lib/music'
-  import { Spring } from './lib/spring'
+  } from '../lib/music'
+  import { Spring } from '../lib/spring'
   import {
     add,
     chimeSlot,
@@ -96,8 +96,10 @@
     start as startTimer,
     words,
     type Timer,
-  } from './lib/timers'
-  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from './lib/intent'
+  } from '../lib/timers'
+  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from '../lib/intent'
+  import { habitKey, predict, rank, remember, type Habit } from '../lib/habits'
+  import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from '../lib/actions'
   import {
     BOLT,
     COMPACT,
@@ -117,7 +119,7 @@
     type Low,
     type Peeked,
     type Power,
-  } from './lib/power'
+  } from '../lib/power'
   import {
     DRAWINGS,
     FETCH,
@@ -136,7 +138,7 @@
     type City,
     type Kept,
     type Sky,
-  } from './lib/weather'
+  } from '../lib/weather'
   import {
     gauges,
     gaugesSize,
@@ -147,10 +149,10 @@
     title as heatTitle,
     type Hot,
     type Part,
-  } from './lib/thermal'
-  import { meters, readOut as readUsage, title as usageTitle, type Load } from './lib/usage'
-  import { WORDS, announce, keysOf, newsLine } from './lib/welcome'
-  import { langFor, type Settings, type View as SettingsView } from './lib/settings'
+  } from '../lib/thermal'
+  import { meters, readOut as readUsage, title as usageTitle, type Load } from '../lib/usage'
+  import { UPDATE_WORDS, WORDS, announce, keysOf, newsLine, updateLine } from '../lib/welcome'
+  import { langFor, type Settings, type View as SettingsView } from '../lib/settings'
   import {
     AUTO,
     DRAINS,
@@ -166,8 +168,8 @@
     type Notch,
     type Policy,
     type Tucker,
-  } from './lib/tuck'
-  import { TRAY, badge, tip, type Tray } from './lib/tray'
+  } from '../lib/tuck'
+  import { TRAY, badge, tip, type Tray } from '../lib/tray'
   import {
     CLIPBOARD_WORDS,
     GLYPHS,
@@ -183,7 +185,7 @@
     type Action,
     type Format,
     type Landed,
-  } from './lib/clipboard'
+  } from '../lib/clipboard'
   import {
     CAPTURE_GLYPHS,
     CAPTURE_KEYS,
@@ -191,9 +193,11 @@
     result as copied,
     type CaptureKey,
     type Captured,
-  } from './lib/capture'
+  } from '../lib/capture'
+  import Actions from './Actions.svelte'
   import ClipboardHistory from './ClipboardHistory.svelte'
-  import CommandBar, { markOf, type Listed } from './CommandBar.svelte'
+  import CommandBar from './CommandBar.svelte'
+  import { UPDATE, markOf, type Listed } from './Mark.svelte'
   import PrivacyCard, { paintIcon } from './PrivacyCard.svelte'
   import Batteries from './Batteries.svelte'
   import Gauges from './Gauges.svelte'
@@ -302,7 +306,12 @@
   let found: string[] = []
   const searchable = $derived(history?.map((text) => searchKey(text, kindOf(text, paths), lang)) ?? [])
   const matches = $derived(history ? matching(history, searchable, query) : [])
-  const listed = $derived(history ? listRows(matches.length, history.length, query, lang) : 0)
+  // What the bar does, listed under it by `?` or Win+Alt+A, as `query` filters it.
+  let helping = $state(false)
+  // The rows a list under the bar shows.
+  const listed = $derived.by(() =>
+    history ? listRows(matches.length, history.length, query, lang) : helping ? actionRows(matched.length) : 0,
+  )
   // The screen capture: whether Rust takes input, the HEX under the loupe and whether Shift asks for the text's
   // colour. `captureView` is the island's view of it, measured from the hidden copies below, and `got` what was
   // copied, which shows for 3 s. `bead` is the colour the result's bead holds. The demo settles its stand-in through
@@ -320,6 +329,9 @@
   let doneRow = $state<HTMLElement>()
   let apps = $state<Listed[]>([])
   let claudeApp = $state(false)
+  // What the bar learned from each Enter, once the settings allow it: Rust keeps it sealed across restarts.
+  let learning = $state(false)
+  let habits = $state.raw<Habit[]>([])
   let shortcut = $state<string>()
   // The first-launch welcome: due ('waiting'), on the island, or over for this session. `welcome` is its view once
   // it greets, `blank` keeps the time out of the island it drops in, and `mark` is the logo that stands in for the
@@ -397,8 +409,30 @@
           ? arrangement.bubble
           : undefined,
   )
-  // The bar names timers as the island does, so 'stop minuteur 2' finds the second one. While it asks for the
-  // weather's or the clipboard history's yes, its one chip is that yes.
+  // The bar names timers as the island does, so 'stop minuteur 2' finds the second one.
+  const given = $derived({
+    apps,
+    lang,
+    claudeApp,
+    timers: timers.map((t) => ({ ...t, label: named.get(t.id) })),
+    now: now.getTime(),
+    battery,
+    parts: thermal,
+    load,
+    city: here?.name,
+  })
+  // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
+  // gone offers nothing.
+  const predicted = $derived(
+    barOpen && !line.trim()
+      ? predict(habits, given.now).flatMap(({ line, key }) => {
+          const choice = choices(line, given).find((c) => habitKey(c) === key)
+          return choice ? [{ line, choice }] : []
+        })
+      : [],
+  )
+  // While it asks for the weather's or the clipboard history's yes, its one chip is that yes. Otherwise the rules'
+  // choices, the one you pick for this line first.
   const options = $derived(
     !barOpen
       ? ([] as Choice<Listed>[])
@@ -406,18 +440,15 @@
         ? [{ kind: 'clipboard' as const, label: CLIPBOARD_WORDS[lang][refused ? 'again' : 'allow'] }]
         : asking
           ? [{ ...asking, label: WEATHER_WORDS[lang].allow }]
-          : choices(line, {
-              apps,
-              lang,
-              claudeApp,
-              timers: timers.map((t) => ({ ...t, label: named.get(t.id) })),
-              now: now.getTime(),
-              battery,
-              parts: thermal,
-              load,
-              city: here?.name,
-            }),
+          : line.trim()
+            ? rank(choices(line, given), line, habits, given.now)
+            : predicted.map((p) => p.choice),
   )
+  // The list by `?` or Win+Alt+A: an app's line is the one you open most.
+  const everything = $derived(
+    helping ? actions(given, predict(habits, given.now, habits.length).find((p) => p.key.startsWith('app:'))?.line) : [],
+  )
+  const matched = $derived(filtered(everything, query))
   const size = $derived(sizeOf(view))
   // A timer's shape changes size without changing view, as an hour passes or its name shows.
   const key = $derived(
@@ -1203,6 +1234,9 @@
       listen('bar://toggle', () => toggleBar()),
       listen('clipboard://toggle', toggleHistory),
       listen('capture://toggle', toggleCapture),
+      listen('actions://toggle', toggleActions),
+      listen<string>('updates://found', ({ payload }) => offer(payload)),
+      listen<number>('updates://progress', ({ payload }) => installing && showInstalling(payload)),
       listen<string>('capture://pixel', ({ payload }) => pixel(payload)),
       listen('capture://box', boxed),
       listen('island://tuck', toggleTuck),
@@ -1337,7 +1371,9 @@
   let news = false
   let newsNode: HTMLElement | undefined
   let version = $state('')
-  const newsText = $derived(newsLine(version, lang))
+  // A newer Sumi GitHub gave, which the same line offers once: a click installs it.
+  let offering = $state<string>()
+  const newsText = $derived(offering ? updateLine(offering, lang) : newsLine(version, lang))
 
   const ask = <T>(command: string, fallback: T) =>
     tauri ? invoke<T>(command).catch(() => fallback) : Promise.resolve(fallback)
@@ -1348,11 +1384,18 @@
     policy = { ...AUTO, ...settings.tuck }
     colour = settings.colour
     hot = settings.hot
+    learning = settings.habits
+    // Turned off, Rust deletes them: forgotten here too.
+    if (!learning) habits = []
   }
   ask<SettingsView | null>('settings_view', null).then((view) => {
     if (!view) return
     apply(view.settings)
     version = view.version
+  })
+  // An Enter given meanwhile is newer.
+  ask<Habit[]>('habits_kept', []).then((kept) => {
+    if (!habits.length) habits = kept
   })
   Promise.all([
     ask<Presence>('island_presence', 'shown'),
@@ -1412,9 +1455,10 @@
       step,
       width: welcomeWidth(step, wide(node)),
     })
-    const hello = beat('hello', greet)
     // Without a shortcut, the right-click comes in its place.
     const lines = (news ? [beat('news', newsNode)] : [beat('keys', row), beat('menu', rightClick)]).filter((line) => line.width)
+    // An update's line comes in place of the greeting: Sumi has already said hello.
+    const hello = offering && lines[0] ? lines[0] : beat('hello', greet)
     greeting = 'playing'
     first = arrangement.island?.id
     const t0 = performance.now() - (dropping ? 0 : WELCOME.ink)
@@ -1469,7 +1513,8 @@
   // A click on the news opens them in the settings window, and counts as seen.
   function seeNews() {
     skip()
-    if (tauri) invoke('settings_open', { page: 'news' }).catch(console.error)
+    if (offering) install()
+    else if (tauri) invoke('settings_open', { page: 'news' }).catch(console.error)
   }
 
   function save() {
@@ -2154,8 +2199,9 @@
     if (barOpen && tauri && giveBack) invoke('bar_focus', { open: false })
     barOpen = false
     line = ''
-    if (asking || allowing || history) spoken = ''
+    if (asking || allowing || history || helping) spoken = ''
     asking = undefined
+    helping = false
     // Closed while it asked: a no, so the next ask says « Activer ».
     if (allowing) refused = true
     allowing = false
@@ -2172,11 +2218,11 @@
   // The monogram of an app whose icon hasn't come yet, as in the privacy card.
   const MONOGRAM = 'rgb(255 255 255 / 0.16)'
 
-  // Each app on the chip or a Tab away, the ones that tied too, gets its icon from Rust, once. The monogram keeps its
-  // place until it arrives.
+  // Each app on the chip or a Tab away, the ones that tied too, and the one the list of actions shows, gets its icon
+  // from Rust, once. The monogram keeps its place until it arrives.
   $effect(() => {
     if (!tauri) return
-    for (const { id } of appsOf(options)) {
+    for (const { id } of appsOf([...options, ...everything.map((a) => a.choice)])) {
       if (!id || id in icons) continue
       icons[id] = null
       invoke<Listed['icon']>('app_icon', { id })
@@ -2202,6 +2248,7 @@
     // Nothing to show: Enter does nothing.
     const empty = (choice.kind === 'battery' && !opens(battery)) || (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
+    if (!asking && !allowing) learn(choice)
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2224,6 +2271,7 @@
     else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges(true)
     else if (choice.kind === 'calc') show({ text: choice.peek, ...markOf(choice) }, 1200)
     else if (choice.kind === 'large') openLarge(choice.text)
+    else if (choice.kind === 'update') checkUpdates()
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2249,6 +2297,95 @@
           show({ text: lang === 'fr' ? `Impossible d'ouvrir ${name}` : `Couldn't open ${name}`, ...mark }, 2000)
         })
     }
+  }
+
+  // Enter teaches the bar what the line meant, or the empty bar's offer, once the settings allow it.
+  function learn(choice: Choice<Listed>) {
+    const key = habitKey(choice)
+    const typed = line.trim() ? line : predicted.find((p) => habitKey(p.choice) === key)?.line
+    if (!learning || !key || !typed) return
+    habits = remember(habits, typed, key, Date.now())
+    if (tauri) invoke('habits_keep', { habits }).catch(console.error)
+  }
+
+  // Win+Alt+A opens the bar on what it does; pressed again, it closes.
+  function toggleActions() {
+    if (barOpen && helping) return closeBar()
+    if (hidden || capturing) return
+    if (!barOpen) toggleBar()
+    list()
+  }
+
+  // `?` on its own, or the shortcut: the bar lists what it does, from the line or the clipboard history.
+  function list() {
+    if (!barOpen || asking || allowing) return
+    history = undefined
+    line = ''
+    query = ''
+    helping = true
+    spoken = `${ACTION_WORDS[lang].count(everything.length)}. ${ACTION_WORDS[lang].help}`
+  }
+
+  // Enter on an action: its line goes in the bar, and one that needs nothing more runs, as if typed.
+  function perform(action: ActionRow<Listed>) {
+    if (!helping) return
+    helping = false
+    query = ''
+    line = action.line
+    if (action.runs) run(action.choice)
+  }
+
+  // --- Updates ---
+
+  // GitHub's newer version, as Rust heard it at launch, as the settings opened or from the bar: the island says it once,
+  // as the news line, when nothing else has it: no bar, panel, capture, call or timer, which a restart would end.
+  function offer(next: string) {
+    const told = offering === next
+    offering = next
+    const calm =
+      greeting === 'over' &&
+      presence === 'shown' &&
+      !hidden &&
+      !barOpen &&
+      !expanded &&
+      !capturing &&
+      !captureView &&
+      !activities.some((a) => a.kind === 'call' || a.kind === 'timer')
+    if (told || !calm) return
+    news = true
+    // The hidden copy measures the new line first.
+    flushed().then(() => play(false))
+  }
+  if (tauri) ask<string | null>('updates_found', null).then((found) => found && offer(found))
+
+  // A click on that line, or Enter on the bar's: the island says how far the download got, then the installer runs
+  // and Sumi starts again. An error says so, and Sumi stays as it was.
+  let installing = false
+  const showInstalling = (percent: number) =>
+    show({ text: UPDATE_WORDS[lang].installing(percent), drawing: UPDATE }, 120_000)
+  function install() {
+    if (installing) return
+    installing = true
+    showInstalling(0)
+    // The demo moves the count itself.
+    if (!tauri) return
+    invoke('updates_install').catch(() => {
+      installing = false
+      show({ text: UPDATE_WORDS[lang].failed, drawing: UPDATE }, 3000)
+    })
+  }
+
+  // « Mises à jour » in the bar: GitHub is asked now, and a newer version gets its line.
+  async function checkUpdates() {
+    const words = UPDATE_WORDS[lang]
+    show({ text: words.checking, drawing: UPDATE }, 20_000)
+    const found = tauri ? await invoke<string | null>('updates_check').catch(() => undefined) : null
+    if (found === undefined) return show({ text: words.offline, drawing: UPDATE }, 2000)
+    if (!found) return show({ text: words.current, drawing: UPDATE }, 2000)
+    clearTimeout(launchTimer)
+    launch = undefined
+    offering = undefined
+    offer(found)
   }
 
   // --- Weather ---
@@ -2807,7 +2944,7 @@
 
   // The site's live examples run the same demo, from `npm run showcase`.
   if (import.meta.env.DEV || import.meta.env.MODE === 'showcase') {
-    import('./lib/demo').then(({ demo }) =>
+    import('../lib/demo').then(({ demo }) =>
       demo({
         get activities() {
           return activities
@@ -2830,6 +2967,14 @@
         fullscreen: () => fullscreen(!hidden),
         bar: toggleBar,
         clipboard: toggleHistory,
+        list: toggleActions,
+        offer: (next: string) => {
+          offering = undefined
+          installing = false
+          offer(next)
+        },
+        install: seeNews,
+        updating: showInstalling,
         capture: toggleCapture,
         captured: (captured: Captured) => settleCapture?.(captured),
         boxed,
@@ -3396,6 +3541,19 @@
         onrun={act}
         onclose={() => closeBar()}
       />
+    {:else if parts.bar && helping}
+      <Actions
+        items={matched}
+        total={everything.length}
+        bind:query
+        {lang}
+        {reduced}
+        height={geometry.clip.height}
+        {enter}
+        {exit}
+        onrun={perform}
+        onclose={() => closeBar()}
+      />
     {:else if parts.bar}
       <CommandBar
         bind:line
@@ -3407,6 +3565,7 @@
         {enter}
         {exit}
         onrun={run}
+        onhelp={list}
         onclose={() => closeBar()}
       />
     {/if}

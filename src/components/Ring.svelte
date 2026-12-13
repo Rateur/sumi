@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import { FILL, colorOf, type Item } from './lib/power'
-  import type { Gauge } from './lib/thermal'
+  import { FILL, colorOf, type Item } from '../lib/power'
+  import type { Gauge } from '../lib/thermal'
 
   /** The plug-in peek's bolt, which the PC's ring wears too while it is on mains. */
   export const BOLT_PATH = 'M9.5 1.5 3.5 9H8l-1.5 5.5L12.5 7H8z'
@@ -13,7 +13,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Spring } from './lib/spring'
+  import { Spring } from '../lib/spring'
 
   // A battery's ring, drawn on 44 units so its stroke and glyph scale with it: the track at a quarter of its colour,
   // the arc from 12 o'clock, the device's glyph or "+N", and the PC's bolt on a disc of the island's black. A gauge

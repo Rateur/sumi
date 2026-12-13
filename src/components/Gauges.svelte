@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { TransitionConfig } from 'svelte/transition'
   import Ring from './Ring.svelte'
-  import { ENTER } from './lib/motion'
-  import { GAUGES, type Gauge } from './lib/thermal'
+  import { ENTER } from '../lib/motion'
+  import { GAUGES, type Gauge } from '../lib/thermal'
 
   // The gauges panel's content: a column of rows each for the usage and the temperatures, side by side once both have
   // rows. A row is a reading: its ring filling to it, its name and its value. The usage's rows change in place each
