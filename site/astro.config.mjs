@@ -39,7 +39,7 @@ export default defineConfig({
 				{
 					label: 'Start here',
 					translations: { fr: 'Pour commencer' },
-					items: ['docs/install', 'docs/privacy', 'docs/code-signing'],
+					items: ['docs/install', 'docs/updates', 'docs/privacy', 'docs/code-signing'],
 				},
 				{
 					label: 'Features',

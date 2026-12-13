@@ -53,7 +53,7 @@ La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur 
 
 ## À propos
 
-La version, le code source et un rapport de bug sur GitHub. **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
+La version, le code source et un rapport de bug sur GitHub. **Mises à jour** dit si Sumi est à jour, avec **Rechercher**, ou **Installer** quand une nouvelle version est prête. **Vérifier chaque jour**, activé d'office, laisse Sumi demander à GitHub au lancement et à l'ouverture des réglages, au plus une fois par jour. Voir [Mises à jour](../updates/). **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
 
 ## Où ils sont gardés
 

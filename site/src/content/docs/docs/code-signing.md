@@ -15,6 +15,10 @@ Until then, you can check that an installer was built by this repository's relea
 gh attestation verify Sumi-setup.exe -R Rateur/sumi
 ```
 
+## Updates
+
+Each update Sumi installs by itself is signed with Sumi's own key. The public key is in Sumi's source (`src-tauri/tauri.conf.json`), and the private key is a secret of this repository that only the release workflow reads. Sumi checks every download against the public key before it runs the installer, and refuses one that doesn't match. See [Updates](../updates/).
+
 ## Team roles
 
 - **Committers and reviewers:** [Rateur](https://github.com/Rateur). Changes from anyone else come as pull requests that Rateur reviews before they are merged.

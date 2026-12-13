@@ -16,7 +16,7 @@
 Sumi puts a small black pill at the top of your screen. It shows the time, then changes when something happens: a song starts, an app turns on your microphone, a timer runs out. Click it for controls.
 
 > [!NOTE]
-> Sumi is in early development. Version 0.13.0 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, a calculation, a unit conversion, an app, the weather or a question, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, drawn in Sumi's ink, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, keep it out of screen sharing, and see what's new after each update. Watch the repository (Custom → Releases) to hear about new versions.
+> Sumi is in early development. Version 0.13.0 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, a calculation, a unit conversion, an app, the weather or a question, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, drawn in Sumi's ink, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, keep it out of screen sharing, and see what's new after each update. From 0.14, Sumi updates itself: the island says when a new version is out, and a click installs it.
 
 ## Download
 
@@ -42,7 +42,7 @@ Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Step
 - [x] Choose the screen the island sits on, and keep it out of screen sharing (0.12.0)
 - [x] Settings in Sumi's ink: a pill of pages, and the island shows what each page changes; what's new after each update (0.13.0)
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
-- [ ] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands (0.14)
+- [ ] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands; Sumi updates itself from the island (0.14)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
@@ -54,7 +54,7 @@ Each step ships as its own version. 0.14 is under way, and 0.15 comes next. Step
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
 - [ ] More batteries: keyboards and mice on a Logitech receiver, and JBL speakers on the newer protocol, such as the Go 5 and the Xtreme 5
-- [ ] Automatic updates and the Microsoft Store (1.0)
+- [ ] The Microsoft Store (1.0)
 
 ## How it's built
 

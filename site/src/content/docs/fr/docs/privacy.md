@@ -7,13 +7,20 @@ Sumi n'a ni compte, ni télémétrie, ni statistiques d'usage. Ce qu'il affiche 
 
 ## Le réseau
 
-La météo est la première et la seule requête réseau de Sumi, et il faut l'autoriser :
+Sumi fait deux sortes de requêtes, et rien d'autre.
+
+**La météo**, une fois que vous l'autorisez :
 
 - Rien n'est envoyé tant que vous ne demandez pas la météo dans la barre de commande en appuyant sur Entrée. La première fois, la barre dit ce qui sera envoyé et attend votre oui ; Échap vaut non.
 - À chaque demande, [Open-Meteo](https://open-meteo.com) reçoit la ville tapée, ses coordonnées et, comme tout site, votre adresse IP, qu'il garde dans ses journaux jusqu'à 90 jours : voir ses [conditions](https://open-meteo.com/en/terms). Jamais votre propre position.
 - Votre oui et la dernière ville demandée restent sur ce PC, chiffrés par Windows pour votre compte, jusqu'à ce que vous choisissiez **Oublier la météo** dans le menu de l'icône ou dans les réglages. Les réponses ne sont jamais mises en cache ni écrites sur le disque.
 
-Voir [Météo](../weather/). La recherche de mises à jour, dans une version suivante, demandera la dernière version à GitHub, et restera désactivée tant que vous ne l'activez pas.
+**Les mises à jour**, activées d'office :
+
+- Au lancement et quand vous ouvrez les réglages, au plus une fois par jour, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP et la version de Sumi. Installer une mise à jour la télécharge depuis GitHub.
+- Désactivez **Vérifier chaque jour** dans les réglages, à la page À propos, et Sumi ne demande que quand vous le faites.
+
+Voir [Météo](../weather/) et [Mises à jour](../updates/).
 
 ## Sur votre PC
 

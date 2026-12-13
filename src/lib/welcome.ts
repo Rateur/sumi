@@ -26,6 +26,29 @@ export function newsLine(version: string, lang: Lang): string {
   return lang === 'fr' ? `Nouveau dans Sumi ${release} : cliquez pour voir.` : `New in Sumi ${release}: click to see.`
 }
 
+/** The line the island says once a newer Sumi is out: a click installs it. */
+export function updateLine(version: string, lang: Lang): string {
+  return lang === 'fr' ? `Sumi ${version} est là : cliquez pour l'installer.` : `Sumi ${version} is here: click to install.`
+}
+
+/** What the island says while it looks for an update and installs one. */
+export const UPDATE_WORDS = {
+  fr: {
+    checking: 'Recherche de mises à jour…',
+    current: 'Sumi est à jour',
+    offline: 'Impossible de joindre GitHub',
+    installing: (percent: number) => `Mise à jour… ${percent} %`,
+    failed: 'Échec de la mise à jour',
+  },
+  en: {
+    checking: 'Checking for updates…',
+    current: 'Sumi is up to date',
+    offline: "Couldn't reach GitHub",
+    installing: (percent: number) => `Updating… ${percent}%`,
+    failed: 'Update failed',
+  },
+} as const
+
 /** The keycaps for the shortcut Rust registered, as `Win+Alt+S`, in the reader's language. None without a shortcut. */
 export function keysOf(shortcut: string | undefined, lang: Lang): string[] | undefined {
   return shortcut?.split('+').map((key) => (key === 'Shift' ? WORDS[lang].shift : key))

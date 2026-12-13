@@ -36,6 +36,7 @@ mod startup;
 mod thermal;
 mod timers;
 mod tray;
+mod updates;
 mod usage;
 mod volume;
 mod weather;
@@ -79,6 +80,8 @@ pub fn run() {
         .manage(volume::Volume::default())
         .manage(thermal::Thermal::default())
         .manage(usage::Usage::default())
+        .manage(updates::Updates::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             island::set_island_rects,
             island::set_island_expanded,
@@ -127,6 +130,9 @@ pub fn run() {
             weather::weather_city,
             habits::habits_kept,
             habits::habits_keep,
+            updates::updates_check,
+            updates::updates_found,
+            updates::updates_install,
             welcome::welcome_pending,
             welcome::news_pending,
             welcome::welcome_done
@@ -141,6 +147,7 @@ pub fn run() {
             }
 
             settings::start(app.handle());
+            updates::check(app.handle());
             bar::setup(app.handle(), settings::get(app.handle()).shortcuts.each());
             // Where the shortcut can still be found once the welcome has gone by.
             let tip = bar::bar_shortcut(app.handle().clone())

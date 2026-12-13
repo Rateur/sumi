@@ -24,6 +24,7 @@ tauri-plugin-global-shortcut = "2.4.1"
 tauri-plugin-log = "2"
 # Reads a QR code in the screen capture's box: pure Rust, without its image crate (issue #91).
 rqrr = { version = "0.11", default-features = false }
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls"] }
 
 [target.'cfg(windows)'.dependencies]
 # windows is for COM, WinRT (media, privacy, apps) and a Win32 call that takes or returns a windows type in that code

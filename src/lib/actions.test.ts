@@ -28,9 +28,10 @@ describe('actions', () => {
       'clipboard',
       'capture',
       'settings',
+      'update',
       'ask',
     ])
-    expect(list.filter((a) => a.runs).map((a) => a.line)).toHaveLength(9)
+    expect(list.filter((a) => a.runs).map((a) => a.line)).toHaveLength(10)
   })
 
   it('lists only what can happen now', () => {

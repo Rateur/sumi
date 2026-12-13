@@ -6,6 +6,7 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ### Added
 
+- **Sumi updates itself.** At launch and when the settings open, at most once a day, it asks GitHub for a newer version. The island says so once, and a click downloads it, checks it against Sumi's own key, installs it without a window and starts Sumi again. Settings › About has **Check now** and **Install**, and **Check every day** turns the daily check off. Type `updates` in the bar to check at any time.
 - **The command bar learns from your habits.** What you pick for a line comes first the next time, and the empty bar offers what you use at this hour: Tab turns to the next two. Sumi learns by counting, with no AI, and never keeps a question, a sum or big type. What it learns stays on this PC, encrypted for your Windows account. Turn off **Learn from your habits** in Settings, on the Command bar page, and it's deleted.
 - **Everything the bar does**, listed by `Win+Alt+A` from anywhere or `?` on its own in the bar, each with a line that does it. The shortcut can be changed in Settings. Type to filter. Enter opens what needs nothing more, and puts the line in the bar for the rest, such as a timer or a question.
 

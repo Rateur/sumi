@@ -7,13 +7,20 @@ Sumi has no account, no telemetry and no analytics. What it shows comes from Win
 
 ## The network
 
-The weather is Sumi's first and only network request, and it is opt-in:
+Sumi makes two kinds of requests, and nothing else.
+
+**The weather**, once you allow it:
 
 - Nothing is sent until you ask for the weather in the command bar and press Enter. The first time, the bar says what will be sent and waits for your yes; Esc says no.
 - Each time you ask, [Open-Meteo](https://open-meteo.com) gets the city you typed, its coordinates and, like any website, your IP address, which it keeps in its logs for up to 90 days: see its [terms](https://open-meteo.com/en/terms). Never your own location.
 - Your yes and the city you last asked for stay on this PC, encrypted by Windows for your account, until you pick **Forget the weather** in the tray icon's menu or in Settings. The answers are never cached or written to disk.
 
-See [Weather](../weather/). Update checks, in a later version, will ask GitHub for the latest version, and will stay off until you turn them on.
+**Updates**, on from the start:
+
+- At launch and when you open the settings, at most once a day, Sumi asks GitHub for its latest version. GitHub sees your IP address and Sumi's version. Installing an update downloads it from GitHub.
+- Turn off **Check every day** in Settings, on the About page, and Sumi asks only when you do.
+
+See [Weather](../weather/) and [Updates](../updates/).
 
 ## On your PC
 

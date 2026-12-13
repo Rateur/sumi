@@ -12,7 +12,7 @@ use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::{apps, bar, clipboard, habits, island, power, startup, thermal, weather};
+use crate::{apps, bar, clipboard, habits, island, power, startup, thermal, updates, weather};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
@@ -123,6 +123,9 @@ pub struct Settings {
     pub unshared: bool,
     /// Whether the command bar learns from what Enter does, and keeps it (habits.rs). On from the start.
     pub habits: bool,
+    /// Whether Sumi asks GitHub for a newer version at launch and as the settings open, once a day at most
+    /// (updates.rs). On from the start.
+    pub updates: bool,
 }
 
 impl Default for Settings {
@@ -139,6 +142,7 @@ impl Default for Settings {
             screen: None,
             unshared: false,
             habits: true,
+            updates: true,
         }
     }
 }
@@ -227,6 +231,8 @@ pub struct View {
     clipboard: (bool, bool),
     /// Whether the weather's yes is kept.
     weather: bool,
+    /// The newer version GitHub gave, if any.
+    update: Option<String>,
     version: &'static str,
     /// Every screen, and the one the settings pick while it is there, by its path now.
     screens: Vec<island::Screen>,
@@ -243,6 +249,7 @@ fn view(app: &AppHandle) -> View {
         startup: startup::is_on(app),
         clipboard: clipboard::state(app),
         weather: weather::kept(app),
+        update: updates::found(app),
         version: env!("CARGO_PKG_VERSION"),
         screens,
         chosen,
@@ -358,6 +365,7 @@ pub async fn settings_open(window: WebviewWindow, page: Option<String>) {
 /// of it stays in memory. False when it can't open. A `page` of lowercase letters is the one it shows: in the URL's
 /// fragment when it is built, and through settings://page when it is already open.
 pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
+    updates::check(app);
     let page = page
         .filter(|p| !p.is_empty() && p.len() <= 16 && p.bytes().all(|b| b.is_ascii_lowercase()));
     if let Some(window) = app.get_webview_window("settings") {
@@ -397,7 +405,7 @@ pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true,"updates":true}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -417,7 +425,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false,"updates":false}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
@@ -436,6 +444,7 @@ mod tests {
         );
         assert!(settings.unshared);
         assert!(!settings.habits);
+        assert!(!settings.updates);
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 
