@@ -2364,9 +2364,11 @@
   const showInstalling = (percent: number) =>
     show({ text: UPDATE_WORDS[lang].installing(percent), drawing: UPDATE }, 120_000)
   function install() {
-    if (!tauri || installing) return
+    if (installing) return
     installing = true
     showInstalling(0)
+    // The demo moves the count itself.
+    if (!tauri) return
     invoke('updates_install').catch(() => {
       installing = false
       show({ text: UPDATE_WORDS[lang].failed, drawing: UPDATE }, 3000)
@@ -2966,6 +2968,13 @@
         bar: toggleBar,
         clipboard: toggleHistory,
         list: toggleActions,
+        offer: (next: string) => {
+          offering = undefined
+          installing = false
+          offer(next)
+        },
+        install: seeNews,
+        updating: showInstalling,
         capture: toggleCapture,
         captured: (captured: Captured) => settleCapture?.(captured),
         boxed,

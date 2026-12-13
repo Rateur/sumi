@@ -158,6 +158,15 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 				<p class="ask-note" data-reveal style="--d: 3">{t.everyNote}</p>
 			</section>
 
+			<section class="update wrap" aria-labelledby="update-title">
+				<h2 id="update-title" class="h2" data-reveal>{t.updateTitle}</h2>
+				<p class="keys" data-reveal style="--d: 1">{t.updateLine}</p>
+				<div class="ask-stage fits" data-ui data-reveal style="--d: 2" data-scene="update" aria-hidden="true">
+					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+				</div>
+				<p class="ask-note" data-reveal style="--d: 3">{t.updateNote}</p>
+			</section>
+
 			<section class="quiet wrap" aria-labelledby="quiet-title">
 				<div class="quiet-head"><h2 id="quiet-title" class="h2" data-reveal>{t.quietTitle}</h2></div>
 				<div class="quiet-rows">
@@ -639,6 +648,15 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 						[1100, 'down'],
 						[1500, 'down'],
 						[1900, 'down'],
+					],
+				},
+				// A newer Sumi: the island says it, a click installs it and the count runs to the end.
+				update: {
+					ms: 4600,
+					end: ['update'],
+					steps: [
+						[500, 'update'],
+						[2900, 'install'],
 					],
 				},
 				// A video fills the screen and the island slides off; it ends, the time comes back, then tucks itself.
@@ -1260,6 +1278,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/README.fr.md#feuille-de-
 	.ask,
 	.clip,
 	.every,
+	.update,
 	.tune {
 		padding-top: 200px;
 	}
