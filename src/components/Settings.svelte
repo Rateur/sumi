@@ -7,8 +7,8 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
   import logo from '../assets/logo.svg'
+  import { UPDATE } from './Mark.svelte'
   import { ACTION_WORDS } from '../lib/actions'
-  import { calculate } from '../lib/calc'
   import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from '../lib/clipboard'
   import { Ink, clip, corner, paces, type Box } from '../lib/ink'
   import { percent } from '../lib/power'
@@ -16,7 +16,7 @@
   import { HOTS, degrees } from '../lib/thermal'
   import { ACTIONS, CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from '../lib/settings.window'
   import { DRAWINGS, chip, sky } from '../lib/weather'
-  import { WORDS as WELCOME, keysOf } from '../lib/welcome'
+  import { WORDS as WELCOME, keysOf, updateLine } from '../lib/welcome'
 
   // The settings window: the island, opened. A pill of pages on top, under it the island showing what the page
   // changes, then the page's settings on black panels. Each change goes to Rust at once (settings.rs), which keeps it,
@@ -212,7 +212,7 @@
     if (page === 'command') return [480, 44]
     if (page === 'clipboard') return [480, view.clipboard[1] ? 170 : 90]
     if (page === 'weather') return view.weather ? [300, 56] : [200, 34]
-    if (page === 'news') return told === 'ink' ? [300, 56] : [480, 44]
+    if (page === 'news') return [480, 44]
     return [132, 34]
   })
   const slotHeight = $derived(page === 'command' || page === 'news' ? 110 : page === 'about' ? 92 : heroSize[1] + 16)
@@ -823,17 +823,16 @@
                   </div>
                 {:else if page === 'news'}
                   {#key told}
-                    {#if told === 'ink'}
-                      <!-- The ink runs from one choice to the next, once, as in the settings. -->
-                      <div class="demo pc" out:scale={LEAVE}>
-                        {#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}
-                        <span class="demo-ink" aria-hidden="true">{#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}</span>
-                      </div>
-                    {:else if told === 'calc'}
-                      <!-- A conversion typed in the bar, its answer on the chip. -->
+                    {#if told === 'habits'}
+                      <!-- The empty bar, and what it offers at this hour on its chip. -->
                       <div class="bar pc" out:scale={LEAVE}>
-                        {@render glyph(GLYPHS.command[0], 16, 16)}<span class="typed">{words.news.sum}</span>
-                        <span class="sum">= {calculate(words.news.sum, lang)?.shown}</span>
+                        {@render glyph(GLYPHS.command[0], 16, 16)}<span>{words.bar}</span>
+                        <span class="sum">{words.news.offer} ↵</span>
+                      </div>
+                    {:else if told === 'updates'}
+                      <!-- The line the island says once a newer Sumi is out. -->
+                      <div class="bar pc" out:scale={LEAVE}>
+                        {@render glyph(UPDATE, 16, 16)}<span>{updateLine('0.15', lang)}</span>
                       </div>
                     {:else}
                       <div class="bar pc" out:scale={LEAVE}>
@@ -2379,60 +2378,6 @@
     justify-content: center;
     gap: 8px;
     font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
-  }
-
-  /* --- Nouveautés: three choices whose ink runs from the first to the last, once, in the island --- */
-  .demo,
-  .demo-ink {
-    display: flex;
-    align-items: center;
-    height: 32px;
-    border-radius: 16px;
-    font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
-  }
-
-  .demo {
-    position: absolute;
-    left: 236px;
-    top: 12px;
-    width: 168px;
-    background: rgb(233 227 213 / 0.08);
-  }
-
-  .demo span,
-  .demo-ink span {
-    flex: 1;
-    text-align: center;
-  }
-
-  @keyframes run {
-    0%,
-    12% {
-      clip-path: inset(0 112px 0 0 round 16px);
-    }
-    30% {
-      clip-path: inset(3px 56px 3px 6px round 13px);
-    }
-    44%,
-    56% {
-      clip-path: inset(0 56px 0 56px round 16px);
-    }
-    74% {
-      clip-path: inset(3px 0 3px 62px round 13px);
-    }
-    88%,
-    100% {
-      clip-path: inset(0 0 0 112px round 16px);
-    }
-  }
-
-  .demo-ink {
-    position: absolute;
-    inset: 0;
-    background: var(--on);
-    color: #0b0b0f;
-    clip-path: inset(0 0 0 112px round 16px);
-    animation: run 2.4s cubic-bezier(0.3, 0, 0, 1) 0.3s both;
   }
 
   .caps {
