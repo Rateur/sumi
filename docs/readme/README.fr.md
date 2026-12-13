@@ -11,7 +11,7 @@
   <p><a href="../../README.md">English</a> · <b>Français</b></p>
 </div>
 
-![Sumi en haut de l'écran : l'heure, la date sous le curseur, une chanson et son lecteur avec le volume, la chanson en pause dans la bulle et un clic qui la relance, le disque du micro et sa carte, la barre de commande qui lance un minuteur, l'île balayée vers le haut en un trait et ramenée, le panneau des batteries puis celui des températures et de l'utilisation depuis la barre de commande, l'historique du presse-papiers avec une couleur passée en RGB avec Tab et collée, 12*7 tapé dans la barre de commande et sa réponse copiée, 84 en très gros, puis les réglages depuis la barre de commande](../../.github/assets/demo.gif)
+![Sumi en haut de l'écran : l'heure, la date sous le curseur, une chanson et son lecteur avec le volume, la chanson en pause dans la bulle et un clic qui la relance, le disque du micro et sa carte, la barre de commande qui lance un minuteur, l'île balayée vers le haut en un trait et ramenée, le panneau des batteries puis celui des températures et de l'utilisation depuis la barre de commande, l'historique du presse-papiers avec une couleur passée en RGB avec Tab et collée, 12*7 tapé dans la barre de commande et sa réponse copiée, 84 en très gros, les réglages depuis la barre de commande, Win+Alt+A qui liste toutes les actions, puis une nouvelle version proposée sur l'île et installée d'un clic](../../.github/assets/demo.gif)
 
 Sumi affiche une petite pilule noire en haut de l'écran. Elle donne l'heure, puis change quand il se passe quelque chose : une chanson démarre, une app allume votre micro, un minuteur se termine. Un clic dessus affiche les commandes.
 
