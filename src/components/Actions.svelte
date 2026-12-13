@@ -1,11 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TransitionConfig } from 'svelte/transition'
-  import { ACTION_WORDS, type ActionRow } from './lib/actions'
-  import type { Lang } from './lib/intent'
-  import { ENTER, EXIT, FILTER_IN, HL, bezier } from './lib/motion'
-  import { LIST } from './lib/shapes'
-  import { Spring } from './lib/spring'
+  import { ACTION_WORDS, type ActionRow } from '../lib/actions'
+  import type { Lang } from '../lib/intent'
+  import { ENTER, EXIT, FILTER_IN, HL, bezier } from '../lib/motion'
+  import { LIST } from '../lib/shapes'
+  import { Spring } from '../lib/spring'
   import Mark, { type Listed } from './Mark.svelte'
 
   // What the bar does, listed under its own row by `?` or Win+Alt+A: the field and the count, then a row per action, its

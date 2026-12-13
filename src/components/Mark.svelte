@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  import { CAPTURE_GLYPHS } from './lib/capture'
-  import { GLYPHS } from './lib/clipboard'
-  import { ASSISTANTS, type App, type Choice, type Target } from './lib/intent'
-  import { SLIDERS } from './lib/settings'
-  import { THERMOMETER } from './lib/thermal'
-  import { METER } from './lib/usage'
-  import { DRAWINGS, type Glyph } from './lib/weather'
+  import { CAPTURE_GLYPHS } from '../lib/capture'
+  import { GLYPHS } from '../lib/clipboard'
+  import { ASSISTANTS, type App, type Choice, type Target } from '../lib/intent'
+  import { SLIDERS } from '../lib/settings'
+  import { THERMOMETER } from '../lib/thermal'
+  import { METER } from '../lib/usage'
+  import { DRAWINGS, type Glyph } from '../lib/weather'
 
   /** An app from the list, with the color of the monogram that stands in until its icon loads. Start's apps have
    * the id Rust opens them by, and their icon once it is read. */

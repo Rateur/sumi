@@ -2,8 +2,8 @@
   import { tick, untrack } from 'svelte'
   import type { TransitionConfig } from 'svelte/transition'
   import Ring from './Ring.svelte'
-  import type { Lang } from './lib/intent'
-  import { ENTER, EXIT, OPEN, bezier, motion, type Axis } from './lib/motion'
+  import type { Lang } from '../lib/intent'
+  import { ENTER, EXIT, OPEN, bezier, motion, type Axis } from '../lib/motion'
   import {
     ASIDE,
     FILL,
@@ -18,9 +18,9 @@
     type Cell,
     type Item,
     type Line,
-  } from './lib/power'
-  import type { Size } from './lib/shapes'
-  import { Spring } from './lib/spring'
+  } from '../lib/power'
+  import type { Size } from '../lib/shapes'
+  import { Spring } from '../lib/spring'
 
   // The batteries panel's content: a ring per device, the PC first, one of them grown to its detail. Ported from the
   // lab as it was validated: one frame loop moves the rings, their levels and the detail's lines, only while they

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TransitionConfig } from 'svelte/transition'
-  import { keyOf, type Choice, type Lang } from './lib/intent'
-  import { Spring } from './lib/spring'
+  import { keyOf, type Choice, type Lang } from '../lib/intent'
+  import { Spring } from '../lib/spring'
   import Mark, { type Listed } from './Mark.svelte'
 
   // The command bar's content: the field, and one chip that says what Enter, or a click on it, will do. The bar's
