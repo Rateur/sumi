@@ -22,3 +22,5 @@ Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs pour la séc
 ## Propriété intellectuelle
 
 Le code de Sumi et de ce site est sous [licence MIT](https://github.com/Rateur/sumi/blob/main/LICENSE). Police : Bricolage Grotesque (SIL Open Font License). Peinture : Kanō Sanraku, *L'île de Jinshan et le lac de l'Ouest*, 1630, The Metropolitan Museum of Art (domaine public, CC0).
+
+Vous pouvez vous inspirer du design de ce site, ou le reprendre : la licence MIT demande de garder sa mention de copyright. Si votre site ou votre app ressemble à Sumi, dites-le aussi là où on le voit, avec un lien, par exemple « Design inspiré de [Sumi](https://sumi.rateur.fr) ». Sumi est gratuite et faite pour tous, et une mention aide à la trouver. Le nom et le logo restent ceux de Sumi : voir [le nom et le logo](https://github.com/Rateur/sumi/blob/main/docs/trademark.md).
