@@ -12,6 +12,9 @@
   export type Listed = App & { color: string; id?: string; icon?: Icon | null }
   type Icon = { side: number; rgba: string }
 
+  /** The updates' arrow into a tray, on 16 units: on the chip, in the list and on the island as one installs. */
+  export const UPDATE = 'M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.5h10'
+
   // Monograms for the assistants, until their icons ship.
   const MARKS: Record<Target, string> = {
     claude: '#D97757',
@@ -24,7 +27,7 @@
   /**
    * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a thermometer, a meter for the
    * usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, an equals sign for a
-   * sum, a letter for big type, or the timer's amber ring. `drawing` is a path on 16 units.
+   * sum, a letter for big type, an arrow into a tray for the updates, or the timer's amber ring. `drawing` is a path on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -44,6 +47,7 @@
     if (choice.kind === 'usage') return { drawing: METER }
     if (choice.kind === 'calc') return { drawing: 'M3.5 6h9M3.5 10h9' }
     if (choice.kind === 'large') return { drawing: 'M3 13.5 8 2.5l5 11M4.8 9.5h6.4' }
+    if (choice.kind === 'update') return { drawing: UPDATE }
     return {}
   }
 </script>

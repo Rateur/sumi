@@ -151,7 +151,7 @@
     type Part,
   } from './lib/thermal'
   import { meters, readOut as readUsage, title as usageTitle, type Load } from './lib/usage'
-  import { WORDS, announce, keysOf, newsLine } from './lib/welcome'
+  import { UPDATE_WORDS, WORDS, announce, keysOf, newsLine, updateLine } from './lib/welcome'
   import { langFor, type Settings, type View as SettingsView } from './lib/settings'
   import {
     AUTO,
@@ -197,7 +197,7 @@
   import Actions from './Actions.svelte'
   import ClipboardHistory from './ClipboardHistory.svelte'
   import CommandBar from './CommandBar.svelte'
-  import { markOf, type Listed } from './Mark.svelte'
+  import { UPDATE, markOf, type Listed } from './Mark.svelte'
   import PrivacyCard, { paintIcon } from './PrivacyCard.svelte'
   import Batteries from './Batteries.svelte'
   import Gauges from './Gauges.svelte'
@@ -1235,6 +1235,8 @@
       listen('clipboard://toggle', toggleHistory),
       listen('capture://toggle', toggleCapture),
       listen('actions://toggle', toggleActions),
+      listen<string>('updates://found', ({ payload }) => offer(payload)),
+      listen<number>('updates://progress', ({ payload }) => installing && showInstalling(payload)),
       listen<string>('capture://pixel', ({ payload }) => pixel(payload)),
       listen('capture://box', boxed),
       listen('island://tuck', toggleTuck),
@@ -1369,7 +1371,9 @@
   let news = false
   let newsNode: HTMLElement | undefined
   let version = $state('')
-  const newsText = $derived(newsLine(version, lang))
+  // A newer Sumi GitHub gave, which the same line offers once: a click installs it.
+  let offering = $state<string>()
+  const newsText = $derived(offering ? updateLine(offering, lang) : newsLine(version, lang))
 
   const ask = <T>(command: string, fallback: T) =>
     tauri ? invoke<T>(command).catch(() => fallback) : Promise.resolve(fallback)
@@ -1451,9 +1455,10 @@
       step,
       width: welcomeWidth(step, wide(node)),
     })
-    const hello = beat('hello', greet)
     // Without a shortcut, the right-click comes in its place.
     const lines = (news ? [beat('news', newsNode)] : [beat('keys', row), beat('menu', rightClick)]).filter((line) => line.width)
+    // An update's line comes in place of the greeting: Sumi has already said hello.
+    const hello = offering && lines[0] ? lines[0] : beat('hello', greet)
     greeting = 'playing'
     first = arrangement.island?.id
     const t0 = performance.now() - (dropping ? 0 : WELCOME.ink)
@@ -1508,7 +1513,8 @@
   // A click on the news opens them in the settings window, and counts as seen.
   function seeNews() {
     skip()
-    if (tauri) invoke('settings_open', { page: 'news' }).catch(console.error)
+    if (offering) install()
+    else if (tauri) invoke('settings_open', { page: 'news' }).catch(console.error)
   }
 
   function save() {
@@ -2265,6 +2271,7 @@
     else if (choice.kind === 'temperature' || choice.kind === 'usage') openGauges(true)
     else if (choice.kind === 'calc') show({ text: choice.peek, ...markOf(choice) }, 1200)
     else if (choice.kind === 'large') openLarge(choice.text)
+    else if (choice.kind === 'update') checkUpdates()
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
@@ -2326,6 +2333,59 @@
     query = ''
     line = action.line
     if (action.runs) run(action.choice)
+  }
+
+  // --- Updates ---
+
+  // GitHub's newer version, as Rust heard it at launch, as the settings opened or from the bar: the island says it once,
+  // as the news line, when nothing else has it: no bar, panel, capture, call or timer, which a restart would end.
+  function offer(next: string) {
+    const told = offering === next
+    offering = next
+    const calm =
+      greeting === 'over' &&
+      presence === 'shown' &&
+      !hidden &&
+      !barOpen &&
+      !expanded &&
+      !capturing &&
+      !captureView &&
+      !activities.some((a) => a.kind === 'call' || a.kind === 'timer')
+    if (told || !calm) return
+    news = true
+    // The hidden copy measures the new line first.
+    flushed().then(() => play(false))
+  }
+  if (tauri) ask<string | null>('updates_found', null).then((found) => found && offer(found))
+
+  // A click on that line, or Enter on the bar's: the island says how far the download got, then the installer runs
+  // and Sumi starts again. An error says so, and Sumi stays as it was.
+  let installing = false
+  const showInstalling = (percent: number) =>
+    show({ text: UPDATE_WORDS[lang].installing(percent), drawing: UPDATE }, 120_000)
+  function install() {
+    if (installing) return
+    installing = true
+    showInstalling(0)
+    // The demo moves the count itself.
+    if (!tauri) return
+    invoke('updates_install').catch(() => {
+      installing = false
+      show({ text: UPDATE_WORDS[lang].failed, drawing: UPDATE }, 3000)
+    })
+  }
+
+  // « Mises à jour » in the bar: GitHub is asked now, and a newer version gets its line.
+  async function checkUpdates() {
+    const words = UPDATE_WORDS[lang]
+    show({ text: words.checking, drawing: UPDATE }, 20_000)
+    const found = tauri ? await invoke<string | null>('updates_check').catch(() => undefined) : null
+    if (found === undefined) return show({ text: words.offline, drawing: UPDATE }, 2000)
+    if (!found) return show({ text: words.current, drawing: UPDATE }, 2000)
+    clearTimeout(launchTimer)
+    launch = undefined
+    offering = undefined
+    offer(found)
   }
 
   // --- Weather ---
@@ -2908,6 +2968,13 @@
         bar: toggleBar,
         clipboard: toggleHistory,
         list: toggleActions,
+        offer: (next: string) => {
+          offering = undefined
+          installing = false
+          offer(next)
+        },
+        install: seeNews,
+        updating: showInstalling,
         capture: toggleCapture,
         captured: (captured: Captured) => settleCapture?.(captured),
         boxed,

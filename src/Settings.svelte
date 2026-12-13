@@ -30,6 +30,7 @@
     startup: true,
     clipboard: [true, true],
     weather: true,
+    update: null,
     version: import.meta.env.VITE_VERSION,
     // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
     screens: [
@@ -85,6 +86,28 @@
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
     hear('island://screens', refresh)
     hear<string>('settings://page', ({ payload }) => asked(payload) && (page = payload as Page))
+    hear<string>('updates://found', ({ payload }) => (view.update = payload))
+    hear<number>('updates://progress', ({ payload }) => (got = payload))
+  }
+
+  // --- About: the updates. Asking and installing answer here; the island says it on its own side. ---
+
+  let updating = $state<'checking' | 'current' | 'offline' | 'installing' | 'failed'>()
+  let got = $state(0)
+  async function checkNow() {
+    updating = 'checking'
+    if (!tauri) return void setTimeout(() => (updating = 'current'), 600)
+    try {
+      view.update = await invoke<string | null>('updates_check')
+      updating = view.update ? undefined : 'current'
+    } catch {
+      updating = 'offline'
+    }
+  }
+  function installNow() {
+    updating = 'installing'
+    got = 0
+    if (tauri) invoke('updates_install').catch(() => (updating = 'failed'))
   }
 
   // --- Motion helpers: one-shot, transform and opacity only, so nothing is left running ---
@@ -1098,6 +1121,38 @@
                       <span class="title strong">Sumi {view.version}</span>
                       <span class="caption">{words.licence}</span>
                     </span>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="row">
+                    <span class="text">
+                      <span class="title">{words.updates.title}</span>
+                      <span class="caption" role="status">
+                        {updating === 'installing'
+                          ? words.updates.installing(got)
+                          : updating && updating !== 'checking'
+                            ? words.updates[updating]
+                            : view.update
+                              ? words.updates.found(view.update)
+                              : updating === 'checking'
+                                ? words.updates.checking
+                                : view.settings.updates
+                                  ? words.updates.daily
+                                  : words.updates.asked}
+                      </span>
+                    </span>
+                    {#if view.update && updating !== 'installing'}
+                      <button type="button" class="button" onclick={installNow}>{words.updates.install}</button>
+                    {:else if !view.update}
+                      <button type="button" class="button" disabled={updating === 'checking'} onclick={checkNow}>{words.updates.check}</button>
+                    {/if}
+                  </div>
+                  <div class="row">
+                    <span class="text">
+                      <span id="updates" class="title">{words.updates.auto}</span>
+                      <span class="caption">{words.updates.autoFor}</span>
+                    </span>
+                    {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
                   </div>
                 </div>
                 <div class="panel links">
