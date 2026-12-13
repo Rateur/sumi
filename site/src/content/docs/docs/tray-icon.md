@@ -20,5 +20,5 @@ Sumi's icon sits in the notification area, by the clock. It shows the microphone
 
 Windows may hide the icon behind the arrow next to the clock. To keep it on the taskbar:
 
-- **Windows 11**: open Settings > Personalization > Taskbar > Other system tray icons, and turn Sumi on.
-- **Windows 10**: open Settings > Personalization > Taskbar > Select which icons appear on the taskbar, and turn Sumi on.
+- **Windows 11**: open Windows Settings > Personalization > Taskbar > Other system tray icons, and turn Sumi on.
+- **Windows 10**: open Windows Settings > Personalization > Taskbar > Select which icons appear on the taskbar, and turn Sumi on.

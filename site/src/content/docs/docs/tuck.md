@@ -15,7 +15,7 @@ The island can tuck into a thin line under the top edge of its screen, out of th
 
 ## It tucks itself
 
-When the island shows only the time or a running timer, it tucks itself after 10 seconds at rest: no cursor on it, nothing open. After you click elsewhere, it goes after 1 second. Music, a call, the microphone or camera dot, the command bar and a timer that ended keep it out. [Settings](../settings/) let you choose for the music, a running timer and the time.
+When the island shows only the time or a running timer, it tucks itself after 10 seconds at rest: no cursor on it, nothing open. After you click elsewhere, it goes after 1 second. By default, music, a call, the microphone or camera dot, the command bar and a timer that ended keep it out. [Settings](../settings/) let you choose for the music, a running timer and the time.
 
 ## Bring it back
 

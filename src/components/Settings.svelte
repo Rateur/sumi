@@ -6,29 +6,32 @@
   import { quintOut } from 'svelte/easing'
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
-  import logo from './assets/logo.svg'
-  import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from './lib/clipboard'
-  import { Ink, clip, corner, paces, type Box } from './lib/ink'
-  import { percent } from './lib/power'
-  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from './lib/settings'
-  import { HOTS, degrees } from './lib/thermal'
-  import { CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from './lib/settings.window'
-  import { DRAWINGS, chip, sky } from './lib/weather'
-  import { WORDS as WELCOME, keysOf } from './lib/welcome'
+  import logo from '../assets/logo.svg'
+  import { UPDATE } from './Mark.svelte'
+  import { ACTION_WORDS } from '../lib/actions'
+  import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from '../lib/clipboard'
+  import { Ink, clip, corner, paces, type Box } from '../lib/ink'
+  import { percent } from '../lib/power'
+  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from '../lib/settings'
+  import { HOTS, degrees } from '../lib/thermal'
+  import { ACTIONS, CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from '../lib/settings.window'
+  import { DRAWINGS, chip, sky } from '../lib/weather'
+  import { WORDS as WELCOME, keysOf, updateLine } from '../lib/welcome'
 
   // The settings window: the island, opened. A pill of pages on top, under it the island showing what the page
   // changes, then the page's settings on black panels. Each change goes to Rust at once (settings.rs), which keeps it,
   // applies it and sends back what the window shows. The browser has no Rust: a stand-in keeps the choices, so the
   // window can be tried with `npm run dev` at /settings.html. In the app, nothing shows before Rust's answer.
   const tauri = isTauri()
-  const FIRST_FREE = ['Win+Alt+S', 'Win+Alt+V', 'Win+Alt+C']
+  const FIRST_FREE = ['Win+Alt+S', 'Win+Alt+V', 'Win+Alt+C', 'Win+Alt+A']
   let view = $state<View>({
     settings: DEFAULTS,
     keys: FIRST_FREE,
     startup: true,
     clipboard: [true, true],
     weather: true,
-    version: 'dev',
+    update: null,
+    version: import.meta.env.VITE_VERSION,
     // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
     screens: [
       { id: 'laptop', name: '', main: true, bounds: [0, 0, 1920, 1080], work: [0, 0, 1920, 1032] },
@@ -83,6 +86,28 @@
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
     hear('island://screens', refresh)
     hear<string>('settings://page', ({ payload }) => asked(payload) && (page = payload as Page))
+    hear<string>('updates://found', ({ payload }) => (view.update = payload))
+    hear<number>('updates://progress', ({ payload }) => (got = payload))
+  }
+
+  // --- About: the updates. Asking and installing answer here; the island says it on its own side. ---
+
+  let updating = $state<'checking' | 'current' | 'offline' | 'installing' | 'failed'>()
+  let got = $state(0)
+  async function checkNow() {
+    updating = 'checking'
+    if (!tauri) return void setTimeout(() => (updating = 'current'), 600)
+    try {
+      view.update = await invoke<string | null>('updates_check')
+      updating = view.update ? undefined : 'current'
+    } catch {
+      updating = 'offline'
+    }
+  }
+  function installNow() {
+    updating = 'installing'
+    got = 0
+    if (tauri) invoke('updates_install').catch(() => (updating = 'failed'))
   }
 
   // --- Motion helpers: one-shot, transform and opacity only, so nothing is left running ---
@@ -171,9 +196,10 @@
   // --- Nouveautés: what the release brings, then the shortcuts to try; the island shows the one pointed at ---
 
   let told = $state<(typeof NEWS.items)[number] | Which>(NEWS.items[0])
+  const shortcut = (what: typeof told): what is Which => (SHORTCUTS as readonly string[]).includes(what)
   const tell = (what: typeof told) => {
     told = what
-    if (what !== 'ink') shown = what
+    if (shortcut(what)) shown = what
   }
   // Tried from here, a shortcut's own event opens what it opens, as the keys would.
   const tryIt = (which: Which) => tauri && emit(`${which}://toggle`).catch(console.error)
@@ -186,7 +212,7 @@
     if (page === 'command') return [480, 44]
     if (page === 'clipboard') return [480, view.clipboard[1] ? 170 : 90]
     if (page === 'weather') return view.weather ? [300, 56] : [200, 34]
-    if (page === 'news') return told === 'ink' ? [300, 56] : [480, 44]
+    if (page === 'news') return [480, 44]
     return [132, 34]
   })
   const slotHeight = $derived(page === 'command' || page === 'news' ? 110 : page === 'about' ? 92 : heroSize[1] + 16)
@@ -417,6 +443,7 @@
     bar: [GLYPHS.command[0], words.bar],
     clipboard: [ITEMS.clip, CLIPBOARD_WORDS[lang].search],
     capture: [CAPTURE, words.which.capture],
+    actions: [ACTIONS, ACTION_WORDS[lang].search],
   } as const)
   const shownKeys = $derived(keysOf(view.keys[SHORTCUTS.indexOf(shown)] ?? undefined, lang))
 
@@ -796,11 +823,16 @@
                   </div>
                 {:else if page === 'news'}
                   {#key told}
-                    {#if told === 'ink'}
-                      <!-- The ink runs from one choice to the next, once, as in the settings. -->
-                      <div class="demo pc" out:scale={LEAVE}>
-                        {#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}
-                        <span class="demo-ink" aria-hidden="true">{#each FORMATS as id (id)}<span>{id.toUpperCase()}</span>{/each}</span>
+                    {#if told === 'habits'}
+                      <!-- The empty bar, and what it offers at this hour on its chip. -->
+                      <div class="bar pc" out:scale={LEAVE}>
+                        {@render glyph(GLYPHS.command[0], 16, 16)}<span>{words.bar}</span>
+                        <span class="sum">{words.news.offer} ↵</span>
+                      </div>
+                    {:else if told === 'updates'}
+                      <!-- The line the island says once a newer Sumi is out. -->
+                      <div class="bar pc" out:scale={LEAVE}>
+                        {@render glyph(UPDATE, 16, 16)}<span>{updateLine('0.15', lang)}</span>
                       </div>
                     {:else}
                       <div class="bar pc" out:scale={LEAVE}>
@@ -823,7 +855,7 @@
               </div>
             {/key}
           </div>
-          {#if page === 'command' || (page === 'news' && told !== 'ink')}
+          {#if page === 'command' || (page === 'news' && shortcut(told))}
             <div class="keys">
               {#key `${shown}${shownKeys?.join()}`}
                 {#each shownKeys ?? [words.none] as key, k (k)}<kbd style:--i={k}>{key}</kbd>{/each}
@@ -996,6 +1028,15 @@
                     </div>
                   {/each}
                 </div>
+                <div class="panel">
+                  <div class="row">
+                    <span class="text">
+                      <span id="habits" class="title">{words.habits}</span>
+                      <span class="caption">{words.habitsFor}</span>
+                    </span>
+                    {@render toggle(view.settings.habits, 'habits', () => set({ habits: !view.settings.habits }))}
+                  </div>
+                </div>
               {:else if page === 'clipboard'}
                 {@const [on, kept] = view.clipboard}
                 <div class="panel">
@@ -1079,6 +1120,38 @@
                       <span class="title strong">Sumi {view.version}</span>
                       <span class="caption">{words.licence}</span>
                     </span>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="row">
+                    <span class="text">
+                      <span class="title">{words.updates.title}</span>
+                      <span class="caption" role="status">
+                        {updating === 'installing'
+                          ? words.updates.installing(got)
+                          : updating && updating !== 'checking'
+                            ? words.updates[updating]
+                            : view.update
+                              ? words.updates.found(view.update)
+                              : updating === 'checking'
+                                ? words.updates.checking
+                                : view.settings.updates
+                                  ? words.updates.daily
+                                  : words.updates.asked}
+                      </span>
+                    </span>
+                    {#if view.update && updating !== 'installing'}
+                      <button type="button" class="button" onclick={installNow}>{words.updates.install}</button>
+                    {:else if !view.update}
+                      <button type="button" class="button" disabled={updating === 'checking'} onclick={checkNow}>{words.updates.check}</button>
+                    {/if}
+                  </div>
+                  <div class="row">
+                    <span class="text">
+                      <span id="updates" class="title">{words.updates.auto}</span>
+                      <span class="caption">{words.updates.autoFor}</span>
+                    </span>
+                    {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
                   </div>
                 </div>
                 <div class="panel links">
@@ -2116,6 +2189,22 @@
     color: rgb(233 227 213 / 0.78);
   }
 
+  .typed {
+    color: var(--on);
+  }
+
+  .sum {
+    margin: 0 8px 0 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    border-radius: 14px;
+    background: rgb(233 227 213 / 0.16);
+    font: 600 12.5px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
+    color: var(--on);
+  }
+
   .keys {
     position: absolute;
     left: 0;
@@ -2289,60 +2378,6 @@
     justify-content: center;
     gap: 8px;
     font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
-  }
-
-  /* --- Nouveautés: three choices whose ink runs from the first to the last, once, in the island --- */
-  .demo,
-  .demo-ink {
-    display: flex;
-    align-items: center;
-    height: 32px;
-    border-radius: 16px;
-    font: 500 13px/1 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif;
-  }
-
-  .demo {
-    position: absolute;
-    left: 236px;
-    top: 12px;
-    width: 168px;
-    background: rgb(233 227 213 / 0.08);
-  }
-
-  .demo span,
-  .demo-ink span {
-    flex: 1;
-    text-align: center;
-  }
-
-  @keyframes run {
-    0%,
-    12% {
-      clip-path: inset(0 112px 0 0 round 16px);
-    }
-    30% {
-      clip-path: inset(3px 56px 3px 6px round 13px);
-    }
-    44%,
-    56% {
-      clip-path: inset(0 56px 0 56px round 16px);
-    }
-    74% {
-      clip-path: inset(3px 0 3px 62px round 13px);
-    }
-    88%,
-    100% {
-      clip-path: inset(0 0 0 112px round 16px);
-    }
-  }
-
-  .demo-ink {
-    position: absolute;
-    inset: 0;
-    background: var(--on);
-    color: #0b0b0f;
-    clip-path: inset(0 0 0 112px round 16px);
-    animation: run 2.4s cubic-bezier(0.3, 0, 0, 1) 0.3s both;
   }
 
   .caps {

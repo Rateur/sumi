@@ -3,7 +3,7 @@ title: Battery
 description: Every battery in one panel, and a peek as you plug in, when the battery runs low, and when a headset connects.
 ---
 
-The island shows your laptop's battery and the Bluetooth devices that report theirs to Windows, such as headsets, speakers, controllers, mice and keyboards. Nothing changes at rest. Type `battery` for the batteries panel, and a peek shows when you plug in, run low or connect a headset.
+The island shows your laptop's battery and the Bluetooth devices that report theirs to Windows, such as headsets, speakers, controllers, mice and keyboards. The island shows no battery at rest. Type `battery` for the batteries panel, and a peek shows when you plug in, run low or connect a headset.
 
 Some devices give Windows no level: Sumi reads several of them itself, from JBL speakers to game controllers, see [Beyond Windows](#beyond-windows).
 
@@ -22,7 +22,7 @@ Some devices give Windows no level: Sumi reads several of them itself, from JBL 
 
 - **Plug in**: a white bolt draws itself, then the level and a small green battery, for 2 seconds. Tucked, the island comes out for it and tucks again after, unless you used it meanwhile. In a game or during a call, nothing shows.
 - **At 20 %**, or the 15 % or 10 % you pick in [Settings](../settings/): a red battery, the level, and the time left when Windows knows it, otherwise "Low battery", for 3 seconds. Once per discharge. During a game, a call or while Windows says you're busy, it waits, and shows once the island is back if you're still on battery. It brings a tucked island back.
-- **A headset, a speaker or a controller connects**: what it is, its level and a ring, for 3 seconds, out of the line and back as for plugging in. Red at 20 % or less, and at the level of the warning or less, that's its low warning. If Windows gives no level for it, its name instead. The same device doesn't peek again within 2 minutes.
+- **A headset, a speaker or a controller connects**: what it is, its level and a ring, for 3 seconds, out of the line and back as for plugging in. The ring is red at 20 % or less. At or below your warning level, this peek is also its low warning. If Windows gives no level for it, its name instead. The same device doesn't peek again within 2 minutes.
 - **A headset, a speaker or a controller disconnects**: its glyph, dimmed, and "Disconnected", for 2 seconds, out of the line and back as when it connects. Back within 2 minutes, it says nothing, so a device out of range for a moment doesn't flash. Nothing as the PC goes to sleep or wakes, nor when Sumi quits.
 - **A device at 20 %**, or the level you pick: a red ring, its level and its name. A mouse or a keyboard peeks only then: they reconnect each time they wake.
 
@@ -46,7 +46,7 @@ The list of models and the way to ask come from [JBLControl](https://github.com/
 
 ### Earbuds and headphones with Fast Pair
 
-Google Fast Pair is built into earbuds and headphones from Sony, Nothing and CMF, OnePlus, JBL, Google and many more. As one connects, Sumi opens its Fast Pair channel, which Windows' sound doesn't use, and listens: the device sends each bud's level and the case's as it connects and whenever one changes. The ring shows the lower bud. Sumi sends nothing back, and the sound isn't touched. This level goes over the one Windows reads, which often comes from one bud, in steps of 10 %.
+Google Fast Pair is built into earbuds and headphones from Sony, Nothing and CMF, OnePlus, JBL, Google and many more. As one connects, Sumi opens its Fast Pair channel, which Windows' sound doesn't use, and listens: the device sends each bud's level and the case's as it connects and whenever one changes. The ring shows the lower bud. Sumi sends nothing back, and the sound isn't touched. This level replaces the one Windows reads, which often comes from one bud, in steps of 10 %.
 
 ### Game controllers
 
@@ -60,7 +60,7 @@ A controller on a cable isn't read: it's charging.
 
 A wireless Razer mouse on its USB receiver gives Windows no level. Sumi asks the receiver for it, the one question Razer's own app asks, as the mouse connects and every 5 minutes. Nothing that changes how the mouse works is sent, and Synapse keeps working beside it. While the mouse sleeps, the last level stays. On Bluetooth, the mouse gives Windows its level.
 
-Tested on the Basilisk Mobile. Thirty-nine other receivers are in place, from the DeathAdder to the Viper and the Naga, but not tested yet: if you have one, [tell me whether its level shows](https://github.com/Rateur/sumi/issues/new), or send a fix. The list of models and their timings come from [razer-battery-report](https://github.com/xzeldon/razer-battery-report), MIT licence. Thanks to it.
+Tested on the Basilisk Mobile. Sumi also knows 39 other receivers, from the DeathAdder to the Viper and the Naga, not tested yet: if you have one, [tell me whether its level shows](https://github.com/Rateur/sumi/issues/new), or send a fix. The list of models and their timings come from [razer-battery-report](https://github.com/xzeldon/razer-battery-report), MIT licence. Thanks to it.
 
 ## In the command bar
 

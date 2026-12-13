@@ -30,7 +30,7 @@ const OWN_ID: &str = "io.github.rateur.sumi";
 /// Where the weather comes from, opened by a click on the peek's credit, as its licence (CC BY 4.0) asks.
 const OPEN_METEO: &str = "https://open-meteo.com";
 
-/// An entry of Start's list: the name Start shows, and the id Windows opens it by. Mirrored in src/Island.svelte.
+/// An entry of Start's list: the name Start shows, and the id Windows opens it by. Mirrored in src/components/Island.svelte.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct App {
     pub name: String,

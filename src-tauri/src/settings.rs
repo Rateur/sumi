@@ -1,6 +1,6 @@
 //! Sumi's settings: one plain JSON file in the app's data folder, with no secret in it. It is read once at start,
 //! and a damaged or unknown value falls back to its default rather than stop Sumi. The settings window
-//! (src/Settings.svelte) changes it, and each change applies at once: the shortcuts here, the rest in the island,
+//! (src/components/Settings.svelte) changes it, and each change applies at once: the shortcuts here, the rest in the island,
 //! which hears settings://changed. The window opens from the tray's menu and the command bar.
 
 use std::io::Read;
@@ -12,7 +12,7 @@ use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::{apps, bar, clipboard, island, power, startup, thermal, weather};
+use crate::{apps, bar, clipboard, habits, island, power, startup, thermal, updates, weather};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
@@ -71,16 +71,22 @@ pub struct Shortcuts {
     pub bar: Option<String>,
     pub clipboard: Option<String>,
     pub capture: Option<String>,
+    pub actions: Option<String>,
 }
 
 impl Shortcuts {
-    /// In bar.rs's order: the command bar, the clipboard history, the capture.
-    pub fn each(&self) -> [Option<&str>; 3] {
-        [&self.bar, &self.clipboard, &self.capture].map(Option::as_deref)
+    /// In bar.rs's order: the command bar, the clipboard history, the capture, the list of actions.
+    pub fn each(&self) -> [Option<&str>; 4] {
+        [&self.bar, &self.clipboard, &self.capture, &self.actions].map(Option::as_deref)
     }
 
-    fn each_mut(&mut self) -> [&mut Option<String>; 3] {
-        [&mut self.bar, &mut self.clipboard, &mut self.capture]
+    fn each_mut(&mut self) -> [&mut Option<String>; 4] {
+        [
+            &mut self.bar,
+            &mut self.clipboard,
+            &mut self.capture,
+            &mut self.actions,
+        ]
     }
 }
 
@@ -115,6 +121,11 @@ pub struct Settings {
     pub screen: Option<String>,
     /// Whether the island keeps out of screen shares, recordings and screenshots.
     pub unshared: bool,
+    /// Whether the command bar learns from what Enter does, and keeps it (habits.rs). On from the start.
+    pub habits: bool,
+    /// Whether Sumi asks GitHub for a newer version at launch and as the settings open, once a day at most
+    /// (updates.rs). On from the start.
+    pub updates: bool,
 }
 
 impl Default for Settings {
@@ -130,6 +141,8 @@ impl Default for Settings {
             hot: None,
             screen: None,
             unshared: false,
+            habits: true,
+            updates: true,
         }
     }
 }
@@ -211,13 +224,15 @@ pub fn get(app: &AppHandle) -> Settings {
 pub struct View {
     settings: Settings,
     /// The shortcut each one got, in bar.rs's order: the one picked, a default, or none.
-    keys: [Option<String>; 3],
+    keys: [Option<String>; 4],
     /// Whether Sumi starts with Windows.
     startup: bool,
     /// Whether the clipboard history is on, and whether one is kept.
     clipboard: (bool, bool),
     /// Whether the weather's yes is kept.
     weather: bool,
+    /// The newer version GitHub gave, if any.
+    update: Option<String>,
     version: &'static str,
     /// Every screen, and the one the settings pick while it is there, by its path now.
     screens: Vec<island::Screen>,
@@ -234,6 +249,7 @@ fn view(app: &AppHandle) -> View {
         startup: startup::is_on(app),
         clipboard: clipboard::state(app),
         weather: weather::kept(app),
+        update: updates::found(app),
         version: env!("CARGO_PKG_VERSION"),
         screens,
         chosen,
@@ -275,6 +291,9 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> View {
         let _ = settings.save(&dir);
     }
     thermal::watch(&app, settings.heat);
+    if kept.habits && !settings.habits {
+        habits::forget(&app);
+    }
     if settings.screen != kept.screen {
         island::repick();
     }
@@ -346,6 +365,7 @@ pub async fn settings_open(window: WebviewWindow, page: Option<String>) {
 /// of it stays in memory. False when it can't open. A `page` of lowercase letters is the one it shows: in the URL's
 /// fragment when it is built, and through settings://page when it is already open.
 pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
+    updates::check(app);
     let page = page
         .filter(|p| !p.is_empty() && p.len() <= 16 && p.bytes().all(|b| b.is_ascii_lowercase()));
     if let Some(window) = app.get_webview_window("settings") {
@@ -385,7 +405,7 @@ pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true,"updates":true}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -405,13 +425,13 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X"},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false,"updates":false}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
         assert_eq!(
             settings.shortcuts.each(),
-            [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X")]
+            [Some("Ctrl+Alt+K"), None, Some("Win+Shift+X"), None]
         );
         assert_eq!(settings.colour, Colour::Hsl);
         assert!(!settings.chime);
@@ -423,6 +443,8 @@ mod tests {
             Some(r"\\?\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}")
         );
         assert!(settings.unshared);
+        assert!(!settings.habits);
+        assert!(!settings.updates);
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 
@@ -499,7 +521,10 @@ mod tests {
         let settings = Settings::parse(
             br#"{"shortcuts":{"bar":"S","clipboard":"Shift+V","capture":"Win+Alt+C"}}"#,
         );
-        assert_eq!(settings.shortcuts.each(), [None, None, Some("Win+Alt+C")]);
+        assert_eq!(
+            settings.shortcuts.each(),
+            [None, None, Some("Win+Alt+C"), None]
+        );
     }
 
     #[test]

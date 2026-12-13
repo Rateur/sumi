@@ -7,13 +7,17 @@ Chaque version Windows de Sumi est construite à partir du code public de [ce d�
 
 ## Signature
 
-L'installateur de GitHub n'est pas encore signé : Windows signale donc un éditeur inconnu. Une version Microsoft Store arrive : le Store signe les apps qu'il distribue, et installer Sumi depuis le Store ne provoque aucun avertissement.
+L'installateur publié sur GitHub n'est pas encore signé : Windows signale donc un éditeur inconnu. Une version Microsoft Store arrive : le Store signe les apps qu'il distribue, et installer Sumi depuis le Store ne provoque aucun avertissement.
 
-D'ici là, vous pouvez vérifier qu'un installateur a bien été construit par le workflow de publication de ce dépôt, à partir de son code public :
+D'ici là, vous pouvez vérifier qu'un installateur a bien été construit par le workflow de publication de ce dépôt, à partir de son code public :
 
 ```bash
 gh attestation verify Sumi-setup.exe -R Rateur/sumi
 ```
+
+## Mises à jour
+
+Chaque mise à jour que Sumi installe toute seule est signée avec la clé de Sumi. La clé publique est dans le code de Sumi (`src-tauri/tauri.conf.json`), et la clé privée est un secret de ce dépôt que seul le workflow de publication lit. Sumi vérifie chaque téléchargement avec la clé publique avant de lancer l'installateur, et refuse celui qui ne correspond pas. Voir [Mises à jour](../updates/).
 
 ## Rôles
 

@@ -17,6 +17,8 @@ export type View =
   | { name: 'expanded'; batteries: Size }
   // The gauges panel, from the bar or the hot peek, sized by its rows (gaugesSize in thermal.ts).
   | { name: 'expanded'; gauges: Size }
+  // Big type, from the bar's 'grand': the answer alone, sized by its text (largeSize).
+  | { name: 'expanded'; large: Size }
   | { name: 'compact' | 'peek'; activity: Activity; size?: Size }
   // A battery peek, over whatever has the island for a few seconds: plugging in, a low battery, a device, a part
   // running hot.
@@ -67,6 +69,26 @@ export const CAPTURE_H = 34
 export function welcomeWidth(step: Welcome['step'], text: number): number {
   if (step === 'hello') return Math.max(200, text + 2 * 40)
   return text && text + 2 * 24
+}
+
+/**
+ * Big type: the answer in 72 px type, 48 px in from each side, at least 280 px wide and at most 960, which the
+ * island's 1040 px window holds with its shadow. Wider text gets a smaller type, down to 28 px, then an ellipsis.
+ */
+export const LARGE = { font: 72, min: 28, pad: 48, height: 132, width: 280, max: 960 } as const
+
+/** Big type's panel around text `text` px wide at 72 px. */
+export function largeSize(text: number): Size {
+  return { width: Math.min(LARGE.max, Math.max(LARGE.width, Math.ceil(text) + 2 * LARGE.pad)), height: LARGE.height }
+}
+
+/**
+ * Big type's size of font for text `text` px wide at 72 px: 72 when it fits, else the whole pixel below what fits,
+ * with 4 px to spare, as type doesn't quite scale in a straight line.
+ */
+export function largeFont(text: number): number {
+  const room = LARGE.max - 2 * LARGE.pad
+  return text > room ? Math.max(LARGE.min, Math.floor((LARGE.font * (room - 4)) / text)) : LARGE.font
 }
 
 const PLAYER: Size = { width: 360, height: 192 }
@@ -171,9 +193,11 @@ export function resolveView(state: {
   batteries?: Size
   /** The gauges panel's size, while it is open. */
   gauges?: Size
+  /** Big type's size, while it shows. */
+  large?: Size
 }): View {
   const { activity, hovered, expanded, peeking, bar, rows, launch, weather, clock, timer, welcome, blank, power } = state
-  const { batteries, gauges, capture } = state
+  const { batteries, gauges, capture, large } = state
   if (bar) return rows ? { name: 'bar', rows } : { name: 'bar' }
   if (capture) return capture
   if (launch) return { name: 'launch' }
@@ -182,6 +206,7 @@ export function resolveView(state: {
   if (blank) return { name: 'idle' }
   if (clock) return { name: 'hover' }
   const done = activity?.kind === 'timer' && !!timer?.ended
+  if (expanded && large) return { name: 'expanded', large }
   if (expanded && batteries) return { name: 'expanded', batteries }
   if (expanded && gauges) return { name: 'expanded', gauges }
   if (expanded && !done) {
@@ -202,6 +227,7 @@ export function resolveView(state: {
 export function sizeOf(view: View): Size {
   if (view.name === 'welcome') return { width: view.width, height: WELCOME_H }
   if (view.name === 'capture') return { width: view.width, height: CAPTURE_H }
+  if ('large' in view) return view.large
   if ('batteries' in view) return view.batteries
   if ('gauges' in view) return view.gauges
   if ('size' in view && view.size) return view.size

@@ -23,7 +23,7 @@ The pages are icons in a pill at the top; the page you're on says its name. Rest
 
 ## Activities
 
-For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. What stays brings the island back as it starts. See [Tuck](../tuck/).
+For the music, a running timer and the time, pick **Stays visible** or **Tucks itself away**. What tucks itself goes into the line after 10 seconds at rest. One set to stay visible brings a tucked island back when it starts. See [Tuck](../tuck/).
 
 A call, the microphone or camera dot and a timer that rings always stay visible.
 
@@ -34,7 +34,9 @@ A call, the microphone or camera dot and a timer that rings always stay visible.
 
 ## Command bar
 
-Change the shortcut of the command bar, the clipboard history and the capture. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
+Change the shortcut of the command bar, the clipboard history, the capture and the list of every action. Click a shortcut, then press the new keys: Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space. Esc cancels. When another app already holds the keys, the window says so and keeps the old shortcut.
+
+**Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is on from the start. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
 
 ## Clipboard
 
@@ -47,15 +49,15 @@ Change the shortcut of the command bar, the clipboard history and the capture. C
 
 ## What's new
 
-What the version brings, each with what it looks like on the island, then the three shortcuts with their keys. **Try it** opens the command bar, the clipboard history or the capture, as its keys do. After an update, the island says what's new once: click it to open this page.
+The page shows what the version brings, each item shown on the island above it, then the four shortcuts with their keys. **Try it** opens the command bar, the clipboard history, the capture or the list of every action, as its shortcut does. After an update, the island says what's new once: click it to open this page.
 
 ## About
 
-The version, the source code and a bug report on GitHub. **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
+The version, the source code and a bug report on GitHub. **Updates** says whether Sumi is up to date, with **Check now**, or **Install** once a new version is ready. **Check every day**, on from the start, lets Sumi ask GitHub at launch and when the settings open, once a day at most. See [Updates](../updates/). **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
 
 ## Where they are kept
 
-Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
+Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. What the command bar learns from your habits is a separate file, `habits`, in `%LOCALAPPDATA%\io.github.rateur.sumi`, encrypted by Windows for your account. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
 
 ## Limits
 

@@ -3,7 +3,7 @@ title: Music
 description: The island shows what's playing, in any player Windows can control.
 ---
 
-When music plays, the island shows the artwork and an equalizer in its colour, and the time moves to a small bubble beside it. Sumi reads the music from Windows' media controls, so it works with Spotify, browsers, VLC and any player those controls can see.
+When music plays, the island shows the artwork and an equaliser in its colour, and the time moves to a small bubble beside it. Sumi reads the music from Windows' media controls, so it works with Spotify, browsers, VLC and any player those controls can see.
 
 ## The bubble
 
