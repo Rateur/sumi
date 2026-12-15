@@ -1,0 +1,738 @@
+---
+// The docs' search as Sumi's command bar: the header's island opens into the bar, and Pagefind's results pour out
+// under it as the list of actions does in the app (Win+Alt+A), on the app's own springs.
+import { bezier, spring } from '../../../../src/lib/curves'
+import { CLOSE, ENTER, EXIT, FILTER_IN, HL, OPEN } from '../../../../src/lib/motion'
+
+const fr = Astro.locals.starlightRoute.lang === 'fr'
+const words = {
+	label: fr ? 'Rechercher' : 'Search',
+	field: fr ? 'Rechercher dans la doc' : 'Search the docs',
+	open: fr ? 'Ouvrir' : 'Open',
+	none: fr ? 'Rien ne contient « {q} »' : 'Nothing contains "{q}"',
+	one: fr ? '1 résultat' : '1 result',
+	many: fr ? '{n} résultats' : '{n} results',
+}
+const vars = {
+	'open-w': spring(OPEN.width),
+	'open-h': spring(OPEN.height),
+	'close-w': spring(CLOSE.width),
+	'close-h': spring(CLOSE.height),
+	'hl-lead': spring(HL.lead),
+	'hl-trail': spring(HL.trail),
+	in: `${ENTER.duration}ms ${bezier(ENTER.easing)}`,
+	out: `${EXIT.duration}ms ${bezier(EXIT.easing)}`,
+	blur: `${ENTER.blur}px`,
+	scale: ENTER.scale,
+	'out-scale': 1 - EXIT.scale,
+	'filter-in': FILTER_IN,
+	// The field, then the count, on the content's first beats.
+	d0: `${ENTER.delay}ms`,
+	d1: `${ENTER.delay + ENTER.stagger}ms`,
+	// A row that stays moves to its new place as the clipboard history's do (0.3 s, no bounce, 60 ms after).
+	move: spring([0.3, 0]),
+}
+const style = Object.entries(vars)
+	.map(([name, value]) => `--s-${name}:${value}`)
+	.join(';')
+---
+
+<sumi-search data-words={JSON.stringify(words)} style={style}>
+	<button class="search-open" type="button" aria-label={words.label} aria-keyshortcuts="Control+K">
+		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+			<circle cx="7" cy="7" r="4.75"></circle>
+			<path d="M10.5 10.5 14 14"></path>
+		</svg>
+		<span class="search-label sl-hidden md:sl-flex">{words.label}</span>
+		<kbd class="search-kbd sl-hidden md:sl-flex"><span data-key>Ctrl</span>&nbsp;K</kbd>
+	</button>
+	<div class="bar" hidden>
+		<input
+			class="field"
+			type="search"
+			role="combobox"
+			aria-expanded="false"
+			aria-controls="sumi-search-list"
+			aria-autocomplete="list"
+			aria-label={words.field}
+			placeholder={words.field}
+			spellcheck="false"
+			autocomplete="off"
+			enterkeyhint="go"
+		/>
+		<span class="count" aria-hidden="true"></span>
+		<div class="list" tabindex="-1">
+			<div class="content">
+				<div class="highlight"></div>
+				<div class="rows" id="sumi-search-list" role="listbox" aria-label={words.field}></div>
+				<span class="chip" aria-hidden="true">{words.open}<span class="enter">↵</span></span>
+			</div>
+			<div class="quiet"></div>
+		</div>
+		<span class="spoken" role="status"></span>
+	</div>
+</sumi-search>
+
+<script>
+	import { pagefindUserConfig } from 'virtual:starlight/pagefind-config';
+	import { ENTER, EXIT } from '../../../../src/lib/motion';
+	import {
+		isOpenShortcut,
+		panelHeight,
+		rowsFor,
+		searchOptions,
+		step,
+		type PagefindData,
+		type Row,
+	} from '../../../../src/lib/docsearch';
+
+	const ROW = 56;
+	// Pagefind's own results, read as many at a time as its UI shows, and more as the list nears them.
+	const BATCH = 5;
+
+	type Result = { data: () => Promise<PagefindData> };
+	type Pagefind = {
+		options: (o: object) => Promise<void>;
+		debouncedSearch: (term: string) => Promise<{ results: Result[] } | null>;
+	};
+
+	class SumiSearch extends HTMLElement {
+		connectedCallback() {
+			const words = JSON.parse(this.dataset.words!) as Record<string, string>;
+			const button = this.querySelector<HTMLButtonElement>('.search-open')!;
+			const bar = this.querySelector<HTMLDivElement>('.bar')!;
+			const field = this.querySelector<HTMLInputElement>('.field')!;
+			const count = this.querySelector<HTMLSpanElement>('.count')!;
+			const list = this.querySelector<HTMLDivElement>('.list')!;
+			const content = this.querySelector<HTMLDivElement>('.content')!;
+			const highlight = this.querySelector<HTMLDivElement>('.highlight')!;
+			const rowsEl = this.querySelector<HTMLDivElement>('.rows')!;
+			const chip = this.querySelector<HTMLSpanElement>('.chip')!;
+			const quiet = this.querySelector<HTMLDivElement>('.quiet')!;
+			const spoken = this.querySelector<HTMLSpanElement>('.spoken')!;
+			const island = this.closest<HTMLElement>('.island') ?? button;
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+			if (/(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+				this.querySelector('[data-key]')!.textContent = '⌘';
+				button.setAttribute('aria-keyshortcuts', 'Meta+K');
+			}
+
+			let pagefind: Promise<Pagefind | null> | null = null;
+			let results: Result[] = [];
+			let rows: Row[] = [];
+			let read = 0;
+			let sel = 0;
+			let open = false;
+			let first = true;
+			// Each search, and each clearing, gets a new number: what an older one reads late is dropped.
+			let gen = 0;
+			let shown = 0;
+			let shownTerm = '';
+			// Enter pressed before the rows of what's typed came: it opens the first of them when they do.
+			let pending = false;
+
+			// Loaded on the first open, never with the page: in `astro dev` there is no index, and the bar stays empty.
+			const load = () =>
+				(pagefind ??= (async () => {
+					try {
+						const url = import.meta.env.BASE_URL.replace(/\/$/, '') + '/pagefind/pagefind.js';
+						const pf = (await import(/* @vite-ignore */ url)) as Pagefind;
+						await pf.options(searchOptions(pagefindUserConfig, import.meta.env.BASE_URL));
+						return pf;
+					} catch {
+						return null;
+					}
+				})());
+
+			const ms = (name: string) => parseFloat(getComputedStyle(this).getPropertyValue(`--s-${name}`)) || 0;
+
+			/** Springs the bar to a size: an axis that grows overshoots on the opening spring, one that shrinks doesn't. */
+			const shape = (w: number, h: number, r: number, closing = false) => {
+				const now = bar.getBoundingClientRect();
+				const axis = (grow: boolean, a: 'w' | 'h') => `var(--s-${grow ? 'open' : 'close'}-${a})`;
+				// Closing, the height leads and the width follows 60 ms later, as the app's lists do.
+				const across = `${axis(w > now.width, 'w')} ${closing ? '60ms' : '0ms'}`;
+				bar.style.transition = [
+					`width ${across}`,
+					`left ${across}`,
+					`height ${axis(h > now.height, 'h')}`,
+					`border-radius ${axis(h > now.height, 'h')}`,
+				].join(', ');
+				// Centred on the island, kept 16 px in from the screen's sides.
+				const center = island.getBoundingClientRect();
+				const mid = center.left + center.width / 2;
+				bar.style.left = `${closing ? mid : Math.min(Math.max(mid, 16 + w / 2), innerWidth - 16 - w / 2)}px`;
+				bar.style.width = `${w}px`;
+				bar.style.height = `${h}px`;
+				bar.style.borderRadius = `${r}px`;
+			};
+
+			const width = () => Math.min(480, innerWidth - 32);
+
+			const show = () => {
+				if (open) return;
+				open = true;
+				first = true;
+				const rect = island.getBoundingClientRect();
+				bar.style.transition = 'none';
+				bar.classList.remove('leaving');
+				bar.style.top = `${rect.top}px`;
+				bar.style.left = `${rect.left + rect.width / 2}px`;
+				bar.style.width = `${rect.width}px`;
+				bar.style.height = `${rect.height}px`;
+				bar.style.borderRadius = `${rect.height / 2}px`;
+				bar.hidden = false;
+				island.classList.add('searching');
+				bar.classList.add('entering');
+				bar.getBoundingClientRect();
+				fit();
+				field.focus();
+				load();
+				document.addEventListener('pointerdown', outside, true);
+				list.addEventListener('scroll', more, { passive: true });
+				if (field.value.trim()) search();
+			};
+
+			const hide = () => {
+				if (!open) return;
+				open = false;
+				pending = false;
+				document.removeEventListener('pointerdown', outside, true);
+				list.removeEventListener('scroll', more);
+				bar.classList.remove('entering');
+				bar.classList.add('leaving');
+				const rect = island.getBoundingClientRect();
+				shape(rect.width, rect.height, rect.height / 2, true);
+				const done = () => {
+					if (open) return;
+					// Still in the field, as after Esc, the focus goes back to the button once the island shows again.
+					// A click elsewhere has already taken it away.
+					const refocus = document.activeElement === field;
+					bar.hidden = true;
+					bar.classList.remove('leaving');
+					island.classList.remove('searching');
+					if (refocus) button.focus({ preventScroll: true });
+				};
+				if (still.matches) done();
+				else setTimeout(done, 60 + Math.max(ms('close-w'), ms('open-w')));
+				field.setAttribute('aria-expanded', 'false');
+			};
+
+			/** The bar's size for what it shows: its row alone, or the list under it. */
+			const fit = () => {
+				const h = rows.length ? panelHeight(rows.length, ROW) : quiet.textContent ? 90 : 44;
+				shape(width(), h, h > 44 ? 28 : 22);
+				list.style.height = `${Math.max(0, h - 50)}px`;
+			};
+
+			const outside = (e: Event) => {
+				if (!bar.contains(e.target as Node) && !button.contains(e.target as Node)) hide();
+			};
+
+			const search = async () => {
+				const term = field.value.trim();
+				const g = ++gen;
+				results = [];
+				read = 0;
+				if (!term) return render([], 0, '', g);
+				const pf = await load();
+				if (!pf || g !== gen) return;
+				const found = await pf.debouncedSearch(term);
+				// A newer search was asked for meanwhile, or the bar closed: this one's rows are dropped.
+				if (!found || g !== gen || !open) return;
+				results = found.results;
+				const fresh = await next();
+				if (g !== gen || !open) return;
+				render(fresh, results.length, term, g);
+			};
+
+			/** The rows of the next few results. */
+			const next = async () => {
+				const batch = results.slice(read, read + BATCH);
+				read += batch.length;
+				return (await Promise.all(batch.map((r) => r.data()))).flatMap(rowsFor);
+			};
+
+			let busy = false;
+			const more = async () => {
+				const near = list.scrollTop + list.clientHeight >= content.scrollHeight - ROW * 2;
+				// Only for the rows on screen, once they are the current search's.
+				if (busy || shown !== gen || !rows.length || read >= results.length || !near) return;
+				busy = true;
+				const g = gen;
+				try {
+					const added = await next();
+					if (g !== gen || !open) return;
+					added.forEach((row, i) => rowsEl.append(fill(make(), row, rows.length + i, false, i)));
+					rows = rows.concat(added);
+					content.style.height = `${rows.length * ROW}px`;
+					// The highlight spans its row only: its bottom is counted from the list's new end.
+					highlight.style.transition = 'none';
+					highlight.style.bottom = `${(rows.length - sel - 1) * ROW}px`;
+				} finally {
+					busy = false;
+				}
+			};
+
+			const make = () => {
+				const a = document.createElement('a');
+				a.className = 'row';
+				a.setAttribute('role', 'option');
+				a.tabIndex = -1;
+				const title = document.createElement('span');
+				title.className = 'title';
+				const excerpt = document.createElement('span');
+				excerpt.className = 'excerpt';
+				a.append(title, excerpt);
+				a.addEventListener('pointermove', () => select(Number(a.dataset.i)));
+				return a;
+			};
+
+			/** Puts a row's words in its element. `enter` is the element's place among the rows coming in, for their stagger. */
+			const fill = (a: HTMLAnchorElement, row: Row, i: number, opening: boolean, enter: number) => {
+				a.href = row.url;
+				a.id = `sumi-search-${i}`;
+				a.dataset.i = String(i);
+				// A row that stays keeps its place among the elements: its place in the list is said instead.
+				a.setAttribute('aria-posinset', String(i + 1));
+				a.dataset.url = row.url;
+				a.style.top = `${i * ROW}px`;
+				// Opening, rows pour in after the field and the count; filtering, those that come fade in, four at most
+				// apart. Either way, 35 ms apart from the content's first beat.
+				const beat = opening ? ENTER.delay + 2 * ENTER.stagger : ENTER.delay;
+				a.style.animationDelay = `${beat + ENTER.stagger * Math.min(enter, opening ? 4 : 3)}ms`;
+				a.classList.toggle('pour', opening);
+				a.querySelector('.title')!.textContent = row.section ? `${row.title} · ${row.section}` : row.title;
+				// Pagefind's excerpt is HTML-encoded, with only its `<mark>` around the words found.
+				a.querySelector('.excerpt')!.innerHTML = row.excerpt;
+				return a;
+			};
+
+			/** Shows a search's rows. Rows that stay move to their new place, the others leave in place or come in. */
+			const render = (fresh: Row[], total: number, term: string, g: number) => {
+				rows = fresh;
+				shown = g;
+				shownTerm = term;
+				const opening = first;
+				first = false;
+				const kept = new Map<string, HTMLAnchorElement>();
+				for (const el of rowsEl.querySelectorAll<HTMLAnchorElement>('.row:not(.leave)')) kept.set(el.dataset.url!, el);
+				let coming = 0;
+				const els = fresh.map((row, i) => {
+					const el = opening ? undefined : kept.get(row.url);
+					if (!el) return fill(make(), row, i, opening, coming++);
+					kept.delete(row.url);
+					el.classList.add('move');
+					el.style.animation = 'none';
+					return fill(el, row, i, false, 0);
+				});
+				for (const el of kept.values()) {
+					el.classList.add('leave');
+					el.removeAttribute('id');
+					el.removeAttribute('role');
+					el.setAttribute('aria-hidden', 'true');
+					setTimeout(() => el.remove(), still.matches ? 120 : EXIT.duration);
+				}
+				for (const el of els) if (!el.isConnected) rowsEl.append(el);
+				content.style.height = `${fresh.length * ROW}px`;
+				list.scrollTop = 0;
+				quiet.textContent = term && !fresh.length ? words.none.replace('{q}', () => term) : '';
+				const said = !term || !fresh.length ? '' : total === 1 ? words.one : words.many.replace('{n}', String(total));
+				count.textContent = said;
+				spoken.textContent = term ? said || quiet.textContent : '';
+				field.setAttribute('aria-expanded', String(fresh.length > 0));
+				bar.classList.toggle('has-rows', fresh.length > 0);
+				// The list takes its height first, so the first row is in sight when it's selected.
+				fit();
+				sel = -1;
+				select(0, true);
+				if (pending && term === field.value.trim()) go();
+			};
+
+			/** Runs the highlight to a row: the edge on its way leads, the other trails, and the chip rides the lead. */
+			const select = (i: number, jump = false) => {
+				if (!rows.length) {
+					field.removeAttribute('aria-activedescendant');
+					return;
+				}
+				if (i === sel) return;
+				const down = i > sel;
+				sel = i;
+				const lead = 'var(--s-hl-lead)';
+				const trail = 'var(--s-hl-trail)';
+				highlight.style.transition = jump ? 'none' : `top ${down ? trail : lead}, bottom ${down ? lead : trail}`;
+				chip.style.transition = jump ? 'none' : `top ${lead}`;
+				highlight.style.top = `${i * ROW}px`;
+				highlight.style.bottom = `${(rows.length - i - 1) * ROW}px`;
+				chip.style.top = `${i * ROW + (ROW - 28) / 2}px`;
+				rowsEl
+					.querySelectorAll('.row:not(.leave)')
+					.forEach((r) => r.setAttribute('aria-selected', String((r as HTMLElement).dataset.i === String(i))));
+				field.setAttribute('aria-activedescendant', `sumi-search-${i}`);
+				// Keep the selected row in sight, scrolling by whole rows.
+				const top = i * ROW;
+				if (top < list.scrollTop) list.scrollTop = top;
+				else if (top + ROW > list.scrollTop + list.clientHeight) list.scrollTop = top + ROW - list.clientHeight;
+				if (i >= rows.length - 2) more();
+			};
+
+			/** Opens the selected row, once the rows on screen are those of what's typed. */
+			const go = () => {
+				pending = shownTerm !== field.value.trim();
+				if (pending) return;
+				const row = rows[sel];
+				if (!row) return;
+				const target = new URL(row.url, location.href);
+				hide();
+				location.href = target.href;
+			};
+
+			field.addEventListener('input', search);
+			field.addEventListener('keydown', (e) => {
+				if (e.isComposing) return;
+				if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+					e.preventDefault();
+					select(step(sel, e.key === 'ArrowDown' ? 1 : -1, rows.length));
+				} else if (e.key === 'Enter') {
+					e.preventDefault();
+					go();
+				} else if (e.key === 'Escape') {
+					e.preventDefault();
+					hide();
+				}
+			});
+			// The field keeps the focus through clicks on the bar, so a focus that leaves it means the bar is left.
+			bar.addEventListener('mousedown', (e) => {
+				if (e.target !== field) e.preventDefault();
+			});
+			bar.addEventListener('focusout', (e) => {
+				if (!bar.contains(e.relatedTarget as Node)) hide();
+			});
+			rowsEl.addEventListener('click', (e) => {
+				const row = (e.target as Element).closest<HTMLElement>('.row:not(.leave)');
+				// Ctrl, Cmd or a middle click open the link where the browser would.
+				if (!row || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+				e.preventDefault();
+				select(Number(row.dataset.i), true);
+				go();
+			});
+			chip.addEventListener('click', go);
+			button.addEventListener('click', () => (open ? hide() : show()));
+			addEventListener('keydown', (e) => {
+				const t = e.target as HTMLElement;
+				const inField = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+				if (!isOpenShortcut(e, inField)) return;
+				e.preventDefault();
+				if (!open) show();
+				else if (e.key === '/') field.focus();
+				else hide();
+			});
+		}
+	}
+	customElements.define('sumi-search', SumiSearch);
+</script>
+
+<style>
+	sumi-search {
+		display: contents;
+	}
+
+	.search-open {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 36px;
+		min-width: 36px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 18px;
+		background: rgb(255 255 255 / 0.08);
+		color: #d9d5cc;
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+	}
+	.search-open:hover {
+		background: rgb(255 255 255 / 0.14);
+		color: #fff;
+	}
+	@media (min-width: 50rem) {
+		.search-open {
+			min-width: min(260px, 40vw);
+			padding: 0 12px 0 14px;
+		}
+	}
+	.search-kbd {
+		margin-inline-start: auto;
+		color: #a8a397;
+		font: inherit;
+		font-size: 12px;
+	}
+
+	/* The island hides under the bar it became. */
+	:global(.island.searching) {
+		visibility: hidden;
+	}
+
+	/* The bar, black as the island, over the island's place. */
+	.bar {
+		position: fixed;
+		z-index: 100;
+		translate: -50% 0;
+		/* It lives in the island it hides. */
+		visibility: visible;
+		overflow: hidden;
+		background: #0b0b0f;
+		color: #fff;
+		box-shadow: 0 12px 32px rgb(11 11 15 / 0.2);
+		font-size: 15px;
+	}
+
+	.field {
+		position: absolute;
+		top: 0;
+		left: 18px;
+		right: 110px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: none;
+		color: #fff;
+		font: inherit;
+		font-size: 15px;
+		font-weight: 500;
+		caret-color: #fff;
+		appearance: none;
+	}
+	.field::placeholder {
+		color: rgb(255 255 255 / 0.6);
+	}
+	.field::-webkit-search-cancel-button {
+		display: none;
+	}
+	/* Under 16 px, a phone zooms into the page as the field takes the focus. */
+	@media (pointer: coarse) {
+		.field {
+			font-size: 16px;
+		}
+	}
+
+	.count {
+		position: absolute;
+		top: 0;
+		right: 18px;
+		display: flex;
+		align-items: center;
+		height: 44px;
+		color: rgb(255 255 255 / 0.45);
+		font-size: 13px;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.list {
+		position: absolute;
+		top: 44px;
+		left: 0;
+		right: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+	}
+
+	.content {
+		position: relative;
+	}
+
+	.highlight {
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		border-radius: 22px;
+		background: rgb(255 255 255 / 0.1);
+		opacity: 0;
+		transition: opacity 0.1s linear;
+	}
+	.has-rows .highlight {
+		opacity: 1;
+	}
+
+	.rows :global(.row) {
+		position: absolute;
+		left: 6px;
+		right: 6px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 2px;
+		height: 56px;
+		padding: 0 12px;
+		color: inherit;
+		text-decoration: none;
+		transform-origin: 50% 0;
+		animation: s-filter var(--s-in) backwards;
+	}
+	.rows :global(.row.pour) {
+		animation-name: s-pour;
+	}
+	.rows :global(.row.move) {
+		transition: top var(--s-move) 60ms;
+	}
+	/* A row that goes leaves in place, faster than it came and without a blur. */
+	.rows :global(.row.leave) {
+		opacity: 0;
+		scale: var(--s-out-scale);
+		pointer-events: none;
+		transition:
+			opacity var(--s-out),
+			scale var(--s-out);
+	}
+	.rows :global(.row[aria-selected='true']) {
+		padding-inline-end: 96px;
+	}
+
+	.rows :global(.title),
+	.rows :global(.excerpt) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.rows :global(.title) {
+		color: #fff;
+		font-size: 14px;
+		font-weight: 500;
+	}
+	.rows :global(.excerpt) {
+		color: rgb(255 255 255 / 0.55);
+		font-size: 13px;
+	}
+	.rows :global(mark) {
+		background: none;
+		color: #fff;
+		font-weight: 600;
+	}
+
+	.quiet {
+		position: absolute;
+		top: 0;
+		left: 18px;
+		display: flex;
+		align-items: center;
+		height: 40px;
+		color: rgb(255 255 255 / 0.5);
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.quiet:empty {
+		display: none;
+	}
+
+	/* The bar's chip, 6 px in from the highlight's right end: it says what Enter does. */
+	.chip {
+		position: absolute;
+		right: 12px;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 28px;
+		padding: 0 10px 0 12px;
+		border-radius: 14px;
+		background: rgb(255 255 255 / 0.14);
+		font-size: 13px;
+		font-weight: 500;
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 0.1s linear;
+	}
+	.has-rows .chip {
+		opacity: 1;
+	}
+	.chip:hover {
+		background: rgb(255 255 255 / 0.2);
+	}
+	.enter {
+		color: rgb(255 255 255 / 0.6);
+	}
+
+	/* Content comes in from a blur a beat after the shape starts, and leaves faster, without one. */
+	.entering .field {
+		animation: s-pour var(--s-in) var(--s-d0) backwards;
+	}
+	.entering .count {
+		animation: s-pour var(--s-in) var(--s-d1) backwards;
+	}
+	.leaving .field,
+	.leaving .count,
+	.leaving .list {
+		opacity: 0;
+		scale: var(--s-out-scale);
+		transition:
+			opacity var(--s-out),
+			scale var(--s-out);
+	}
+
+	@keyframes s-pour {
+		from {
+			opacity: 0;
+			filter: blur(var(--s-blur));
+			scale: var(--s-scale);
+		}
+	}
+	@keyframes s-filter {
+		from {
+			opacity: 0;
+			filter: blur(var(--s-blur));
+			scale: var(--s-filter-in);
+		}
+	}
+
+	.spoken {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Reduced motion: shapes change at once, content fades in 120 ms, the highlight jumps. */
+	@media (prefers-reduced-motion: reduce) {
+		.bar,
+		.highlight,
+		.chip,
+		.rows :global(.row.move) {
+			transition: none !important;
+		}
+		.rows :global(.row.leave) {
+			scale: 1;
+			transition: opacity 120ms linear;
+		}
+		.rows :global(.row),
+		.rows :global(.row.pour),
+		.entering .field,
+		.entering .count {
+			animation: s-fade 120ms linear backwards;
+		}
+		.leaving .field,
+		.leaving .count,
+		.leaving .list {
+			transition: none;
+		}
+		@keyframes s-fade {
+			from {
+				opacity: 0;
+			}
+		}
+	}
+
+	/* A contrast theme outlines the bar, the highlight and the chip. */
+	@media (forced-colors: active) {
+		.bar,
+		.highlight,
+		.chip {
+			outline: 1px solid CanvasText;
+		}
+	}
+</style>

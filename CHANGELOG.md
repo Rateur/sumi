@@ -7,6 +7,7 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 ### Changed
 
 - **The site moves to [sumi-island.com](https://sumi-island.com).** Links to sumi.rateur.fr still work: they open the same page there.
+- **The docs' search is Sumi's command bar.** Ctrl+K opens the header's island into the bar, and the results pour out as in the list of actions, with the same results as before. ↑ and ↓ walk them, and Enter opens the page at its section.
 
 ## [0.14.0] - 2026-12-13
 
