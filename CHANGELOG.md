@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+
+- **The site moves to [sumi-island.com](https://sumi-island.com).** Links to sumi.rateur.fr still work: they open the same page there.
+
 ## [0.14.0] - 2026-12-13
 
 A command bar that learns your habits, every action one shortcut away, and updates that install themselves.
