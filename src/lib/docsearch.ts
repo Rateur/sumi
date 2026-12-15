@@ -1,5 +1,5 @@
 // The docs' search: Pagefind's results as the rows of Sumi's list, and the keys that open it.
-import { LIST } from '../../../src/lib/shapes'
+import { LIST } from './shapes'
 
 export type PagefindSub = { title: string; url: string; excerpt: string; locations: number[] }
 export type PagefindData = {

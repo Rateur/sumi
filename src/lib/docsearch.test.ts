@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOpenShortcut, panelHeight, rowsFor, searchOptions, step } from './search'
+import { isOpenShortcut, panelHeight, rowsFor, searchOptions, step } from './docsearch'
 
 describe('searchOptions', () => {
   it("asks Pagefind for the excerpts Pagefind UI asks for with sections, keeping Starlight's config", () => {
