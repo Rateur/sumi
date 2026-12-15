@@ -16,8 +16,10 @@ export function rowsFor(data: PagefindData): Row[] {
   const url = data.meta.url || data.url
   const root = data.sub_results[0]?.url === url
   const subs = thin(root ? data.sub_results.slice(1) : data.sub_results, 3)
+  // Starlight's pages open on a `#_top` section named as the page: it is the page's own row, not a second one.
+  const top = !root && subs[0]?.url === `${url}#_top` ? subs.shift() : undefined
   return [
-    { title: data.meta.title, section: '', url, excerpt: root ? data.excerpt : '' },
+    { title: data.meta.title, section: '', url, excerpt: root ? data.excerpt : (top?.excerpt ?? '') },
     ...subs.map((s) => ({ title: data.meta.title, section: s.title, url: s.url, excerpt: s.excerpt })),
   ]
 }

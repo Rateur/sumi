@@ -29,6 +29,16 @@ describe('rowsFor', () => {
     expect(rows[0].excerpt).toBe('')
   })
 
+  it("merges Starlight's top-of-page section into the page's row, keeping the same sections", () => {
+    const subs = [sub('Battery', '/docs/battery/#_top', 9), sub('Panel', '/docs/battery/#panel', 5), sub('Bar', '/docs/battery/#bar', 4)]
+    const rows = rowsFor({ url: '/docs/battery/', excerpt: 'all', meta: { title: 'Battery' }, sub_results: subs })
+    expect(rows).toEqual([
+      { title: 'Battery', section: '', url: '/docs/battery/', excerpt: 'x <mark>y</mark>' },
+      { title: 'Battery', section: 'Panel', url: '/docs/battery/#panel', excerpt: 'x <mark>y</mark>' },
+      { title: 'Battery', section: 'Bar', url: '/docs/battery/#bar', excerpt: 'x <mark>y</mark>' },
+    ])
+  })
+
   it('keeps a title as plain text', () => {
     const [row] = rowsFor({ url: '/p/', excerpt: '', meta: { title: '<img src=x>' }, sub_results: [] })
     expect(row.title).toBe('<img src=x>')
