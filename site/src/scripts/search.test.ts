@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { isOpenShortcut, panelHeight, rowsFor, step } from './search'
+import { isOpenShortcut, panelHeight, rowsFor, searchOptions, step } from './search'
+
+describe('searchOptions', () => {
+  it("asks Pagefind for the excerpts Pagefind UI asks for with sections, keeping Starlight's config", () => {
+    expect(searchOptions({ ranking: { termFrequency: 1 } }, '/')).toEqual({
+      ranking: { termFrequency: 1 },
+      baseUrl: '/',
+      excerptLength: 12,
+    })
+  })
+})
 
 const sub = (title: string, url: string, n: number) => ({
   title,
