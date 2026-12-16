@@ -81,6 +81,10 @@ describe('isOpenShortcut', () => {
     expect(isOpenShortcut(k({ key: 's', code: 'KeyS', metaKey: true, altKey: true }), false)).toBe(true)
   })
 
+  it("leaves Ctrl+Shift+K to the browser: Edge duplicates the tab with it", () => {
+    expect(isOpenShortcut(k({ key: 'K', ctrlKey: true, shiftKey: true }), false)).toBe(false)
+  })
+
   it('opens on / only outside a field', () => {
     expect(isOpenShortcut(k({ key: '/' }), false)).toBe(true)
     expect(isOpenShortcut(k({ key: '/' }), true)).toBe(false)

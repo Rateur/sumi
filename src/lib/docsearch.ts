@@ -45,7 +45,7 @@ type Keys = Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey
 /** Ctrl+K or Cmd+K, `/` outside a field, and Win+Alt+S, the app's own bar, shown nowhere. */
 export function isOpenShortcut(e: Keys, inField: boolean): boolean {
   if (e.isComposing) return false
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') return true
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') return true
   if (e.metaKey && e.altKey && e.code === 'KeyS') return true
   return e.key === '/' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey
 }
