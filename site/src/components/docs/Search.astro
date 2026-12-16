@@ -496,13 +496,10 @@ const style = Object.entries(vars)
 			chip.addEventListener('auxclick', (e) => e.button === 1 && go(undefined, true));
 			button.addEventListener('click', () => (open ? hide() : show()));
 			addEventListener('keydown', (e) => {
-				const t = e.target as HTMLElement;
-				const inField = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-				if (!isOpenShortcut(e, inField)) return;
+				if (!isOpenShortcut(e)) return;
 				e.preventDefault();
-				if (!open) show();
-				else if (e.key === '/') field.focus();
-				else hide();
+				if (open) hide();
+				else show();
 			});
 		}
 	}
