@@ -76,22 +76,21 @@ describe('isOpenShortcut', () => {
   })
 
   it('opens on Ctrl+K, Cmd+K and Win+Alt+S', () => {
-    expect(isOpenShortcut(k({ key: 'k', ctrlKey: true }), true)).toBe(true)
-    expect(isOpenShortcut(k({ key: 'k', metaKey: true }), false)).toBe(true)
-    expect(isOpenShortcut(k({ key: 's', code: 'KeyS', metaKey: true, altKey: true }), false)).toBe(true)
+    expect(isOpenShortcut(k({ key: 'k', ctrlKey: true }))).toBe(true)
+    expect(isOpenShortcut(k({ key: 'k', metaKey: true }))).toBe(true)
+    expect(isOpenShortcut(k({ key: 's', code: 'KeyS', metaKey: true, altKey: true }))).toBe(true)
   })
 
   it("leaves Ctrl+Shift+K to the browser: Edge duplicates the tab with it", () => {
-    expect(isOpenShortcut(k({ key: 'K', ctrlKey: true, shiftKey: true }), false)).toBe(false)
+    expect(isOpenShortcut(k({ key: 'K', ctrlKey: true, shiftKey: true }))).toBe(false)
   })
 
-  it('opens on / only outside a field', () => {
-    expect(isOpenShortcut(k({ key: '/' }), false)).toBe(true)
-    expect(isOpenShortcut(k({ key: '/' }), true)).toBe(false)
+  it('leaves / alone: a one-key shortcut would break WCAG 2.1.4', () => {
+    expect(isOpenShortcut(k({ key: '/' }))).toBe(false)
   })
 
   it('ignores keys while an IME composes', () => {
-    expect(isOpenShortcut(k({ key: 'k', ctrlKey: true, isComposing: true }), false)).toBe(false)
+    expect(isOpenShortcut(k({ key: 'k', ctrlKey: true, isComposing: true }))).toBe(false)
   })
 })
 

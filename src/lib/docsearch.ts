@@ -42,12 +42,11 @@ export const step = (index: number, delta: 1 | -1, count: number) => Math.max(0,
 
 type Keys = Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'isComposing'>
 
-/** Ctrl+K or Cmd+K, `/` outside a field, and Win+Alt+S, the app's own bar, shown nowhere. */
-export function isOpenShortcut(e: Keys, inField: boolean): boolean {
+/** Ctrl+K or Cmd+K, and Win+Alt+S, the app's own bar, shown nowhere. No one-key shortcut: WCAG 2.1.4. */
+export function isOpenShortcut(e: Keys): boolean {
   if (e.isComposing) return false
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') return true
-  if (e.metaKey && e.altKey && e.code === 'KeyS') return true
-  return e.key === '/' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey
+  return e.metaKey && e.altKey && e.code === 'KeyS'
 }
 
 /** The bar's row, then up to five rows of `rowH`, and the inset under them. */
