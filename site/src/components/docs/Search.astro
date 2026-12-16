@@ -29,6 +29,9 @@ const vars = {
 	// The field, then the count, on the content's first beats.
 	d0: `${ENTER.delay}ms`,
 	d1: `${ENTER.delay + ENTER.stagger}ms`,
+	// Opening, the highlight comes with the first row and the chip with the second.
+	d2: `${ENTER.delay + 2 * ENTER.stagger}ms`,
+	d3: `${ENTER.delay + 3 * ENTER.stagger}ms`,
 	// A row that stays moves to its new place as the clipboard history's do (0.3 s, no bounce, 60 ms after).
 	move: spring([0.3, 0]),
 }
@@ -37,7 +40,10 @@ const style = Object.entries(vars)
 	.join(';')
 ---
 
-<sumi-search data-words={JSON.stringify(words)} style={style}>
+<!-- On the root, so the bar, moved out of the header, and the island it comes back into both read them. -->
+<style is:inline set:html={`:root{${style}}`} />
+
+<sumi-search data-words={JSON.stringify(words)}>
 	<button class="search-open" type="button" aria-label={words.label} aria-keyshortcuts="Control+K">
 		<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
 			<circle cx="7" cy="7" r="4.75"></circle>
@@ -94,6 +100,7 @@ const style = Object.entries(vars)
 	type Pagefind = {
 		options: (o: object) => Promise<void>;
 		debouncedSearch: (term: string) => Promise<{ results: Result[] } | null>;
+		preload: (term: string) => Promise<void>;
 	};
 
 	class SumiSearch extends HTMLElement {
@@ -112,6 +119,11 @@ const style = Object.entries(vars)
 			const spoken = this.querySelector<HTMLSpanElement>('.spoken')!;
 			const island = this.closest<HTMLElement>('.island') ?? button;
 			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			// Just out of the header, so nothing in it, as the menu button on a phone, sits over the bar, and Tab from the
+			// field still goes on to the page, which closes it.
+			const header = this.closest('header');
+			if (header) header.after(bar);
+			else document.body.append(bar);
 
 			if (/(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
 				this.querySelector('[data-key]')!.textContent = '⌘';
@@ -131,6 +143,8 @@ const style = Object.entries(vars)
 			let shownTerm = '';
 			// Enter pressed before the rows of what's typed came: it opens the first of them when they do.
 			let pending = false;
+			// Each close gets a number: an older close's end never cuts a newer one short.
+			let closing = 0;
 
 			// Loaded on the first open, never with the page: in `astro dev` there is no index, and the bar stays empty.
 			const load = () =>
@@ -141,28 +155,29 @@ const style = Object.entries(vars)
 						await pf.options(searchOptions(pagefindUserConfig, import.meta.env.BASE_URL));
 						return pf;
 					} catch {
+						// Tried again at the next search, once the network is back.
+						pagefind = null;
 						return null;
 					}
 				})());
 
 			const ms = (name: string) => parseFloat(getComputedStyle(this).getPropertyValue(`--s-${name}`)) || 0;
 
-			/** Springs the bar to a size: an axis that grows overshoots on the opening spring, one that shrinks doesn't. */
-			const shape = (w: number, h: number, r: number, closing = false) => {
+			/**
+			 * Springs the bar to a size: an axis that grows overshoots on the opening spring, one that shrinks doesn't.
+			 * Filtering, the height follows the rows without a bounce, as the app's lists do.
+			 */
+			const shape = (w: number, h: number, r: number, how: 'open' | 'close' | 'filter' = 'open') => {
 				const now = bar.getBoundingClientRect();
 				const axis = (grow: boolean, a: 'w' | 'h') => `var(--s-${grow ? 'open' : 'close'}-${a})`;
 				// Closing, the height leads and the width follows 60 ms later, as the app's lists do.
-				const across = `${axis(w > now.width, 'w')} ${closing ? '60ms' : '0ms'}`;
-				bar.style.transition = [
-					`width ${across}`,
-					`left ${across}`,
-					`height ${axis(h > now.height, 'h')}`,
-					`border-radius ${axis(h > now.height, 'h')}`,
-				].join(', ');
+				const across = `${axis(w > now.width, 'w')} ${how === 'close' ? '60ms' : '0ms'}`;
+				const down = how === 'filter' ? 'var(--s-move)' : axis(h > now.height, 'h');
+				bar.style.transition = [`width ${across}`, `left ${across}`, `height ${down}`, `border-radius ${down}`].join(', ');
 				// Centred on the island, kept 16 px in from the screen's sides.
 				const center = island.getBoundingClientRect();
 				const mid = center.left + center.width / 2;
-				bar.style.left = `${closing ? mid : Math.min(Math.max(mid, 16 + w / 2), innerWidth - 16 - w / 2)}px`;
+				bar.style.left = `${how === 'close' ? mid : Math.min(Math.max(mid, 16 + w / 2), innerWidth - 16 - w / 2)}px`;
 				bar.style.width = `${w}px`;
 				bar.style.height = `${h}px`;
 				bar.style.borderRadius = `${r}px`;
@@ -173,10 +188,14 @@ const style = Object.entries(vars)
 			const show = () => {
 				if (open) return;
 				open = true;
-				first = true;
+				closing++;
+				// On a phone, the menu sits in the top layer, over anything: it gives way to the bar.
+				const menu = document.getElementById('starlight__sidebar');
+				if (menu?.matches(':popover-open')) menu.hidePopover();
 				const rect = island.getBoundingClientRect();
 				bar.style.transition = 'none';
 				bar.classList.remove('leaving');
+				field.readOnly = false;
 				bar.style.top = `${rect.top}px`;
 				bar.style.left = `${rect.left + rect.width / 2}px`;
 				bar.style.width = `${rect.width}px`;
@@ -191,27 +210,40 @@ const style = Object.entries(vars)
 				load();
 				document.addEventListener('pointerdown', outside, true);
 				list.addEventListener('scroll', more, { passive: true });
-				if (field.value.trim()) search();
+				addEventListener('resize', refit);
+				// Opened again on what it showed, it shows the same rows and the same choice; else its next rows pour in.
+				const term = field.value.trim();
+				first = !term || term !== shownTerm;
+				if (term && first) search();
 			};
 
 			const hide = () => {
 				if (!open) return;
 				open = false;
 				pending = false;
+				// What's typed while it closes goes nowhere: the field keeps the focus until the island shows again.
+				field.readOnly = true;
 				document.removeEventListener('pointerdown', outside, true);
 				list.removeEventListener('scroll', more);
+				removeEventListener('resize', refit);
 				bar.classList.remove('entering');
 				bar.classList.add('leaving');
 				const rect = island.getBoundingClientRect();
-				shape(rect.width, rect.height, rect.height / 2, true);
+				shape(rect.width, rect.height, rect.height / 2, 'close');
+				const token = ++closing;
 				const done = () => {
-					if (open) return;
+					if (open || token !== closing) return;
 					// Still in the field, as after Esc, the focus goes back to the button once the island shows again.
 					// A click elsewhere has already taken it away.
 					const refocus = document.activeElement === field;
 					bar.hidden = true;
 					bar.classList.remove('leaving');
 					island.classList.remove('searching');
+					// The island's content comes back from a blur, as content does everywhere.
+					if (!still.matches) {
+						island.classList.add('back');
+						setTimeout(() => island.classList.remove('back'), ENTER.delay + 2 * ENTER.stagger + ENTER.duration);
+					}
 					if (refocus) button.focus({ preventScroll: true });
 				};
 				if (still.matches) done();
@@ -219,15 +251,24 @@ const style = Object.entries(vars)
 				field.setAttribute('aria-expanded', 'false');
 			};
 
-			/** The bar's size for what it shows: its row alone, or the list under it. */
-			const fit = () => {
-				const h = rows.length ? panelHeight(rows.length, ROW) : quiet.textContent ? 90 : 44;
-				shape(width(), h, h > 44 ? 28 : 22);
+			/** The bar's size for what it shows: its row alone, or whole rows under it, as many as the screen holds. */
+			const fit = (how: 'open' | 'filter' = 'open') => {
+				const room = innerHeight - bar.getBoundingClientRect().top - 8;
+				const fits = Math.max(1, Math.floor((room - panelHeight(0) - 6) / ROW));
+				const h = rows.length ? panelHeight(Math.min(rows.length, fits), ROW) : quiet.textContent ? 90 : 44;
+				shape(width(), h, h > 44 ? 28 : 22, how);
 				list.style.height = `${Math.max(0, h - 50)}px`;
 			};
 
+			const refit = () => fit();
+
 			const outside = (e: Event) => {
-				if (!bar.contains(e.target as Node) && !button.contains(e.target as Node)) hide();
+				if (bar.contains(e.target as Node) || button.contains(e.target as Node)) return;
+				hide();
+				// The press that closes the bar does only that, as one on the old search's backdrop did: no link under it opens.
+				const swallow = (c: Event) => (c.preventDefault(), c.stopPropagation());
+				addEventListener('click', swallow, { capture: true, once: true });
+				setTimeout(() => removeEventListener('click', swallow, true), 500);
 			};
 
 			const search = async () => {
@@ -242,16 +283,22 @@ const style = Object.entries(vars)
 				// A newer search was asked for meanwhile, or the bar closed: this one's rows are dropped.
 				if (!found || g !== gen || !open) return;
 				results = found.results;
-				const fresh = await next();
-				if (g !== gen || !open) return;
+				const fresh = await next().catch(() => null);
+				if (!fresh || g !== gen || !open) return;
 				render(fresh, results.length, term, g);
 			};
 
 			/** The rows of the next few results. */
 			const next = async () => {
-				const batch = results.slice(read, read + BATCH);
+				const [g, batch] = [gen, results.slice(read, read + BATCH)];
 				read += batch.length;
-				return (await Promise.all(batch.map((r) => r.data()))).flatMap(rowsFor);
+				try {
+					return (await Promise.all(batch.map((r) => r.data()))).flatMap(rowsFor);
+				} catch (e) {
+					// Not read after all: the next scroll asks for them again.
+					if (g === gen) read -= batch.length;
+					throw e;
+				}
 			};
 
 			let busy = false;
@@ -270,6 +317,8 @@ const style = Object.entries(vars)
 					// The highlight spans its row only: its bottom is counted from the list's new end.
 					highlight.style.transition = 'none';
 					highlight.style.bottom = `${(rows.length - sel - 1) * ROW}px`;
+				} catch {
+					// The network failed: the next scroll tries again.
 				} finally {
 					busy = false;
 				}
@@ -285,7 +334,8 @@ const style = Object.entries(vars)
 				const excerpt = document.createElement('span');
 				excerpt.className = 'excerpt';
 				a.append(title, excerpt);
-				a.addEventListener('pointermove', () => select(Number(a.dataset.i)));
+				// A finger scrolling the list doesn't choose a row on its way.
+				a.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && select(Number(a.dataset.i)));
 				return a;
 			};
 
@@ -316,11 +366,17 @@ const style = Object.entries(vars)
 				shownTerm = term;
 				const opening = first;
 				first = false;
+				// Only a row in sight before and after moves; the others leave where they were or come in where they land.
+				const seen = Math.max(1, Math.ceil(list.clientHeight / ROW));
+				const top = Math.floor(list.scrollTop / ROW);
 				const kept = new Map<string, HTMLAnchorElement>();
 				for (const el of rowsEl.querySelectorAll<HTMLAnchorElement>('.row:not(.leave)')) kept.set(el.dataset.url!, el);
+				const inSight = (el: HTMLAnchorElement | undefined, i: number) =>
+					el && i < seen && Number(el.dataset.i) >= top && Number(el.dataset.i) < top + seen;
 				let coming = 0;
 				const els = fresh.map((row, i) => {
-					const el = opening ? undefined : kept.get(row.url);
+					const found = opening ? undefined : kept.get(row.url);
+					const el = inSight(found, i) ? found : undefined;
 					if (!el) return fill(make(), row, i, opening, coming++);
 					kept.delete(row.url);
 					el.classList.add('move');
@@ -340,11 +396,15 @@ const style = Object.entries(vars)
 				quiet.textContent = term && !fresh.length ? words.none.replace('{q}', () => term) : '';
 				const said = !term || !fresh.length ? '' : total === 1 ? words.one : words.many.replace('{n}', String(total));
 				count.textContent = said;
+				// The field takes the count's room only while there's a count, so its placeholder shows whole.
+				bar.classList.toggle('counted', !!said);
+				// Opening, the highlight comes with the first row and the chip with the second.
+				bar.classList.toggle('pouring', opening);
 				spoken.textContent = term ? said || quiet.textContent : '';
 				field.setAttribute('aria-expanded', String(fresh.length > 0));
 				bar.classList.toggle('has-rows', fresh.length > 0);
 				// The list takes its height first, so the first row is in sight when it's selected.
-				fit();
+				fit(opening ? 'open' : 'filter');
 				sel = -1;
 				select(0, true);
 				if (pending && term === field.value.trim()) go();
@@ -372,31 +432,45 @@ const style = Object.entries(vars)
 				field.setAttribute('aria-activedescendant', `sumi-search-${i}`);
 				// Keep the selected row in sight, scrolling by whole rows.
 				const top = i * ROW;
-				if (top < list.scrollTop) list.scrollTop = top;
-				else if (top + ROW > list.scrollTop + list.clientHeight) list.scrollTop = top + ROW - list.clientHeight;
+				// Smoothly, so the list and the highlight move together and the highlight never steps back.
+				const behavior = jump || still.matches ? 'instant' : 'smooth';
+				if (top < list.scrollTop) list.scrollTo({ top, behavior });
+				else if (top + ROW > list.scrollTop + list.clientHeight) list.scrollTo({ top: top + ROW - list.clientHeight, behavior });
 				if (i >= rows.length - 2) more();
 			};
 
-			/** Opens the selected row, once the rows on screen are those of what's typed. */
-			const go = () => {
-				pending = shownTerm !== field.value.trim();
+			/**
+			 * Opens the selected row, once the rows on screen are those of what's typed, or the row clicked. In a new tab, the
+			 * bar stays open.
+			 */
+			const go = (url?: string, tab = false) => {
+				pending = !url && shownTerm !== field.value.trim();
 				if (pending) return;
-				const row = rows[sel];
+				const row = url ?? rows[sel]?.url;
 				if (!row) return;
-				const target = new URL(row.url, location.href);
+				const target = new URL(row, location.href);
+				if (tab) return void window.open(target.href, '_blank', 'noopener');
 				hide();
 				location.href = target.href;
 			};
 
-			field.addEventListener('input', search);
+			field.addEventListener('input', () => {
+				// Typing on after an early Enter means another search: that Enter is dropped.
+				pending = false;
+				// Pagefind fetches the index it needs while the search waits, as its own UI does.
+				const term = field.value.trim();
+				if (term) load().then((pf) => pf?.preload(term));
+				search();
+			});
 			field.addEventListener('keydown', (e) => {
 				if (e.isComposing) return;
+				if (!open) return e.preventDefault();
 				if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 					e.preventDefault();
 					select(step(sel, e.key === 'ArrowDown' ? 1 : -1, rows.length));
 				} else if (e.key === 'Enter') {
 					e.preventDefault();
-					go();
+					go(undefined, e.ctrlKey || e.metaKey);
 				} else if (e.key === 'Escape') {
 					e.preventDefault();
 					hide();
@@ -406,8 +480,9 @@ const style = Object.entries(vars)
 			bar.addEventListener('mousedown', (e) => {
 				if (e.target !== field) e.preventDefault();
 			});
+			// A focus that goes to nothing, as the phone keyboard's Done or another window, keeps the bar open.
 			bar.addEventListener('focusout', (e) => {
-				if (!bar.contains(e.relatedTarget as Node)) hide();
+				if (e.relatedTarget && !bar.contains(e.relatedTarget as Node)) hide();
 			});
 			rowsEl.addEventListener('click', (e) => {
 				const row = (e.target as Element).closest<HTMLElement>('.row:not(.leave)');
@@ -415,9 +490,10 @@ const style = Object.entries(vars)
 				if (!row || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
 				e.preventDefault();
 				select(Number(row.dataset.i), true);
-				go();
+				go(row.getAttribute('href')!);
 			});
-			chip.addEventListener('click', go);
+			chip.addEventListener('click', (e) => go(undefined, e.ctrlKey || e.metaKey));
+			chip.addEventListener('auxclick', (e) => e.button === 1 && go(undefined, true));
 			button.addEventListener('click', () => (open ? hide() : show()));
 			addEventListener('keydown', (e) => {
 				const t = e.target as HTMLElement;
@@ -475,13 +551,11 @@ const style = Object.entries(vars)
 		visibility: hidden;
 	}
 
-	/* The bar, black as the island, over the island's place. */
+	/* The bar, black as the island, over the island's place and over the whole page, the header's menu button too. */
 	.bar {
 		position: fixed;
-		z-index: 100;
+		z-index: calc(var(--sl-z-index-skiplink) - 1);
 		translate: -50% 0;
-		/* It lives in the island it hides. */
-		visibility: visible;
 		overflow: hidden;
 		background: #0b0b0f;
 		color: #fff;
@@ -493,7 +567,7 @@ const style = Object.entries(vars)
 		position: absolute;
 		top: 0;
 		left: 18px;
-		right: 110px;
+		right: 18px;
 		height: 44px;
 		padding: 0;
 		border: 0;
@@ -618,12 +692,14 @@ const style = Object.entries(vars)
 		position: absolute;
 		top: 0;
 		left: 18px;
-		display: flex;
-		align-items: center;
-		height: 40px;
+		right: 18px;
+		overflow: hidden;
 		color: rgb(255 255 255 / 0.5);
 		font-size: 13px;
 		font-weight: 500;
+		line-height: 40px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.quiet:empty {
 		display: none;
@@ -657,6 +733,25 @@ const style = Object.entries(vars)
 	}
 
 	/* Content comes in from a blur a beat after the shape starts, and leaves faster, without one. */
+	/* While there's a count, the field leaves it room. */
+	.counted .field {
+		right: 110px;
+	}
+
+	/* Opening, the highlight comes with the first row and the chip with the second. */
+	.pouring .highlight {
+		animation: s-pour var(--s-in) var(--s-d2) backwards;
+	}
+	.pouring .chip {
+		animation: s-pour var(--s-in) var(--s-d3) backwards;
+	}
+
+	/* The island's content comes back from a blur once the bar has folded into it. */
+	:global(.island.back) > :global(*),
+	:global(.island.back .search-open) {
+		animation: s-pour var(--s-in) var(--s-d0) backwards;
+	}
+
 	.entering .field {
 		animation: s-pour var(--s-in) var(--s-d0) backwards;
 	}
@@ -712,7 +807,9 @@ const style = Object.entries(vars)
 		.rows :global(.row),
 		.rows :global(.row.pour),
 		.entering .field,
-		.entering .count {
+		.entering .count,
+		.pouring .highlight,
+		.pouring .chip {
 			animation: s-fade 120ms linear backwards;
 		}
 		.leaving .field,
@@ -727,12 +824,15 @@ const style = Object.entries(vars)
 		}
 	}
 
-	/* A contrast theme outlines the bar, the highlight and the chip. */
+	/* A contrast theme outlines the bar, the highlight and the chip, and keeps the words found in its text colour. */
 	@media (forced-colors: active) {
 		.bar,
 		.highlight,
 		.chip {
 			outline: 1px solid CanvasText;
+		}
+		.rows :global(mark) {
+			color: CanvasText;
 		}
 	}
 </style>
