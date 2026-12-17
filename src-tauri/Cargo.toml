@@ -31,7 +31,7 @@ tauri-plugin-updater = { version = "2.14.1", default-features = false, features 
 # (HANDLE, PCWSTR, PWSTR); windows-sys for every other Win32 call, even in the same file.
 # base64, windows and windows-sys already come with Tauri: Sumi only turns on the parts it reads.
 base64 = "0.23"
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
   "Devices_Bluetooth",
   "Devices_Bluetooth_Advertisement",
   "Devices_Bluetooth_GenericAttributeProfile",
