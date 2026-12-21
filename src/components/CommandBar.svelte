@@ -217,7 +217,7 @@
   in:enter|global={{ step: 1 }}
   out:exit|global
   onpointerdown={(event) => event.button === 0 && choice && !running && give()}
-  onclick={(event) => event.detail < 2 && run(false)}
+  onclick={(event) => event.detail < 2 && run(false, event.ctrlKey && !event.altKey)}
 >
   {#if shown}
     <!-- The ellipsis waits for the chip to settle, so a growing label is revealed, not cut. -->
@@ -228,8 +228,9 @@
     </span>
   {/if}
 </button>
-<!-- What a screen reader hears as the chip changes. -->
-<span class="spoken" role="status">{face?.label}</span>
+<!-- What a screen reader hears as the chip changes: what Enter does. Ctrl, which stops a screen reader's speech, never
+     makes it speak. -->
+<span class="spoken" role="status">{choice?.label}</span>
 
 <style>
   /* The field takes the room the chip leaves, up to 12 px before it, as a question does. */

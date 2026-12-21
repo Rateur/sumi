@@ -365,6 +365,8 @@ fn find(line: &str) -> Option<Place> {
     if expanded.get(2..).is_some_and(|rest| rest.contains(':')) {
         return None;
     }
+    // One of your own folders typed as Windows names it, « ~\Téléchargements », is where it is on the disk.
+    let expanded = os::shown_as(&expanded).unwrap_or(expanded);
     let path = clipboard::path(&expanded).filter(|path| clipboard::on_this_pc(path))?;
     // The Shell finds a path only in its usual form: `C:\a`, not `C:/a` or `C:\b\..\a`.
     place(line, &std::path::absolute(path).ok()?)
@@ -393,6 +395,15 @@ pub fn place(line: &str, path: &std::path::Path) -> Option<Place> {
         name,
         folder,
     })
+}
+
+/// What follows `folder` in `path`, capitals aside, when `path` is that folder or a path under it: `\\a.pdf`, or `""`.
+fn strip_folder<'a>(path: &'a str, folder: &str) -> Option<&'a str> {
+    let head = path.get(..folder.len())?;
+    let rest = &path[folder.len()..];
+    (head.to_lowercase() == folder.to_lowercase()
+        && (rest.is_empty() || rest.starts_with(['\\', '/'])))
+    .then_some(rest)
 }
 
 /// A typed path with `~` and `%NAME%` replaced, quotes taken off, as Win+R reads one. A name Windows doesn't know
@@ -726,6 +737,44 @@ mod os {
         None
     }
 
+    /// A path that starts with one of your own folders written as Windows names it, « C:\Users\x\Téléchargements\a »,
+    /// with that folder's path on the disk instead: `C:\Users\x\Downloads\a`. `None` when it starts with none.
+    pub fn shown_as(path: &str) -> Option<String> {
+        use windows::Win32::UI::Shell::{
+            FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Music,
+            FOLDERID_Pictures, FOLDERID_Videos, SHGetKnownFolderPath,
+        };
+
+        for id in [
+            &FOLDERID_Desktop,
+            &FOLDERID_Documents,
+            &FOLDERID_Downloads,
+            &FOLDERID_Pictures,
+            &FOLDERID_Music,
+            &FOLDERID_Videos,
+        ] {
+            // SAFETY: `id` is a static GUID; the path Windows allocates is copied, then freed once.
+            let real = unsafe {
+                let Ok(raw) = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None) else {
+                    continue;
+                };
+                let text = raw.to_string().ok();
+                CoTaskMemFree(Some(raw.0 as _));
+                text
+            };
+            let Some(real) = real else { continue };
+            let Some(name) = known(&real) else { continue };
+            let Some((parent, _)) = real.rsplit_once('\\') else {
+                continue;
+            };
+            let shown = format!("{parent}\\{name}");
+            if let Some(rest) = super::strip_folder(path, &shown) {
+                return Some(format!("{real}{rest}"));
+            }
+        }
+        None
+    }
+
     /// A drive's name as File Explorer writes it: its label and letter for a fixed drive, the letter alone for the
     /// others, which aren't asked, so an empty card reader never waits.
     fn drive_name(drive: char) -> String {
@@ -883,16 +932,16 @@ mod os {
         None
     }
 
+    pub fn shown_as(_: &str) -> Option<String> {
+        None
+    }
+
     pub fn target(_: &str) -> Option<String> {
         None
     }
 
     pub fn dangerous(_: &str) -> bool {
         true
-    }
-
-    pub fn image(_: &str) -> Option<Icon> {
-        None
     }
 }
 
@@ -1047,6 +1096,18 @@ mod tests {
                 "{name} has no words in intent.ts"
             );
         }
+    }
+
+    #[test]
+    fn a_folder_typed_as_windows_names_it_leads_to_its_path() {
+        let shown = r"C:\Users\x\Téléchargements";
+        assert_eq!(
+            strip_folder(r"C:\Users\x\téléchargements\a.pdf", shown),
+            Some(r"\a.pdf")
+        );
+        assert_eq!(strip_folder(r"C:\Users\x\Téléchargements", shown), Some(""));
+        assert_eq!(strip_folder(r"C:\Users\x\Téléchargements2", shown), None);
+        assert_eq!(strip_folder(r"C:\Users", shown), None);
     }
 
     #[test]

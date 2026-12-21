@@ -130,10 +130,18 @@
     stroke-linejoin: round;
   }
 
-  /* The slot and the glyph keep their colors in a contrast theme. */
+  /* The slot keeps its colors in a contrast theme, and a white glyph takes the text colour, so it shows on a light
+     theme's island too. */
   @media (forced-colors: active) {
     .mark {
       forced-color-adjust: none;
+    }
+
+    .mark svg.clock,
+    .mark svg.battery,
+    .mark svg.sky,
+    .mark svg.drawn {
+      stroke: CanvasText;
     }
   }
 </style>
