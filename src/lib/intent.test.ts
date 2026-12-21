@@ -4,6 +4,7 @@ import {
   choices,
   findApp,
   formatDuration,
+  isPath,
   keyOf,
   langOf,
   normalize,
@@ -232,6 +233,34 @@ describe('formatDuration', () => {
 describe('choices', () => {
   it('does nothing on an empty line', () => {
     expect(choices('  ', fr)).toEqual([])
+  })
+
+  it('opens a web address as typed, with https:// when it has none', () => {
+    expect(top('github.com')).toMatchObject({ kind: 'site', url: 'https://github.com', label: 'Ouvrir github.com' })
+    expect(top('sumi-island.com/fr/docs/', en)).toMatchObject({ kind: 'site', label: 'Open sumi-island.com' })
+    expect(top('http://192.168.1.1')).toMatchObject({ kind: 'site', url: 'http://192.168.1.1' })
+    // A file's name, a sum, a version and a sentence are no addresses.
+    for (const line of ['notes.md', 'lib.rs', 'setup.py', '12.5*2', 'v1.2.3', 'go to github.com', 'ftp://x.com'])
+      expect(top(line).kind, line).not.toBe('site')
+  })
+
+  it('opens an app named like a website first, its site a Tab away', () => {
+    const options = { ...fr, apps: [...apps, { name: 'Battle.net' }] }
+    expect(labels('battle.net', options).slice(0, 2)).toEqual(['Ouvrir Battle.net', 'Ouvrir battle.net'])
+  })
+
+  it('opens the file or the folder a path names, once Rust found it', () => {
+    const place = { line: '~\\Downloads', path: 'C:\\Users\\x\\Downloads', name: 'Téléchargements', folder: true }
+    expect(top('~\\Downloads', { ...fr, place })).toMatchObject({ kind: 'path', label: 'Ouvrir Téléchargements' })
+    // A file that could run code is only shown, and the chip says so.
+    const exe = { line: 'C:\\x\\setup.exe', path: 'C:\\x\\setup.exe', name: 'setup.exe', folder: false, shows: true }
+    expect(top(exe.line, { ...en, place: exe })).toMatchObject({ kind: 'path', label: 'Show setup.exe' })
+    // Rust's answer for an earlier line is no answer for this one: the chip waits, and Enter does nothing.
+    expect(top('~\\Download', { ...fr, place })).toMatchObject({ kind: 'none', label: '…' })
+    expect(top('~\\Download', { ...fr, missing: '~\\Download' })).toMatchObject({ kind: 'none', label: 'Introuvable sur ce PC' })
+    expect(labels('C:\\nope', en)[1]).toBe('Claude · browser')
+    expect(['C:\\', 'c:/Users', '~', '~/Downloads', '"C:\\Program Files"', '%APPDATA%\\Code'].every(isPath)).toBe(true)
+    expect(['\\\\server\\share', 'C:', '~bob', 'temp%', 'downloads'].some(isPath)).toBe(false)
   })
 
   it('starts a timer, in either language', () => {
@@ -829,7 +858,9 @@ describe('corpus', () => {
                   ? c.copied
                   : c.kind === 'large'
                     ? c.text
-                    : ''
+                    : c.kind === 'site'
+                      ? c.url
+                      : ''
   const read = (line: string) => choices(line, options)[0]
 
   it('is mostly questions, French and English alike', () => {
@@ -889,8 +920,8 @@ describe('corpus', () => {
       const where = `${line.slice(0, n)} → ${c.kind} ${target(c)}`
       expect(c.kind, where).toBe(kind)
       if (kind === 'timer' && !shown) shown = target(c) === to
-      // A city grows letter by letter.
-      else if (kind !== 'weather') expect(target(c), where).toBe(to)
+      // A city and a web address grow letter by letter.
+      else if (kind !== 'weather' && kind !== 'site') expect(target(c), where).toBe(to)
     }
   })
 })

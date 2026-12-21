@@ -44,6 +44,7 @@ Chaque étape sort dans sa propre version. La 0.15 est en cours. Les étapes plu
 - [x] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13.0)
 - [x] La barre apprend de vos choix, sans IA : ce que vous choisissez passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci ; `Win+Alt+A`, ou `?` dans la barre, liste toutes les actions qu'elle comprend ; Sumi se met à jour depuis l'île (0.14.0)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, une page de Paramètres par son nom, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (0.15)
+- [ ] Les sites et les chemins dans la barre : `github.com` s'ouvre dans votre navigateur, `~\Downloads` dans l'Explorateur (0.15)
 - [ ] Masquer l'île quand une app de votre choix est au premier plan : un contributeur s'en occupe, et elle arrivera dans la version en cours quand elle sera prête ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Verrouiller, mettre en veille, redémarrer ou éteindre depuis la barre, et les outils de Windows par leur nom : `emoji`, `dictée`, `capture d'écran`
 - [ ] Les images dans l'historique du presse-papiers : les coller n'importe où, copier leur texte ou les enregistrer ([#146](https://github.com/Rateur/sumi/issues/146))

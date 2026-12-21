@@ -1,8 +1,9 @@
 //! Start's apps for the command bar, and the hand-off of a question to an assistant. The list takes about 400 ms to
 //! read, so it is read at startup on a thread of its own, kept in memory only, and read again in the background when
 //! the bar opens if it is more than 10 minutes old. Only an app from that list can be launched, and an assistant's
-//! link is built here from a fixed table, as is Open-Meteo's for the weather's credit: the page never passes a path or
-//! a URL. The clipboard history's links, addresses and files come here once `clipboard.rs` has checked them.
+//! link is built here from a fixed table, as is Open-Meteo's for the weather's credit. A website or a path typed in the
+//! bar is checked here as the clipboard history's are: an http or https link, a file or a folder on this PC. A typed
+//! file opens only when it's a document, a picture, music, a video or an archive; anything else is only shown. The clipboard history's links, addresses and files come here once `clipboard.rs` has checked them.
 
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -13,8 +14,8 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 
-use crate::bar;
 use crate::privacy::Icon;
+use crate::{bar, clipboard};
 
 /// How old the list may get before the bar opening reads it again, so an app installed since shows up.
 const STALE: Duration = Duration::from_secs(10 * 60);
@@ -223,6 +224,145 @@ pub async fn open_meteo(window: WebviewWindow) -> bool {
     hand_off(&window, || os::open(OPEN_METEO)).await
 }
 
+/// A file or a folder a line typed in the bar names on this PC. Mirrored in src/lib/intent.ts (`Place`).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Place {
+    /// The line read, as typed, so the page drops an answer for a line it no longer shows.
+    pub line: String,
+    pub path: String,
+    /// File Explorer's name for one of your own folders or a drive, « Téléchargements », else its own name.
+    pub name: String,
+    pub folder: bool,
+    /// A file Enter only shows in File Explorer: anything but a document, a picture, music, a video or an archive.
+    pub shows: bool,
+}
+
+/// The kinds of files Enter opens in their app: documents, pictures, music, videos and archives. Any other file, a
+/// program, a script, a shortcut or a type Sumi doesn't know, is only shown in its folder.
+const OPENS: &[&str] = &[
+    "pdf", "txt", "md", "csv", "rtf", "log", "epub", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+    "odt", "ods", "odp", "png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic", "avif",
+    "ico", "mp3", "wav", "flac", "ogg", "m4a", "aac", "opus", "wma", "mp4", "mkv", "mov", "avi",
+    "webm", "wmv", "m4v", "zip", "7z", "rar",
+];
+
+/// Whether Enter opens this file in its app, rather than showing it: a kind in `OPENS`, which Windows doesn't count as
+/// one that runs code either.
+fn opens(path: &str) -> bool {
+    let ext = std::path::Path::new(path)
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(str::to_ascii_lowercase);
+    ext.is_some_and(|ext| OPENS.contains(&ext.as_str())) && !os::dangerous(path)
+}
+
+/// The file or the folder a typed path names: `C:\…`, `~\Downloads` or `%APPDATA%`. Off the main thread, as a
+/// sleeping disk may take seconds to answer; a mapped network drive is never asked.
+#[tauri::command]
+pub async fn place_find(line: String) -> Option<Place> {
+    tauri::async_runtime::spawn_blocking(move || find(&line))
+        .await
+        .ok()
+        .flatten()
+}
+
+fn find(line: &str) -> Option<Place> {
+    let home = std::env::var("USERPROFILE").ok();
+    let expanded = expand(line, home.as_deref(), |name| std::env::var(name).ok())?;
+    // A `:` past the drive's names a file's hidden stream, which nobody types to open.
+    if expanded.get(2..).is_some_and(|rest| rest.contains(':')) {
+        return None;
+    }
+    let path = clipboard::path(&expanded).filter(|path| clipboard::on_this_pc(path))?;
+    // The Shell finds a path only in its usual form: `C:\a`, not `C:/a` or `C:\b\..\a`.
+    let path = std::path::absolute(path).ok()?;
+    let folder = path.is_dir();
+    let text = path.to_str()?.to_owned();
+    let own = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .map(str::to_owned);
+    // Windows' name only for one of your own folders or a drive: another folder's desktop.ini could send the Shell
+    // to another machine for it.
+    let name = if folder {
+        os::known(&text).or(own)
+    } else {
+        own
+    }
+    .unwrap_or_else(|| text.clone());
+    Some(Place {
+        line: line.to_owned(),
+        shows: !folder && !opens(&text),
+        path: text,
+        name,
+        folder,
+    })
+}
+
+/// A typed path with `~` and `%NAME%` replaced, quotes taken off, as Win+R reads one. A name Windows doesn't know
+/// gives nothing.
+fn expand(line: &str, home: Option<&str>, var: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let line = line.trim();
+    let line = line
+        .strip_prefix('"')
+        .and_then(|inner| inner.strip_suffix('"'))
+        .unwrap_or(line);
+    let line = match line.strip_prefix('~') {
+        Some(rest) if rest.is_empty() || rest.starts_with(['\\', '/']) => {
+            format!("{}{rest}", home?)
+        }
+        _ => line.to_owned(),
+    };
+    let mut out = String::new();
+    let mut rest = line.as_str();
+    while let Some(start) = rest.find('%') {
+        // A lone `%` is part of a name.
+        let Some(len) = rest[start + 1..].find('%') else {
+            break;
+        };
+        let end = start + 1 + len;
+        out.push_str(&rest[..start]);
+        out.push_str(&var(&rest[start + 1..end])?);
+        rest = &rest[end + 1..];
+    }
+    out.push_str(rest);
+    Some(out)
+}
+
+/// Opens a file or a folder a typed path named, once checked again: a folder in File Explorer, a document, a picture,
+/// music, a video or an archive in the app Windows picks for it. Any other file is only shown selected.
+#[tauri::command]
+pub async fn place_open(window: WebviewWindow, path: String) -> bool {
+    let checked = path.clone();
+    let opening = tauri::async_runtime::spawn_blocking(move || {
+        let path = clipboard::path(&checked).filter(|path| clipboard::on_this_pc(path))?;
+        Some(std::path::Path::new(path).is_dir() || opens(path))
+    })
+    .await
+    .ok()
+    .flatten();
+    match opening {
+        Some(true) => hand_off(&window, move || os::open(&path)).await,
+        Some(false) => reveal(&window, path).await,
+        None => {
+            bar::give_back(&window);
+            false
+        }
+    }
+}
+
+/// Opens a website typed in the bar in the default browser: an http or https link only.
+#[tauri::command]
+pub async fn site_open(window: WebviewWindow, url: String) -> bool {
+    match clipboard::link(&url) {
+        Some(link) => open_checked(&window, link).await,
+        None => {
+            bar::give_back(&window);
+            false
+        }
+    }
+}
+
 /// Opens one of Sumi's own pages, from the settings window: it needs no focus handed back.
 pub fn open(url: &str) -> bool {
     os::open(url)
@@ -398,12 +538,102 @@ mod os {
 
     /// The app's icon as Start draws it, read as 32-bit pixels.
     pub fn icon(id: &str) -> Option<Icon> {
+        image(&format!("shell:AppsFolder\\{id}"))
+    }
+
+    /// File Explorer's name for one of your own folders, « Téléchargements » for Downloads, or for a drive of this
+    /// PC with its label, « Système (C:) ». Any other folder gets none here.
+    pub fn known(path: &str) -> Option<String> {
+        use windows::Win32::UI::Shell::{
+            FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Music,
+            FOLDERID_Pictures, FOLDERID_Profile, FOLDERID_Videos, SHGetKnownFolderPath,
+        };
+
+        let path = path.trim_end_matches('\\');
+        if let [drive, b':'] = path.as_bytes() {
+            return Some(drive_name(char::from(*drive)));
+        }
+        for id in [
+            &FOLDERID_Profile,
+            &FOLDERID_Desktop,
+            &FOLDERID_Documents,
+            &FOLDERID_Downloads,
+            &FOLDERID_Pictures,
+            &FOLDERID_Music,
+            &FOLDERID_Videos,
+        ] {
+            // SAFETY: `id` is a static GUID; the path Windows allocates is copied, then freed once.
+            let found = unsafe {
+                let Ok(raw) = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None) else {
+                    continue;
+                };
+                let text = raw.to_string().ok();
+                CoTaskMemFree(Some(raw.0 as _));
+                text
+            };
+            if found.is_some_and(|found| found.eq_ignore_ascii_case(path)) {
+                return with_com(|| {
+                    // SAFETY: COM is set up on this thread, and `id` is a static GUID.
+                    let item: IShellItem =
+                        unsafe { SHGetKnownFolderItem(id, KF_FLAG_DEFAULT, None) }.ok()?;
+                    name(&item, SIGDN_NORMALDISPLAY)
+                });
+            }
+        }
+        None
+    }
+
+    /// A drive's name as File Explorer writes it: its label and letter for a fixed drive, the letter alone for the
+    /// others, which aren't asked, so an empty card reader never waits.
+    fn drive_name(drive: char) -> String {
+        use windows_sys::Win32::Storage::FileSystem::{GetDriveTypeW, GetVolumeInformationW};
+
+        // In windows-sys's WindowsProgramming, which Sumi doesn't turn on for one value.
+        const DRIVE_FIXED: u32 = 3;
+        let letter = drive.to_ascii_uppercase();
+        let root: Vec<u16> = format!("{letter}:\\").encode_utf16().chain([0]).collect();
+        let mut label = [0u16; 261];
+        // SAFETY: `root` is NUL-terminated and `label` holds its length; the other outputs aren't asked for.
+        let read = unsafe {
+            GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED
+                && GetVolumeInformationW(
+                    root.as_ptr(),
+                    label.as_mut_ptr(),
+                    label.len() as u32,
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    std::ptr::null_mut(),
+                    0,
+                ) != 0
+        };
+        let end = label.iter().position(|&c| c == 0).unwrap_or(label.len());
+        let label = String::from_utf16_lossy(&label[..end]);
+        if read && !label.is_empty() {
+            format!("{label} ({letter}:)")
+        } else {
+            format!("{letter}:")
+        }
+    }
+
+    /// Whether Windows counts a file's type as one that can run code: a program, a script, a shortcut.
+    pub fn dangerous(path: &str) -> bool {
+        use windows_sys::Win32::UI::Shell::AssocIsDangerous;
+
+        let ext = std::path::Path::new(path)
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .unwrap_or_default();
+        let wide: Vec<u16> = format!(".{ext}").encode_utf16().chain([0]).collect();
+        // SAFETY: `wide` is NUL-terminated and outlives the call.
+        ext.is_empty() || unsafe { AssocIsDangerous(wide.as_ptr()) } != 0
+    }
+
+    /// The icon the Shell draws for an item it can parse, read as 32-bit pixels.
+    pub fn image(parsing: &str) -> Option<Icon> {
         use windows_sys::Win32::Graphics::Gdi::DeleteObject;
 
-        let path: Vec<u16> = format!("shell:AppsFolder\\{id}")
-            .encode_utf16()
-            .chain([0])
-            .collect();
+        let path: Vec<u16> = parsing.encode_utf16().chain([0]).collect();
         with_com(|| {
             // SAFETY: COM is set up on this thread, `path` is NUL-terminated, and the bitmap is deleted once read.
             unsafe {
@@ -505,6 +735,18 @@ mod os {
     pub fn icon(_: &str) -> Option<Icon> {
         None
     }
+
+    pub fn known(_: &str) -> Option<String> {
+        None
+    }
+
+    pub fn dangerous(_: &str) -> bool {
+        true
+    }
+
+    pub fn image(_: &str) -> Option<Icon> {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -570,6 +812,56 @@ mod tests {
         assert_eq!(parse("chatgpt"), Some(Target::Chatgpt));
         assert_eq!(parse("search"), Some(Target::Search));
         assert_eq!(parse("https://example.com"), None);
+    }
+
+    #[test]
+    fn a_typed_path_reads_as_win_r_reads_it() {
+        let var =
+            |name: &str| (name == "APPDATA").then(|| r"C:\Users\x\AppData\Roaming".to_owned());
+        let read = |line: &str| expand(line, Some(r"C:\Users\x"), var);
+        assert_eq!(read("~").as_deref(), Some(r"C:\Users\x"));
+        assert_eq!(
+            read(r"~\Downloads").as_deref(),
+            Some(r"C:\Users\x\Downloads")
+        );
+        assert_eq!(
+            read("~/Downloads").as_deref(),
+            Some(r"C:\Users\x/Downloads")
+        );
+        assert_eq!(
+            read(r"%APPDATA%\Code").as_deref(),
+            Some(r"C:\Users\x\AppData\Roaming\Code")
+        );
+        assert_eq!(
+            read(r#""C:\Program Files""#).as_deref(),
+            Some(r"C:\Program Files")
+        );
+        assert_eq!(read(r"C:\100%\a").as_deref(), Some(r"C:\100%\a"));
+        // `~name` is someone else's folder on Unix, nothing here; an unknown variable is nothing too.
+        assert_eq!(read("~bob").as_deref(), Some("~bob"));
+        assert_eq!(read(r"%NOPE%\a"), None);
+        assert_eq!(expand("~", None, var), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_typed_file_opens_only_as_a_document_a_picture_music_a_video_or_an_archive() {
+        for path in [r"C:\x\a.pdf", r"C:\x\A.JPG", r"C:\x\b.docx", r"C:\x\c.zip"] {
+            assert!(opens(path), "{path}");
+        }
+        for path in [
+            r"C:\x\calc.exe",
+            r"C:\x\tool.py",
+            r"C:\x\tool.pyw",
+            r"C:\x\setup.application",
+            r"C:\x\run.bat",
+            r"C:\x\link.lnk",
+            r"C:\x\page.html",
+            r"C:\x\macro.docm",
+            r"C:\x\noext",
+        ] {
+            assert!(!opens(path), "{path}");
+        }
     }
 
     #[test]

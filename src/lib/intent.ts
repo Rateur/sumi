@@ -49,6 +49,12 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'add'; id: string; ms: number }
   | { kind: 'pause' | 'resume' | 'stop'; id: string }
   | { kind: 'app'; app: A }
+  // A web address as typed, with https:// when it has none: « Ouvrir github.com ».
+  | { kind: 'site'; url: string }
+  // A file or a folder typed as a path, once Rust has found it on this PC: « Ouvrir Téléchargements ».
+  | { kind: 'path'; place: Place }
+  // A path Rust hasn't found yet, or not at all: Enter does nothing, so a path never goes to an assistant by itself.
+  | { kind: 'none' }
   // The answer is the label itself: 'Il est 11:27' or 'Jeudi 19 novembre'.
   | { kind: 'clock'; what: 'time' | 'date' }
   // The answer is the label too: « 47 % · sur secteur ».
@@ -71,6 +77,18 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'ask'; to: Target; question: string; web: boolean; peek: string }
 )
 
+/** A file or a folder a line names, as Rust found it on this PC. Mirrored in src-tauri/src/apps.rs (`Place`). */
+export interface Place {
+  /** The line Rust read, as typed. */
+  line: string
+  path: string
+  /** File Explorer's name for one of your own folders or a drive, « Téléchargements », else its own name. */
+  name: string
+  folder: boolean
+  /** A file Enter only shows in File Explorer: anything but a document, a picture, music, a video or an archive. */
+  shows?: boolean
+}
+
 export interface Options<A extends App> {
   apps: readonly A[]
   lang: Lang
@@ -90,6 +108,10 @@ export interface Options<A extends App> {
   load?: Load
   /** The city the weather last found, kept across restarts, for a bare « météo ». */
   city?: string
+  /** The file or the folder the line names, once Rust has found it: see `isPath`. */
+  place?: Place
+  /** The line whose path Rust found nowhere on this PC. */
+  missing?: string
 }
 
 /**
@@ -109,6 +131,8 @@ const ORDER: Assistant[] = ['claude', 'chatgpt', 'gemini', 'perplexity']
 const WORDS = {
   fr: {
     open: 'Ouvrir',
+    show: 'Afficher',
+    nowhere: 'Introuvable sur ce PC',
     ask: 'Demander à',
     web: 'navigateur',
     search: 'Rechercher',
@@ -127,6 +151,8 @@ const WORDS = {
   },
   en: {
     open: 'Open',
+    show: 'Show',
+    nowhere: 'Not on this PC',
     ask: 'Ask',
     web: 'browser',
     search: 'Search',
@@ -1118,6 +1144,37 @@ function capitals<A extends App>(index: Index<A>, w: string): A | undefined {
   return hits.length === 1 ? hits[0].app : undefined
 }
 
+// --- Paths and web addresses ---
+
+// A path from a drive's root, the user's folder or a variable, as Win+R reads one, quotes and all. A network path
+// (`\\server\share`) isn't one: looking it up would reach another machine while you type.
+const PATH = /^"?(?:[a-z]:[\\/]|~(?:[\\/]|"?$)|%[\w()]+%(?:[\\/]|"?$))/i
+
+/** Whether a line is a path Rust should look for: `C:\…`, `~\Downloads` or `%APPDATA%`. */
+export const isPath = (line: string) => PATH.test(line.trim())
+
+// The endings a web address is typed with. A file's own, as `.md`, `.rs`, `.py` or `.sh`, never reads as one.
+const TLDS = [
+  ...['com', 'net', 'org', 'info', 'io', 'dev', 'app', 'ai', 'co', 'me', 'tv', 'gg', 'fm', 'xyz', 'edu', 'gov'],
+  ...['tech', 'site', 'online', 'store', 'shop', 'blog', 'news', 'cloud', 'studio', 'design', 'page', 'eu'],
+  ...['fr', 'be', 'ch', 'ca', 'de', 'uk', 'es', 'it', 'nl', 'pt', 'pl', 'se', 'no', 'dk', 'fi', 'at', 'ie', 'lu'],
+  ...['us', 'jp', 'kr', 'cn', 'au', 'nz', 'br', 'mx', 'ar', 'ru', 'ua', 'cz', 'gr', 'ro', 'tr', 'il'],
+].join('|')
+const LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'
+const SITE = new RegExp(String.raw`^(?:${LABEL}\.)+(?:${TLDS})(?::\d{1,5})?(?:[/?#]\S*)?$`, 'i')
+// With its scheme, any host, as the clipboard history reads a link (`isLink` in clipboard.ts).
+const LINK = /^https?:\/\/[^\s/?#]\S*$/i
+
+/** The web page a line names, `github.com` or `https://…`, with https:// when it has none. */
+export function siteOf(line: string): string | undefined {
+  const typed = line.trim()
+  if (LINK.test(typed)) return typed
+  if (SITE.test(typed)) return `https://${typed}`
+}
+
+/** The host a page's address shows on the chip: `github.com`. */
+export const hostOf = (url: string) => url.replace(/^https?:\/\//i, '').replace(/[/?#].*$/, '')
+
 /**
  * What Enter can do with a line, the top guess first, then what Tab reaches: the apps that tied, the default
  * assistant, the others in the user's order, then the search engine. An empty line does nothing.
@@ -1134,6 +1191,8 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   const rest = (match: string) => typed.slice(read.at[text.length - match.length])
   const open = (app: A): Choice<A> => ({ kind: 'app', app, label: `${WORDS[lang].open} ${app.name}` })
   const tied: A[] = []
+  // What else the line names, right after the top guess.
+  const after: Choice<A>[] = []
 
   // The top guess, and the question the alternatives pass on: a named assistant's own, or the whole line.
   const [top, question] = ((): [Choice<A>, string] => {
@@ -1150,6 +1209,21 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
             : big[1]
       return [{ kind: 'large', text, label: WORDS[lang].large(text) }, big[1]]
     }
+    // A web address or a path is read as typed, before anything else. An app called so still opens, as Battle.net:
+    // its site is a Tab away.
+    const url = siteOf(typed)
+    if (url) {
+      const site: Choice<A> = { kind: 'site', url, label: `${WORDS[lang].open} ${hostOf(url)}` }
+      const app = exactly(index, whole.text)
+      if (!app) return [site, typed]
+      after.push(site)
+      return [open(app), typed]
+    }
+    const spot = options.place
+    if (spot?.line === line)
+      return [{ kind: 'path', place: spot, label: `${WORDS[lang][spot.shows ? 'show' : 'open']} ${spot.name}` }, typed]
+    // Until Rust answers, the chip waits; then it says the path isn't here. Tab still reaches the assistants.
+    if (isPath(typed)) return [{ kind: 'none', label: options.missing === line ? WORDS[lang].nowhere : '…' }, typed]
     const action = timers.length ? timerAction<A>(typed, timers, now, lang) : undefined
     if (action) return [action, typed]
     // A sum or a conversion, read whole, before a timer: '5 min en s' converts.
@@ -1262,7 +1336,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   })()
 
   const offers = top.kind === 'app' ? [] : tied.map(open)
-  const all = [top, ...offers, ...[...order, 'search' as const].map((to) => ask<A>(to, question, claudeApp, lang))]
+  const all = [top, ...after, ...offers, ...[...order, 'search' as const].map((to) => ask<A>(to, question, claudeApp, lang))]
   const seen = new Set<string>()
   return all.filter((c) => {
     const id = c.kind === 'ask' ? c.to : `${c.kind}:${c.label}`

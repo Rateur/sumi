@@ -17,6 +17,7 @@ describe('actions', () => {
       'pause',
       'stop',
       'app',
+      'site',
       'weather',
       'battery',
       'temperature',
