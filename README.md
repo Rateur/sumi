@@ -44,6 +44,7 @@ Each step ships as its own version. 0.15 is under way. Steps further out don't h
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [x] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands; Sumi updates itself from the island (0.14.0)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
+- [ ] Files and folders by name, from an index Sumi keeps in memory: `f report`, `folder Projects` (0.15)
 - [ ] Websites and paths in the command bar: `github.com` opens in your browser, `~\Downloads` in File Explorer (0.15)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
@@ -51,7 +52,6 @@ Each step ships as its own version. 0.15 is under way. Steps further out don't h
 - [ ] An open app comes back instead of opening twice, and the command bar opens on the text you selected
 - [ ] Your own keywords: `yt lofi` searches YouTube, `proj` opens a folder; choose the default assistant
 - [ ] Reminders at a time: `tomorrow 9am dentist`
-- [ ] Files and folders by name, from an index Sumi keeps in memory: `f report`, `folder Projects` (0.15)
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
 - [ ] More batteries: keyboards and mice on a Logitech receiver, and JBL speakers on the newer protocol, such as the Go 5 and the Xtreme 5

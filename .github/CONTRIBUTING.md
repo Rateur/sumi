@@ -141,7 +141,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `settings_startup` | page → Rust | `on: bool`, returns `View`: writes or deletes the `Run` value (`startup.rs`) | `boolean`, `View` |
 | `settings_act` | page → Rust | `act: Act`, returns `View`: the clipboard history's pause or clear, the weather's forget, or Sumi's code or a new bug report on GitHub | `'pause'`, `'clear'`, `'forget'`, `'code'` or `'bug'`; `View` |
 | `settings_record` | page → Rust | `recording: bool`: lets go of Sumi's shortcuts while the window records one, then takes them again | `boolean` |
-| `settings_open` | page → Rust | `page: Option<String>`: the command bar, `Ctrl+,` or the welcome's news opens the settings window, on that page when given | a page's name, or nothing |
+| `settings_open` | page → Rust | `page: Option<String>`: the command bar, `Ctrl+,` or the welcome's news opens the settings window, on that page when given, `files` being the Command bar page with the file search's switch in sight | a page's name, or nothing |
 | `island://presence` | Rust → page | `Presence` (`fullscreen.rs`) | `Presence` (`src/lib/activities.ts`) |
 | `island://pointer` | Rust → page | `Option<u32>`: the hover time in ms, `None` when the cursor leaves | `number` or `null` |
 | `island://dismiss` | Rust → page | `bool`: whether Esc closed it, rather than a click elsewhere or another app | `boolean` |

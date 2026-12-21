@@ -267,7 +267,7 @@ describe('choices', () => {
   })
 
   it("opens a page of Windows' Settings by its name, alone or around settings", () => {
-    expect(top('bluetooth')).toMatchObject({ kind: 'page', page: 'bluetooth', label: 'Paramètres · Bluetooth' })
+    expect(top('bluetooth')).toMatchObject({ kind: 'page', page: 'bluetooth', label: 'Paramètres · Bluetooth et appareils' })
     expect(top('ouvre les paramètres du son')).toMatchObject({ kind: 'page', page: 'sound', label: 'Paramètres · Son' })
     expect(top("fond d'écran")).toMatchObject({ kind: 'page', page: 'background' })
     expect(top('night light settings', en)).toMatchObject({ kind: 'page', page: 'nightlight', label: 'Settings · Night light' })
@@ -283,6 +283,51 @@ describe('choices', () => {
     expect(top('mises à jour').kind).toBe('update')
     for (const line of ['mon écran est noir', 'pourquoi le bluetooth coupe', 'son of a gun', 'ne pas ouvrir le son'])
       expect(top(line).kind, line).not.toBe('page')
+  })
+
+  it('reads a page as Windows names it, and as people say it', () => {
+    // A page's word wins over the negation rule: « ne pas déranger » is Windows' own name.
+    expect(top('ne pas déranger')).toMatchObject({ kind: 'page', page: 'notifications' })
+    expect(top('do not disturb', en)).toMatchObject({ kind: 'page', page: 'notifications' })
+    // « et » and "&" read as "and".
+    expect(top('date & time', en)).toMatchObject({ kind: 'page', page: 'datetime' })
+    expect(top('réseau et internet')).toMatchObject({ kind: 'page', page: 'network' })
+    expect(top('network & internet settings', en)).toMatchObject({ kind: 'page', page: 'network' })
+    // Every form of a verb, and the singular of « paramètres ».
+    for (const line of ['ouvre-moi les paramètres du son', 'ouvrez le son', "tu peux m'ouvrir le son", 'réglage du son', 'paramètre du son'])
+      expect(top(line), line).toMatchObject({ kind: 'page', page: 'sound' })
+    for (const line of ['show me sound settings', 'open up sound settings', 'open your sound settings'])
+      expect(top(line, en), line).toMatchObject({ kind: 'page', page: 'sound' })
+    // « démarrer » and "start" are verbs: the Settings app opens.
+    for (const line of ['démarrer paramètres', 'start settings'])
+      expect(top(line), line).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+    // After a verb, the verb rule's own guards: no app found by a slip of three letters or after « montre ».
+    const odd = { ...fr, apps: [...apps, { name: 'Sonos' }, { name: 'Keyboard Manager' }, { name: 'Printer Pro' }] }
+    expect(top('ouvre le son', odd)).toMatchObject({ kind: 'page', page: 'sound' })
+    expect(top('show keyboard', { ...odd, lang: 'en' })).toMatchObject({ kind: 'page', page: 'keyboard' })
+    expect(top('open pointer settings', { ...odd, lang: 'en' })).toMatchObject({ kind: 'page', page: 'mouse' })
+  })
+
+  it('never looks up a network path, nor sends it to an assistant by itself', () => {
+    expect(top('\\\\server\\share\\docs')).toMatchObject({ kind: 'none', label: 'Chemin réseau, non cherché' })
+    expect(top('\\\\server\\share', en)).toMatchObject({ kind: 'none', label: 'Network path, not looked up' })
+  })
+
+  it('keeps two files of one name apart, each with its folder', () => {
+    const place = (path: string) => ({ line: 'f rapport', path, name: 'rapport.pdf', folder: false })
+    const found = {
+      line: 'f rapport',
+      places: [place('C:\\u\\Documents\\rapport.pdf'), place('C:\\u\\Downloads\\rapport.pdf')],
+    }
+    expect(labels('f rapport', { ...fr, files: true, found }).slice(0, 2)).toEqual([
+      'Ouvrir rapport.pdf · Documents',
+      'Ouvrir rapport.pdf · Downloads',
+    ])
+  })
+
+  it('offers no folder for a Store app, which has none to show', () => {
+    const store = { ...fr, apps: [{ name: 'Calculatrice', id: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App' }] }
+    expect(located(top('calculatrice', store), 'fr')).toBeUndefined()
   })
 
   it('opens an app named like a page first, the page a Tab away', () => {

@@ -28,7 +28,7 @@ const SKIPPED: &[&str] = &[
 ];
 
 /// A file or a folder in a folder of the index.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Entry {
     name: Box<str>,
     folder: bool,
@@ -168,17 +168,20 @@ fn refresh(index: &Mutex<Index>, dir: &Path, stopped: &dyn Fn() -> bool) {
     if locked.count + now.len() > MOST + held.len() {
         return;
     }
-    for gone in held
+    // Compared through sets, and every folder gone dropped in one pass: a folder of thousands stays quick.
+    let (was, is): (HashSet<&Entry>, HashSet<&Entry>) =
+        (held.iter().collect(), now.iter().collect());
+    let gone: HashSet<PathBuf> = held
         .iter()
-        .filter(|entry| entry.folder && !now.contains(entry))
-    {
-        locked.drop_tree(&dir.join(&*gone.name));
-    }
-    let new: Vec<PathBuf> = now
-        .iter()
-        .filter(|entry| entry.folder && !held.contains(entry))
+        .filter(|entry| entry.folder && !is.contains(entry))
         .map(|entry| dir.join(&*entry.name))
         .collect();
+    let new: Vec<PathBuf> = now
+        .iter()
+        .filter(|entry| entry.folder && !was.contains(entry))
+        .map(|entry| dir.join(&*entry.name))
+        .collect();
+    locked.drop_trees(&gone);
     locked.count = (locked.count + now.len()).saturating_sub(held.len());
     locked.folders.insert(dir.to_path_buf(), now);
     drop(locked);
@@ -206,6 +209,22 @@ impl Index {
             .filter(|(key, _)| key.starts_with(dir))
             .map(|(_, entries)| entries.len())
             .sum()
+    }
+
+    /// Drops folders and everything under them, in one pass over the index.
+    fn drop_trees(&mut self, dirs: &HashSet<PathBuf>) {
+        if dirs.is_empty() {
+            return;
+        }
+        let mut gone = 0;
+        self.folders.retain(|key, entries| {
+            let keep = !key.ancestors().any(|up| dirs.contains(up));
+            if !keep {
+                gone += entries.len();
+            }
+            keep
+        });
+        self.count = self.count.saturating_sub(gone);
     }
 
     /// Drops a folder and everything under it.
@@ -306,7 +325,8 @@ fn shown(name: &str, attributes: u32) -> bool {
         && !SKIPPED.contains(&name.to_lowercase().as_str())
 }
 
-/// Lowercase, the accents of Latin letters taken off, as the bar folds a line (`fold` in src/lib/intent.ts).
+/// Lowercase, the accents of Latin letters taken off, `œ` and `æ` as two letters and `’` as `'`, as the bar folds a
+/// line (`fold` in src/lib/intent.ts): « Cœur » is found by `coeur`, « Dvořák » by `dvorak`.
 fn fold_into(text: &str, out: &mut String) {
     out.clear();
     for c in text.chars().flat_map(char::to_lowercase) {
@@ -314,19 +334,35 @@ fn fold_into(text: &str, out: &mut String) {
         if ('\u{300}'..='\u{36f}').contains(&c) {
             continue;
         }
-        out.push(match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'ç' => 'c',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
-            'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ñ' => 'n',
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
-            'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ý' | 'ÿ' => 'y',
-            'œ' => 'o',
-            'æ' => 'a',
-            other => other,
-        });
+        match c {
+            'œ' => out.push_str("oe"),
+            'æ' => out.push_str("ae"),
+            'ß' => out.push_str("ss"),
+            _ => out.push(plain(c)),
+        }
+    }
+}
+
+/// A Latin letter without its accent.
+fn plain(c: char) -> char {
+    match c {
+        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
+        'ç' | 'ć' | 'č' => 'c',
+        'ď' | 'đ' => 'd',
+        'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ė' | 'ę' | 'ě' => 'e',
+        'ğ' => 'g',
+        'ì' | 'í' | 'î' | 'ï' | 'ī' | 'į' | 'ı' => 'i',
+        'ł' | 'ľ' => 'l',
+        'ñ' | 'ń' | 'ň' => 'n',
+        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ő' => 'o',
+        'ř' => 'r',
+        'ś' | 'š' | 'ş' | 'ș' => 's',
+        'ť' | 'ţ' | 'ț' => 't',
+        'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' | 'ű' | 'ų' => 'u',
+        'ý' | 'ÿ' => 'y',
+        'ź' | 'ż' | 'ž' => 'z',
+        '’' | '‘' => '\'',
+        other => other,
     }
 }
 
@@ -757,6 +793,8 @@ mod tests {
     fn names_fold_as_the_bar_folds_a_line() {
         assert_eq!(folded("Rapport Été.PDF"), "rapport ete.pdf");
         assert_eq!(folded("e\u{301}te\u{301}.pdf"), "ete.pdf");
+        assert_eq!(folded("Cœur d’Œuvres.png"), "coeur d'oeuvres.png");
+        assert_eq!(folded("Dvořák Šťastný.mp3"), "dvorak stastny.mp3");
         assert_eq!(words("  Ça  va "), vec!["ca", "va"]);
     }
 

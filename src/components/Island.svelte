@@ -2345,7 +2345,7 @@
       openSettings()
     } else if (choice.kind === 'files') {
       closeBar(false)
-      if (tauri) invoke('settings_open', { page: 'command' }).catch(console.error)
+      if (tauri) invoke('settings_open', { page: 'files' }).catch(console.error)
     } else if (choice.kind === 'clock') {
       telling = true
       clearTimeout(launchTimer)

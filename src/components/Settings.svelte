@@ -44,9 +44,22 @@
   const lang = $derived(langFor(view.settings.language, location.search, navigator.language))
   const words = $derived(WORDS[lang])
   const PAGES: Page[] = ['general', 'activities', 'command', 'clipboard', 'weather', 'news', 'about']
-  // The page asked for: in the URL's fragment as the window opens, then by settings://page (settings.rs).
-  const asked = (id: string) => (PAGES as string[]).includes(id)
-  let page = $state<Page>(asked(location.hash.slice(1)) ? (location.hash.slice(1) as Page) : 'general')
+  // The page asked for: in the URL's fragment as the window opens, then by settings://page (settings.rs). `files`, from
+  // the bar's « Activer la recherche de fichiers », is the Command bar page with its switch in sight.
+  const asked = (id: string) => (PAGES as string[]).includes(id) || id === 'files'
+  const pageOf = (id: string): Page => {
+    if (id !== 'files') return id as Page
+    // The row comes once the settings are read: looked for over a second at most, then left alone.
+    let frames = 60
+    const reveal = () => {
+      const row = document.getElementById('files')
+      if (row) row.scrollIntoView({ block: 'center' })
+      else if (--frames > 0) requestAnimationFrame(reveal)
+    }
+    tick().then(reveal)
+    return 'command'
+  }
+  let page = $state<Page>(asked(location.hash.slice(1)) ? pageOf(location.hash.slice(1)) : 'general')
   const reduced = $derived(prefersReducedMotion.current)
   let width = $state(0)
 
@@ -85,7 +98,7 @@
     refresh()
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
     hear('island://screens', refresh)
-    hear<string>('settings://page', ({ payload }) => asked(payload) && (page = payload as Page))
+    hear<string>('settings://page', ({ payload }) => asked(payload) && (page = pageOf(payload)))
     hear<string>('updates://found', ({ payload }) => (view.update = payload))
     hear<number>('updates://progress', ({ payload }) => (got = payload))
   }
