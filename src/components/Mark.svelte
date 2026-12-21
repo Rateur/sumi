@@ -29,8 +29,9 @@
 
   /**
    * What fills the 16 px icon slot: the app's icon, a monogram, a link for a website, a file or a folder, a
-   * clock, a battery, a thermometer, a meter for the usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, an equals sign for a
-   * sum, a letter for big type, an arrow into a tray for the updates, or the timer's amber ring. `drawing` is a path on 16 units.
+   * clock, a battery, a thermometer, a meter for the usage, a cloud for the weather, the clipboard, the capture's loupe,
+   * the sliders of Sumi's settings and of Windows' pages, an equals sign for a sum, a letter for big type, an arrow into
+   * a tray for the updates, or the timer's amber ring. `drawing` is a path on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -48,7 +49,7 @@
     if (choice.kind === 'none') return { drawing: GLYPHS.path }
     if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
     if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
-    if (choice.kind === 'settings') return { drawing: SLIDERS }
+    if (choice.kind === 'settings' || choice.kind === 'page') return { drawing: SLIDERS }
     if (choice.kind === 'temperature') return { drawing: THERMOMETER }
     if (choice.kind === 'usage') return { drawing: METER }
     if (choice.kind === 'calc') return { drawing: 'M3.5 6h9M3.5 10h9' }

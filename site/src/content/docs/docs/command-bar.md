@@ -22,6 +22,7 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **The clipboard history**: `clipboard`, `clipboard history`, or in French `presse-papiers` or `historique`. Enter opens the list in the bar, as `Win+Alt+V` does. See [Clipboard history](../clipboard/).
 - **The capture**: `capture`, `eyedropper`, `colour picker`, or in French `pipette`. Enter folds the bar into the capture, as `Win+Alt+C` does. See [Capture](../capture/).
 - **Sumi's settings**: `settings` or `sumi settings`. Tab moves to Windows' Settings app. See [Settings](../settings/).
+- **A page of Windows' Settings**: its name, alone or with `settings`: `bluetooth`, `wifi`, `sound settings`, `open display settings`, `night light`, `wallpaper`, `default apps`, `windows update`, and about forty more, in English or French. The chip reads `Settings · Bluetooth`, and Enter opens that page. An app with that name comes first, as Camera does, and Tab gives the page. A word that means something else alone needs `settings`: `network` is the usage, `network settings` the page.
 - **A question**: anything else goes to Claude. Name an assistant first to pick another: `ask chatgpt …`, `gemini …`, `perplexity …`, or `search …` for the search engine.
 
 A word alone of three letters or more on its way to one of the bar's own words gives its answer: `bat` the batteries, `tem` the temperatures, `proc` the usage, `tim` the time, `dat` the date, `weat` the weather, `clip` the clipboard history, `cap` the capture. An app it also starts comes next on Tab.
@@ -35,6 +36,7 @@ The chip says what Enter will do, before you press it. It learns from your habit
 - **Enter**, or a click on the chip, does what it says.
 - **Tab** turns it to the next target, **Shift+Tab** to the previous one: the first guess, the apps that tied, Claude, ChatGPT, Gemini, Perplexity, then the search engine. So `notes` opens Notes, and one Tab asks Claude about notes instead.
 - **Esc** closes the bar and gives the focus back to the window you were in. A click elsewhere or switching apps closes it too.
+- **Ctrl+Enter** shows an app's or a path's file in its folder, in File Explorer: while Ctrl is held, the chip says so, `Folder · Discord`. An app from the Microsoft Store has no folder to show. On anything else, Ctrl+Enter does what Enter does.
 - **Ctrl+,** closes the bar and opens Sumi's settings.
 
 ## Everything it does
@@ -62,7 +64,7 @@ Sumi sends nothing, except the weather once you allow it: the city goes to Open-
 
 ## Limits
 
-- One thing per line: a timer, a calculation, a conversion, big type, an app, a website, a file or a folder, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture, Sumi's settings or a question.
+- One thing per line: a timer, a calculation, a conversion, big type, an app, a website, a file or a folder, a Settings page, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture, Sumi's settings or a question.
 - The start of a word that could still become a question or one of the bar's own words, such as `what` or `time`, opens no app by itself. Type the full name: `whatsapp`.
 - A network path, such as `\\server\share` or a mapped drive, isn't looked up. A website needs a known ending, such as `.com` or `.fr`, or `https://` before it: `notes.md` stays a question.
 - An app installed in the last few minutes may only show up the next time you open the bar.

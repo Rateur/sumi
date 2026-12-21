@@ -2276,15 +2276,15 @@
 
   // Enter: the bar folds into its answer. A timer becomes the island's timer; the time shows in the hover view for
   // 2.5 s; an app or a question shows what opens for 1.2 s, then the previous view comes back. If nothing opens, the peek says so for 2 s. The demo opens
-  // nothing.
-  function run(choice: Choice<Listed>) {
+  // nothing. Ctrl+Enter, `locate`, shows an app's or a path's file in its folder instead.
+  function run(choice: Choice<Listed>, locate = false) {
     // Nothing to show: Enter does nothing.
     const empty =
       choice.kind === 'none' ||
       (choice.kind === 'battery' && !opens(battery)) ||
       (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
-    if (!asking && !allowing) learn(choice)
+    if (!asking && !allowing && !locate) learn(choice)
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2293,7 +2293,9 @@
     if (choice.kind === 'calc') navigator.clipboard?.writeText(choice.copied).catch(console.error)
     // An app, a site or the settings window takes the focus. The batteries and gauges panels and big type keep it:
     // given back, it would count as a click elsewhere and close them at once.
-    const takes = ['app', 'site', 'path', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(choice.kind)
+    const takes = ['app', 'site', 'path', 'page', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(
+      choice.kind,
+    )
     closeBar(!takes)
     const t = Date.now()
     if (choice.kind === 'timer') {
@@ -2315,7 +2317,7 @@
       telling = true
       clearTimeout(launchTimer)
       launchTimer = setTimeout(() => (telling = false), 2500)
-    } else if (choice.kind === 'app' || choice.kind === 'site' || choice.kind === 'path' || choice.kind === 'ask') {
+    } else if (['app', 'site', 'path', 'page', 'ask'].includes(choice.kind)) {
       const mark = markOf(choice)
       const name =
         choice.kind === 'app'
@@ -2324,17 +2326,23 @@
             ? hostOf(choice.url)
             : choice.kind === 'path'
               ? choice.place.name
-              : ASSISTANTS[choice.to].name
+              : choice.kind === 'ask'
+                ? ASSISTANTS[choice.to].name
+                : choice.label
       show({ text: choice.kind === 'ask' ? choice.peek : name, ...mark }, 1200)
       if (!tauri) return
       const opened =
         choice.kind === 'app'
-          ? invoke<boolean>('app_launch', { id: choice.app.id })
+          ? invoke<boolean>(locate ? 'app_reveal' : 'app_launch', { id: choice.app.id })
           : choice.kind === 'site'
             ? invoke<boolean>('site_open', { url: choice.url })
             : choice.kind === 'path'
-              ? invoke<boolean>('place_open', { path: choice.place.path })
-              : invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
+              ? invoke<boolean>('place_open', { path: choice.place.path, reveal: locate })
+              : choice.kind === 'page'
+                ? invoke<boolean>('settings_page', { page: choice.page })
+                : choice.kind === 'ask'
+                  ? invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
+                  : Promise.resolve(false)
       opened
         .catch(() => false)
         .then((ok) => {

@@ -22,6 +22,7 @@ Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille
 - **L'historique du presse-papiers** : `presse-papiers`, `presse` ou `historique`. Entrée ouvre la liste dans la barre, comme `Win+Alt+V`. Voir [Historique du presse-papiers](../clipboard/).
 - **La capture** : `capture`, `capturer` ou `pipette`. Entrée replie la barre en capture, comme `Win+Alt+C`. Voir [Capture](../capture/).
 - **Les réglages de Sumi** : `réglages`, `paramètres` ou `réglages de Sumi`. Tab passe à l'app Paramètres de Windows. Voir [Réglages](../settings/).
+- **Une page des Paramètres de Windows** : son nom, seul ou avec `paramètres` : `bluetooth`, `wifi`, `paramètres du son`, `ouvre les paramètres d'affichage`, `éclairage nocturne`, `fond d'écran`, `applications par défaut`, `windows update`, et une quarantaine d'autres, en français ou en anglais. La pastille affiche `Paramètres · Bluetooth`, et Entrée ouvre cette page. Une app qui porte ce nom passe d'abord, comme Caméra, et Tab donne la page. Un mot qui veut dire autre chose seul a besoin de `paramètres` : `réseau` donne l'utilisation, `paramètres réseau` la page.
 - **Une question** : tout le reste va à Claude. Nommez d'abord un assistant pour en choisir un autre : `demande à chatgpt …`, `gemini …`, `perplexity …`, ou `cherche …` pour le moteur de recherche.
 
 Un mot seul de trois lettres ou plus qui commence un mot de la barre donne sa réponse : `bat` les batteries, `tem` les températures, `proc` l'utilisation, `heu` l'heure, `dat` la date, `mét` la météo, `pres` l'historique du presse-papiers, `cap` la capture. Une app dont le nom commence aussi ainsi vient ensuite avec Tab.
@@ -35,6 +36,7 @@ La pastille dit ce que fera Entrée, avant que vous appuyiez. Elle apprend de vo
 - **Entrée**, ou un clic sur la pastille, fait ce qu'elle dit.
 - **Tab** passe à la cible suivante, **Maj+Tab** à la précédente : la première proposition, les apps à égalité, Claude, ChatGPT, Gemini, Perplexity, puis le moteur de recherche. Ainsi, `notes` ouvre Notes, et un Tab pose plutôt la question à Claude.
 - **Échap** referme la barre et rend le focus à la fenêtre où vous étiez. Un clic ailleurs ou un changement d'app la referme aussi.
+- **Ctrl+Entrée** montre le fichier d'une app ou d'un chemin dans son dossier, dans l'Explorateur : tant que Ctrl est enfoncé, la pastille le dit, `Dossier · Discord`. Une app du Microsoft Store n'a pas de dossier à montrer. Sur tout le reste, Ctrl+Entrée fait comme Entrée.
 - **Ctrl+,** referme la barre et ouvre les réglages de Sumi.
 
 ## Tout ce qu'elle fait
@@ -62,7 +64,7 @@ Sumi n'envoie rien, sauf la météo une fois que vous l'avez autorisée : la vi
 
 ## Limites
 
-- Une seule chose par ligne : un minuteur, un calcul, une conversion, du très gros texte, une app, un site, un fichier ou un dossier, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture, les réglages de Sumi ou une question.
+- Une seule chose par ligne : un minuteur, un calcul, une conversion, du très gros texte, une app, un site, un fichier ou un dossier, une page des Paramètres, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture, les réglages de Sumi ou une question.
 - Le début d'un mot qui peut encore devenir une question ou un mot de la barre, comme `expl` (« explique ») ou `what`, n'ouvre pas d'app seul. Tapez le nom entier : `explorateur`, `whatsapp`.
 - Un chemin réseau, comme `\\serveur\partage` ou un lecteur réseau, n'est pas cherché. Un site a besoin d'une fin connue, comme `.com` ou `.fr`, ou de `https://` devant : `notes.md` reste une question.
 - Une app installée il y a quelques minutes peut n'apparaître qu'à la prochaine ouverture de la barre.

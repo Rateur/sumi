@@ -6,6 +6,8 @@ import {
   formatDuration,
   isPath,
   keyOf,
+  located,
+  pageOf,
   langOf,
   normalize,
   parseTimer,
@@ -263,6 +265,39 @@ describe('choices', () => {
     expect(['\\\\server\\share', 'C:', '~bob', 'temp%', 'downloads'].some(isPath)).toBe(false)
   })
 
+  it("opens a page of Windows' Settings by its name, alone or around settings", () => {
+    expect(top('bluetooth')).toMatchObject({ kind: 'page', page: 'bluetooth', label: 'Paramètres · Bluetooth' })
+    expect(top('ouvre les paramètres du son')).toMatchObject({ kind: 'page', page: 'sound', label: 'Paramètres · Son' })
+    expect(top("fond d'écran")).toMatchObject({ kind: 'page', page: 'background' })
+    expect(top('night light settings', en)).toMatchObject({ kind: 'page', page: 'nightlight', label: 'Settings · Night light' })
+    expect(top('wi-fi', en)).toMatchObject({ kind: 'page', page: 'wifi' })
+    expect(top('windows update', en)).toMatchObject({ kind: 'page', page: 'update' })
+    // Some words mean something else alone: the usage, the start of an app's name.
+    expect(top('réseau').kind).toBe('usage')
+    expect(top('paramètres réseau')).toMatchObject({ kind: 'page', page: 'network' })
+    expect(pageOf('power')).toBeUndefined()
+    expect(pageOf('power settings')?.id).toBe('power')
+    // Sumi's own words and settings come first, and a line about a page is a question.
+    expect(top('paramètres').kind).toBe('settings')
+    expect(top('mises à jour').kind).toBe('update')
+    for (const line of ['mon écran est noir', 'pourquoi le bluetooth coupe', 'son of a gun', 'ne pas ouvrir le son'])
+      expect(top(line).kind, line).not.toBe('page')
+  })
+
+  it('opens an app named like a page first, the page a Tab away', () => {
+    const options = { ...fr, apps: [...apps, { name: 'Caméra' }, { name: 'Clavier visuel' }] }
+    expect(labels('caméra', options).slice(0, 2)).toEqual(['Ouvrir Caméra', 'Paramètres · Caméra'])
+    expect(labels('clavier', options).slice(0, 2)).toEqual(['Paramètres · Saisie', 'Ouvrir Clavier visuel'])
+  })
+
+  it("says what Ctrl+Enter shows: an app's or a path's file, in its folder", () => {
+    expect(located(top('discord'), 'fr')).toBe('Dossier · Discord')
+    const place = { line: 'C:\\x\\a.pdf', path: 'C:\\x\\a.pdf', name: 'a.pdf', folder: false }
+    expect(located(top(place.line, { ...en, place }), 'en')).toBe('Folder · a.pdf')
+    expect(located(top('25m'), 'fr')).toBeUndefined()
+    expect(located(top('bluetooth'), 'fr')).toBeUndefined()
+  })
+
   it('starts a timer, in either language', () => {
     expect(top('25m')).toMatchObject({ kind: 'timer', ms: 25 * 60_000, label: 'Minuteur 25 min' })
     expect(top('10 min pâtes', en)).toMatchObject({ kind: 'timer', name: 'pâtes', label: 'Timer 10 min · pâtes' })
@@ -423,10 +458,12 @@ describe('appsOf', () => {
 })
 
 describe('keyOf', () => {
-  const key = (key: string, more: Partial<KeyboardEvent> = {}) => keyOf({ key, shiftKey: false, isComposing: false, ...more })
+  const key = (key: string, more: Partial<KeyboardEvent> = {}) =>
+    keyOf({ key, shiftKey: false, ctrlKey: false, isComposing: false, ...more })
 
   it('runs, turns and closes', () => {
     expect(key('Enter')).toBe('run')
+    expect(key('Enter', { ctrlKey: true })).toBe('locate')
     expect(key('Tab')).toBe('next')
     expect(key('Tab', { shiftKey: true })).toBe('previous')
     expect(key('Escape')).toBe('close')
@@ -663,9 +700,11 @@ describe('natural phrasing', () => {
     expect(labels('Réglages', english).slice(0, 2)).toEqual(['Sumi settings', 'Open Settings'])
     expect(top('ouvre les paramètres', options)).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
     expect(top('open the settings', english)).toMatchObject({ kind: 'app', app: { name: 'Settings' } })
-    for (const line of ['sumi claude', 'réglages écran', 'comment régler sumi']) {
+    for (const line of ['sumi claude', 'comment régler sumi']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')
     }
+    // Settings with a page's name are that page of Windows' Settings.
+    expect(top('réglages écran', options)).toMatchObject({ kind: 'page', page: 'display' })
   })
 
   it("keeps a screenshot a question, and an app 'cap' also starts one Tab away", () => {
@@ -860,7 +899,9 @@ describe('corpus', () => {
                     ? c.text
                     : c.kind === 'site'
                       ? c.url
-                      : ''
+                      : c.kind === 'page'
+                        ? c.page
+                        : ''
   const read = (line: string) => choices(line, options)[0]
 
   it('is mostly questions, French and English alike', () => {
@@ -910,12 +951,14 @@ describe('corpus', () => {
   // clipboard history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
   // 'copi' to Copilot, 'cap' to CapCut.
   // A sum's answer changes with each digit, and on its way it may read as a timer: '25m' before '25m en pieds'.
-  const settled = (kind: Choice['kind']) => kind !== 'ask' && kind !== 'calc' && kind !== 'large'
+  // A Settings page may show too, as it only opens a page: 'open mic' on its way to Microsoft Teams. Its own line
+  // passes through Sumi's settings and Windows' Settings app: « paramètres » before « paramètres du son ».
+  const settled = (kind: Choice['kind']) => kind !== 'ask' && kind !== 'calc' && kind !== 'large' && kind !== 'page'
   it.each(corpus.filter(([, , kind]) => settled(kind)))('stays put while %s is typed', (line, _, kind, to) => {
     let shown = false
     for (let n = 3; n <= line.length; n++) {
       const c = read(line.slice(0, n))
-      const answers = ['clock', 'battery', 'temperature', 'usage', 'clipboard', 'capture'].includes(c.kind)
+      const answers = ['clock', 'battery', 'temperature', 'usage', 'clipboard', 'capture', 'page'].includes(c.kind)
       if (c.kind === 'ask' || (answers && kind !== c.kind)) continue
       const where = `${line.slice(0, n)} → ${c.kind} ${target(c)}`
       expect(c.kind, where).toBe(kind)

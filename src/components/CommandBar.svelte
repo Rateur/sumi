@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { TransitionConfig } from 'svelte/transition'
-  import { keyOf, type Choice, type Lang } from '../lib/intent'
+  import { keyOf, located, type Choice, type Lang } from '../lib/intent'
   import { Spring } from '../lib/spring'
   import Mark, { type Listed } from './Mark.svelte'
 
@@ -31,7 +31,8 @@
     shortcut?: string
     enter: (node: HTMLElement, params?: { step?: number }) => TransitionConfig
     exit: (node: HTMLElement, params?: { shrinks?: boolean }) => TransitionConfig
-    onrun: (choice: Choice<Listed>) => void
+    /** `locate` for Ctrl+Enter: an app's or a path's file, shown in its folder. */
+    onrun: (choice: Choice<Listed>, locate: boolean) => void
     /** `?` on its own: the bar lists what it does. */
     onhelp?: () => void
     onclose: () => void
@@ -40,10 +41,14 @@
   // Tab and Shift+Tab turn through the alternatives; typing starts over from the top guess.
   let pick = $state(0)
   const choice = $derived(choices.length ? choices[pick % choices.length] : undefined)
+  // While Ctrl is held, the chip says what Ctrl+Enter does, where it does something else than Enter.
+  let ctrl = $state(false)
+  const where = $derived(choice && ctrl ? located(choice, lang) : undefined)
+  const face = $derived(choice && where ? { ...choice, label: where } : choice)
   // While the chip shrinks away on an empty line, it keeps its last label.
   let shown = $state<Choice<Listed>>()
   $effect(() => {
-    if (choice) shown = choice
+    if (face) shown = face
   })
 
   // The chip's width, its sideways nudge on Tab, the label's 4 px slide and the press, in percent.
@@ -91,7 +96,7 @@
   let turn = 1
   let label = ''
   $effect(() => {
-    const next = choice?.label ?? ''
+    const next = face?.label ?? ''
     untrack(() => {
       if (label && next && next !== label && !reduced) {
         slide.jump(4 * turn)
@@ -114,23 +119,24 @@
 
   // Enter, or a click on the chip: the bar folds into the answer 110 ms after the chip gives. A press already gave.
   let running = false
-  function run(press: boolean) {
+  function run(press: boolean, locate = false) {
     if (!choice || running) return
     running = true
     const picked = choice
     if (press) give()
     // The bar may stay open, as for the weather's consent: the next Enter counts.
     setTimeout(() => {
-      onrun(picked)
+      onrun(picked, locate && !!located(picked, lang))
       running = false
     }, reduced ? 0 : 110)
   }
 
   function keydown(event: KeyboardEvent) {
+    if (event.key === 'Control') ctrl = true
     const key = keyOf(event)
     if (!key) return
     event.preventDefault()
-    if (key === 'run') run(true)
+    if (key === 'run' || key === 'locate') run(true, key === 'locate')
     else if (key === 'close') onclose()
     else if (choices.length > 1) {
       turn = key === 'previous' ? -1 : 1
@@ -153,7 +159,7 @@
   }
 </script>
 
-{#snippet face(choice: Choice<Listed>)}
+{#snippet chipFace(choice: Choice<Listed>)}
   <Mark {choice} />
   <span class="label" style:translate="{drawn.slide}px 0">{choice.label}</span>
   <span class="enter">↵</span>
@@ -176,6 +182,8 @@
     if (line.trim() === '?') onhelp?.()
   }}
   onkeydown={keydown}
+  onkeyup={(event) => event.key === 'Control' && (ctrl = false)}
+  onblur={() => (ctrl = false)}
   in:enter|global
   out:exit|global
 />
@@ -202,15 +210,15 @@
 >
   {#if shown}
     <!-- The ellipsis waits for the chip to settle, so a growing label is revealed, not cut. -->
-    <span class="row" class:moving={drawn.moving}>{@render face(shown)}</span>
+    <span class="row" class:moving={drawn.moving}>{@render chipFace(shown)}</span>
     <!-- Laid out at its own width, out of sight: the chip springs to it. -->
     <span class="row ghost" aria-hidden="true" bind:offsetWidth={natural}>
-      {@render face(choice ?? shown)}
+      {@render chipFace(face ?? shown)}
     </span>
   {/if}
 </button>
 <!-- What a screen reader hears as the chip changes. -->
-<span class="spoken" role="status">{choice?.label}</span>
+<span class="spoken" role="status">{face?.label}</span>
 
 <style>
   /* The field takes the room the chip leaves, up to 12 px before it, as a question does. */

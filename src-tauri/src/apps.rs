@@ -210,6 +210,98 @@ pub async fn app_launch(window: WebviewWindow, id: String) -> bool {
     hand_off(&window, move || os::open(&target)).await
 }
 
+/// Shows the file an app from Start's list runs, selected in File Explorer: Ctrl+Enter in the bar. An app from the
+/// Microsoft Store has no folder to show.
+#[tauri::command]
+pub async fn app_reveal(window: WebviewWindow, id: String) -> bool {
+    let path = if window.state::<Apps>().knows(&id) {
+        tauri::async_runtime::spawn_blocking(move || {
+            os::target(&id).filter(|path| clipboard::path(path).is_some_and(clipboard::on_this_pc))
+        })
+        .await
+        .ok()
+        .flatten()
+    } else {
+        None
+    };
+    match path {
+        Some(path) => reveal(&window, path).await,
+        None => {
+            bar::give_back(&window);
+            false
+        }
+    }
+}
+
+/// An id Start writes as a known folder's GUID and a path under it: `{6D809377-…}\VideoLAN\VLC\vlc.exe`. The GUID
+/// comes without its braces.
+fn under_known(id: &str) -> Option<(&str, &str)> {
+    let rest = id.strip_prefix('{')?;
+    let (guid, path) = rest.split_once("}\\")?;
+    (guid.len() == 36 && !path.is_empty()).then_some((guid, path))
+}
+
+/// Windows' Settings pages the bar opens by name, by their `ms-settings:` link. The page passes only the name; the
+/// words that find each one are in src/lib/intent.ts (`PAGES`).
+const PAGES: &[(&str, &str)] = &[
+    ("sound", "ms-settings:sound"),
+    ("mixer", "ms-settings:apps-volume"),
+    ("display", "ms-settings:display"),
+    ("nightlight", "ms-settings:nightlight"),
+    ("bluetooth", "ms-settings:bluetooth"),
+    ("wifi", "ms-settings:network-wifi"),
+    ("network", "ms-settings:network-status"),
+    ("vpn", "ms-settings:network-vpn"),
+    ("hotspot", "ms-settings:network-mobilehotspot"),
+    ("airplane", "ms-settings:network-airplanemode"),
+    ("notifications", "ms-settings:notifications"),
+    ("power", "ms-settings:powersleep"),
+    ("saver", "ms-settings:batterysaver"),
+    ("storage", "ms-settings:storagesense"),
+    ("multitasking", "ms-settings:multitasking"),
+    ("about", "ms-settings:about"),
+    ("background", "ms-settings:personalization-background"),
+    ("colors", "ms-settings:colors"),
+    ("themes", "ms-settings:themes"),
+    ("lockscreen", "ms-settings:lockscreen"),
+    ("start", "ms-settings:personalization-start"),
+    ("taskbar", "ms-settings:taskbar"),
+    ("mouse", "ms-settings:mousetouchpad"),
+    ("touchpad", "ms-settings:devices-touchpad"),
+    ("keyboard", "ms-settings:typing"),
+    ("printers", "ms-settings:printers"),
+    ("apps", "ms-settings:appsfeatures"),
+    ("defaultapps", "ms-settings:defaultapps"),
+    ("startup", "ms-settings:startupapps"),
+    ("accounts", "ms-settings:yourinfo"),
+    ("signin", "ms-settings:signinoptions"),
+    ("backup", "ms-settings:backup"),
+    ("datetime", "ms-settings:dateandtime"),
+    ("language", "ms-settings:regionlanguage"),
+    ("gamemode", "ms-settings:gaming-gamemode"),
+    ("accessibility", "ms-settings:easeofaccess"),
+    ("privacy", "ms-settings:privacy"),
+    ("microphone", "ms-settings:privacy-microphone"),
+    ("camera", "ms-settings:privacy-webcam"),
+    ("location", "ms-settings:privacy-location"),
+    ("update", "ms-settings:windowsupdate"),
+    ("recovery", "ms-settings:recovery"),
+    ("activation", "ms-settings:activation"),
+    ("troubleshoot", "ms-settings:troubleshoot"),
+];
+
+/// Opens one of Windows' Settings pages by its name in `PAGES`.
+#[tauri::command]
+pub async fn settings_page(window: WebviewWindow, page: String) -> bool {
+    match PAGES.iter().find(|(name, _)| *name == page) {
+        Some((_, link)) => hand_off(&window, move || os::open(link)).await,
+        None => {
+            bar::give_back(&window);
+            false
+        }
+    }
+}
+
 /// Opens a question in an assistant or the search engine: Claude's app when Windows knows its link, else the browser.
 #[tauri::command]
 pub async fn assistant_open(window: WebviewWindow, target: Target, query: String) -> bool {
@@ -330,20 +422,21 @@ fn expand(line: &str, home: Option<&str>, var: impl Fn(&str) -> Option<String>) 
 }
 
 /// Opens a file or a folder a typed path named, once checked again: a folder in File Explorer, a document, a picture,
-/// music, a video or an archive in the app Windows picks for it. Any other file is only shown selected.
+/// music, a video or an archive in the app Windows picks for it. Any other file is only shown selected, as is
+/// anything `reveal` asks for: Ctrl+Enter in the bar.
 #[tauri::command]
-pub async fn place_open(window: WebviewWindow, path: String) -> bool {
+pub async fn place_open(window: WebviewWindow, path: String, reveal: bool) -> bool {
     let checked = path.clone();
     let opening = tauri::async_runtime::spawn_blocking(move || {
         let path = clipboard::path(&checked).filter(|path| clipboard::on_this_pc(path))?;
-        Some(std::path::Path::new(path).is_dir() || opens(path))
+        Some(!reveal && (std::path::Path::new(path).is_dir() || opens(path)))
     })
     .await
     .ok()
     .flatten();
     match opening {
         Some(true) => hand_off(&window, move || os::open(&path)).await,
-        Some(false) => reveal(&window, path).await,
+        Some(false) => self::reveal(&window, path).await,
         None => {
             bar::give_back(&window);
             false
@@ -539,6 +632,52 @@ mod os {
     /// The app's icon as Start draws it, read as 32-bit pixels.
     pub fn icon(id: &str) -> Option<Icon> {
         image(&format!("shell:AppsFolder\\{id}"))
+    }
+
+    /// The file an app from Start's list runs: its own path, a path under a known folder, or the target Start keeps
+    /// for an app that names itself, as Discord or Chrome do. A Store app has none.
+    pub fn target(id: &str) -> Option<String> {
+        use windows::Win32::Foundation::PROPERTYKEY;
+        use windows::Win32::UI::Shell::{IShellItem2, SHGetKnownFolderPath};
+        use windows::core::GUID;
+
+        // PKEY_Link_TargetParsingPath, written here rather than turning on EnhancedStorage for one value.
+        const TARGET: PROPERTYKEY = PROPERTYKEY {
+            fmtid: GUID::from_u128(0xb9b4b3fc_2b51_4a42_b5d8_324146afcf25),
+            pid: 2,
+        };
+        let taken = |raw: PWSTR| {
+            // SAFETY: the Shell hands over a string Sumi owns: it is copied, then freed once.
+            unsafe {
+                let text = raw.to_string().ok();
+                CoTaskMemFree(Some(raw.0 as _));
+                text
+            }
+        };
+        if crate::clipboard::path(id).is_some() {
+            return Some(id.to_owned());
+        }
+        if let Some((guid, rest)) = super::under_known(id) {
+            let guid = GUID::try_from(guid).ok()?;
+            // SAFETY: `guid` outlives the call, and the folder's path is taken and freed once.
+            let folder = unsafe { SHGetKnownFolderPath(&guid, KF_FLAG_DEFAULT, None) }
+                .ok()
+                .and_then(taken)?;
+            return Some(format!("{folder}\\{rest}"));
+        }
+        let parsing: Vec<u16> = format!("shell:AppsFolder\\{id}")
+            .encode_utf16()
+            .chain([0])
+            .collect();
+        with_com(|| {
+            // SAFETY: COM is set up on this thread, `parsing` is NUL-terminated and outlives the call, and the target
+            // is taken and freed once.
+            unsafe {
+                let item: IShellItem2 =
+                    SHCreateItemFromParsingName(PCWSTR(parsing.as_ptr()), None).ok()?;
+                item.GetString(&TARGET).ok().and_then(taken)
+            }
+        })
     }
 
     /// File Explorer's name for one of your own folders, « Téléchargements » for Downloads, or for a drive of this
@@ -740,6 +879,10 @@ mod os {
         None
     }
 
+    pub fn target(_: &str) -> Option<String> {
+        None
+    }
+
     pub fn dangerous(_: &str) -> bool {
         true
     }
@@ -861,6 +1004,44 @@ mod tests {
             r"C:\x\noext",
         ] {
             assert!(!opens(path), "{path}");
+        }
+    }
+
+    #[test]
+    fn an_id_under_a_known_folder_splits_into_its_guid_and_path() {
+        assert_eq!(
+            under_known(r"{6D809377-6AF0-444B-8957-A3773F02200E}\VideoLAN\VLC\vlc.exe"),
+            Some((
+                "6D809377-6AF0-444B-8957-A3773F02200E",
+                r"VideoLAN\VLC\vlc.exe"
+            ))
+        );
+        assert_eq!(under_known("com.squirrel.Discord.Discord"), None);
+        assert_eq!(
+            under_known("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"),
+            None
+        );
+        assert_eq!(
+            under_known(r"{6D809377-6AF0-444B-8957-A3773F02200E}\"),
+            None
+        );
+    }
+
+    #[test]
+    fn each_settings_page_has_one_name_and_one_settings_link() {
+        let names: std::collections::HashSet<_> = PAGES.iter().map(|(name, _)| name).collect();
+        assert_eq!(names.len(), PAGES.len());
+        assert!(
+            PAGES
+                .iter()
+                .all(|(_, link)| link.starts_with("ms-settings:"))
+        );
+        let page = include_str!("../../src/lib/intent.ts");
+        for (name, _) in PAGES {
+            assert!(
+                page.contains(&format!("'{name}'")),
+                "{name} has no words in intent.ts"
+            );
         }
     }
 

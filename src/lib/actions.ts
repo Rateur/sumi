@@ -35,6 +35,7 @@ const ACTIONS: readonly Action[] = [
   { kind: 'clipboard', name: { fr: 'Historique du presse-papiers', en: 'Clipboard history' }, line: { fr: 'presse-papiers', en: 'clipboard' }, runs: true },
   { kind: 'capture', name: { fr: 'Capture', en: 'Capture' }, line: { fr: 'capture', en: 'capture' }, runs: true },
   { kind: 'settings', name: { fr: 'Réglages de Sumi', en: 'Sumi settings' }, line: { fr: 'réglages', en: 'settings' }, runs: true },
+  { kind: 'page', name: { fr: 'Une page des Paramètres de Windows', en: 'A Windows Settings page' }, line: { fr: 'bluetooth', en: 'bluetooth' }, runs: true },
   { kind: 'update', name: { fr: 'Mises à jour', en: 'Updates' }, line: { fr: 'mises à jour', en: 'updates' }, runs: true },
   { kind: 'ask', name: { fr: 'Poser une question', en: 'Ask a question' }, line: { fr: 'pourquoi le ciel est bleu', en: 'why is the sky blue' } },
 ]

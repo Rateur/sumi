@@ -96,6 +96,8 @@ pub fn run() {
             apps::place_find,
             apps::place_open,
             apps::site_open,
+            apps::app_reveal,
+            apps::settings_page,
             bar::bar_shortcut,
             bar::bar_focus,
             capture::capture_start,
