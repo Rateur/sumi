@@ -367,7 +367,11 @@ fn find(line: &str) -> Option<Place> {
     }
     let path = clipboard::path(&expanded).filter(|path| clipboard::on_this_pc(path))?;
     // The Shell finds a path only in its usual form: `C:\a`, not `C:/a` or `C:\b\..\a`.
-    let path = std::path::absolute(path).ok()?;
+    place(line, &std::path::absolute(path).ok()?)
+}
+
+/// A file or a folder found on this PC, as the bar shows it for `line`: a typed path, or a match of the file search.
+pub fn place(line: &str, path: &std::path::Path) -> Option<Place> {
     let folder = path.is_dir();
     let text = path.to_str()?.to_owned();
     let own = path

@@ -369,6 +369,10 @@ export const corpus: Row[] = [
   ['mode avion ou pas en avion', 'fr', 'ask'],
   ['réseau social le plus utilisé', 'fr', 'ask'],
 
+  // --- French: files, with the search off ---
+  ['f rapport', 'fr', 'files', ''],
+  ['dossier médical', 'fr', 'ask'],
+
   // --- French: timers ---
   ['met un minuteur de 10s', 'fr', 'timer', 10 * s],
   ['mets un minuteur de 10 min', 'fr', 'timer', 10 * min],
@@ -895,6 +899,10 @@ export const corpus: Row[] = [
   ['why does my screen flicker', 'en', 'ask'],
   ['airplane mode on a plane', 'en', 'ask'],
   ['network effects explained', 'en', 'ask'],
+
+  // --- English: files, with the search off ---
+  ['f report', 'en', 'files', ''],
+  ['file a complaint', 'en', 'ask'],
 
   // --- English: timers ---
   ['set a timer for 5 minutes', 'en', 'timer', 5 * min],

@@ -3,6 +3,7 @@ import {
   appsOf,
   choices,
   findApp,
+  fileQuery,
   formatDuration,
   isPath,
   keyOf,
@@ -311,6 +312,37 @@ describe('choices', () => {
     expect(located(top(place.line, { ...en, place }), 'en')).toBe('Folder · a.pdf')
     expect(located(top('25m'), 'fr')).toBeUndefined()
     expect(located(top('bluetooth'), 'fr')).toBeUndefined()
+  })
+
+  it('reads a file search after its keyword, `f` its own and the words only while it is on', () => {
+    expect(fileQuery('f rapport 2026')).toEqual({ query: 'rapport 2026', folders: false, own: true })
+    expect(fileQuery('Dossier Projets')).toEqual({ query: 'Projets', folders: true, own: false })
+    expect(fileQuery('folders x')).toMatchObject({ folders: true })
+    expect(fileQuery('file report')).toMatchObject({ folders: false, own: false })
+    for (const line of ['f', 'fichiers', 'fx rapport', 'ff 2']) expect(fileQuery(line), line).toBeUndefined()
+  })
+
+  it('finds files and folders by name once the setting is on', () => {
+    // Off: `f` says how to turn it on, and the words stay questions.
+    expect(top('f rapport')).toMatchObject({ kind: 'files', label: 'Activer la recherche de fichiers' })
+    expect(top('dossier médical').kind).toBe('ask')
+    const on = { ...fr, files: true }
+    // On, until Rust's index answers for this line, the chip waits and Enter does nothing.
+    expect(top('f rapport', on)).toMatchObject({ kind: 'none', label: '…' })
+    const place = (name: string) => ({ line: 'f rapport', path: `C:\\x\\${name}`, name, folder: false })
+    const found = { line: 'f rapport', places: [place('rapport.pdf'), place('rapport 2026.pdf')] }
+    expect(labels('f rapport', { ...on, found }).slice(0, 3)).toEqual([
+      'Ouvrir rapport.pdf',
+      'Ouvrir rapport 2026.pdf',
+      'Demander à Claude',
+    ])
+    expect(top('f zzz', { ...on, found: { line: 'f zzz', places: [] } })).toMatchObject({
+      kind: 'none',
+      label: 'Aucun fichier « zzz »',
+    })
+    // A keyword the index finds nothing for reads as usual, and an app called so still opens.
+    expect(top('dossier médical', { ...on, found: { line: 'dossier médical', places: [] } }).kind).toBe('ask')
+    expect(top('file explorer', on)).toMatchObject({ kind: 'app', app: { name: 'Explorateur de fichiers' } })
   })
 
   it('starts a timer, in either language', () => {

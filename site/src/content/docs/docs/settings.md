@@ -38,6 +38,8 @@ Change the shortcut of the command bar, the clipboard history, the capture and t
 
 **Learn from your habits** puts first what you pick for a line, and offers what you use at this hour when the bar is empty. It is on from the start. Turned off, what the bar learned is deleted. See [Your habits](../command-bar/#your-habits).
 
+**Search my files** lets the bar find files and folders by name: `f report`, `folder Projects`. It is off from the start. On, Sumi reads the names in your Desktop, Documents, Downloads, Pictures, Music and Videos once, at a low priority, and Windows tells it when they change. The names stay in memory, never in a file. Turned off, they're dropped. See [Command bar](../command-bar/).
+
 ## Clipboard
 
 - **Pause** and **Clear** do what the tray icon's menu does. See [Clipboard history](../clipboard/).

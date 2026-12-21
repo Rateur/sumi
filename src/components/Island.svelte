@@ -102,6 +102,7 @@
     appsOf,
     choices,
     fold as folded,
+    fileQuery,
     hostOf,
     isPath,
     langOf,
@@ -346,6 +347,9 @@
   let claudeApp = $state(false)
   // What the bar learned from each Enter, once the settings allow it: Rust keeps it sealed across restarts.
   let learning = $state(false)
+  // Whether the settings' file search is on, and what Rust's index matched for a line.
+  let searching = $state(false)
+  let fileHits = $state<{ line: string; places: Place[] }>()
   let habits = $state.raw<Habit[]>([])
   let shortcut = $state<string>()
   // The first-launch welcome: due ('waiting'), on the island, or over for this session. `welcome` is its view once
@@ -437,6 +441,8 @@
     city: here?.name,
     place: spot,
     missing,
+    files: searching,
+    found: fileHits,
   })
   // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
   // gone offers nothing.
@@ -1402,6 +1408,7 @@
     colour = settings.colour
     hot = settings.hot
     learning = settings.habits
+    searching = settings.files
     // Turned off, Rust deletes them: forgotten here too.
     if (!learning) habits = []
   }
@@ -2224,6 +2231,28 @@
       .catch(console.error)
   })
 
+  // `f report` asks Rust's index as it changes, while the setting is on: one search at a time, and the line typed
+  // meanwhile is asked next, so fast typing never queues searches. An answer for a line already changed is dropped.
+  let seeking = false
+  function seek(typed: string) {
+    const wanted = fileQuery(typed)
+    if (!barOpen || !tauri || !searching || !wanted) return
+    seeking = true
+    invoke<Place[]>('files_find', { line: typed, query: wanted.query, folders: wanted.folders })
+      .then((places) => {
+        if (line === typed) fileHits = { line: typed, places }
+      })
+      .catch(console.error)
+      .finally(() => {
+        seeking = false
+        if (line !== typed) seek(line)
+      })
+  }
+  $effect(() => {
+    const typed = line
+    if (!seeking) untrack(() => seek(typed))
+  })
+
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
   // opening: that one takes it.
   function closeBar(giveBack = true) {
@@ -2240,6 +2269,7 @@
     query = ''
     spot = undefined
     missing = undefined
+    fileHits = undefined
   }
 
   // The settings window, from the bar or a panel it opened, takes the focus.
@@ -2293,7 +2323,7 @@
     if (choice.kind === 'calc') navigator.clipboard?.writeText(choice.copied).catch(console.error)
     // An app, a site or the settings window takes the focus. The batteries and gauges panels and big type keep it:
     // given back, it would count as a click elsewhere and close them at once.
-    const takes = ['app', 'site', 'path', 'page', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(
+    const takes = ['app', 'site', 'path', 'page', 'ask', 'settings', 'files', 'battery', 'temperature', 'usage', 'large'].includes(
       choice.kind,
     )
     closeBar(!takes)
@@ -2313,6 +2343,9 @@
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
+    } else if (choice.kind === 'files') {
+      closeBar(false)
+      if (tauri) invoke('settings_open', { page: 'command' }).catch(console.error)
     } else if (choice.kind === 'clock') {
       telling = true
       clearTimeout(launchTimer)

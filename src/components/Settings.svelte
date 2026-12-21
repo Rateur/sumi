@@ -1036,6 +1036,13 @@
                     </span>
                     {@render toggle(view.settings.habits, 'habits', () => set({ habits: !view.settings.habits }))}
                   </div>
+                  <div class="row">
+                    <span class="text">
+                      <span id="files" class="title">{words.files}</span>
+                      <span class="caption">{words.filesFor}</span>
+                    </span>
+                    {@render toggle(view.settings.files, 'files', () => set({ files: !view.settings.files }))}
+                  </div>
                 </div>
               {:else if page === 'clipboard'}
                 {@const [on, kept] = view.clipboard}

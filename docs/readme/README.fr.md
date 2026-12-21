@@ -51,7 +51,7 @@ Chaque étape sort dans sa propre version. La 0.15 est en cours. Les étapes plu
 - [ ] Une app déjà ouverte revient au lieu de s'ouvrir deux fois, et la barre s'ouvre sur le texte sélectionné
 - [ ] Vos propres mots-clés : `yt lofi` cherche sur YouTube, `proj` ouvre un dossier ; choisissez l'assistant par défaut
 - [ ] Rappels à heure dite : `demain 9h dentiste`
-- [ ] Fichiers et dossiers par leur nom : `f rapport`, `dossier Projets`
+- [ ] Fichiers et dossiers par leur nom, depuis un index que Sumi garde en mémoire : `f rapport`, `dossier Projets` (0.15)
 - [ ] Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre pour y aller
 - [ ] Une étagère : déposez des fichiers sur l'île, ressortez-les ou partagez-les plus tard
 - [ ] Plus de batteries : les claviers et souris sur un récepteur Logitech, et les enceintes JBL au protocole plus récent, comme la Go 5 et la Xtreme 5

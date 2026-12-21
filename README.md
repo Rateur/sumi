@@ -51,7 +51,7 @@ Each step ships as its own version. 0.15 is under way. Steps further out don't h
 - [ ] An open app comes back instead of opening twice, and the command bar opens on the text you selected
 - [ ] Your own keywords: `yt lofi` searches YouTube, `proj` opens a folder; choose the default assistant
 - [ ] Reminders at a time: `tomorrow 9am dentist`
-- [ ] Files and folders by name: `f report`, `folder Projects`
+- [ ] Files and folders by name, from an index Sumi keeps in memory: `f report`, `folder Projects` (0.15)
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
 - [ ] More batteries: keyboards and mice on a Logitech receiver, and JBL speakers on the newer protocol, such as the Go 5 and the Xtreme 5
