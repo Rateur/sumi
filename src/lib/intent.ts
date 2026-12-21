@@ -55,6 +55,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'path'; place: Place }
   // A path Rust hasn't found yet, or not at all: Enter does nothing, so a path never goes to an assistant by itself.
   | { kind: 'none' }
+  // One of Windows' Settings pages, by its name in Rust's table: « Paramètres · Son ».
+  | { kind: 'page'; page: string }
   // The answer is the label itself: 'Il est 11:27' or 'Jeudi 19 novembre'.
   | { kind: 'clock'; what: 'time' | 'date' }
   // The answer is the label too: « 47 % · sur secteur ».
@@ -133,6 +135,8 @@ const WORDS = {
     open: 'Ouvrir',
     show: 'Afficher',
     nowhere: 'Introuvable sur ce PC',
+    windows: 'Paramètres',
+    folder: 'Dossier',
     ask: 'Demander à',
     web: 'navigateur',
     search: 'Rechercher',
@@ -153,6 +157,8 @@ const WORDS = {
     open: 'Open',
     show: 'Show',
     nowhere: 'Not on this PC',
+    windows: 'Settings',
+    folder: 'Folder',
     ask: 'Ask',
     web: 'browser',
     search: 'Search',
@@ -1175,6 +1181,221 @@ export function siteOf(line: string): string | undefined {
 /** The host a page's address shows on the chip: `github.com`. */
 export const hostOf = (url: string) => url.replace(/^https?:\/\//i, '').replace(/[/?#].*$/, '')
 
+// --- Windows' Settings pages ---
+
+interface Page {
+  /** Its name in Rust's table of `ms-settings:` links (`PAGES` in src-tauri/src/apps.rs). */
+  id: string
+  name: Record<Lang, string>
+  /** The words that find it alone or around « paramètres » / "settings", folded, with spaces for `'` and `-`. */
+  words: string[]
+  /** Words that find it only around « paramètres » or "settings", as they mean something else alone: `réseau` is the
+   * usage, `power` the start of PowerPoint. */
+  only?: string[]
+}
+
+const PAGES: readonly Page[] = [
+  { id: 'sound', name: { fr: 'Son', en: 'Sound' }, words: ['son', 'sons', 'audio', 'sound'] },
+  {
+    id: 'mixer',
+    name: { fr: 'Mélangeur de volume', en: 'Volume mixer' },
+    words: ['melangeur de volume', 'melangeur', 'volume mixer'],
+  },
+  {
+    id: 'display',
+    name: { fr: 'Écran', en: 'Display' },
+    words: ['ecran', 'affichage', 'resolution', 'luminosite', 'display', 'screen', 'brightness'],
+  },
+  {
+    id: 'nightlight',
+    name: { fr: 'Éclairage nocturne', en: 'Night light' },
+    words: ['eclairage nocturne', 'lumiere nocturne', 'lumiere bleue', 'mode nuit', 'night light', 'night mode', 'blue light'],
+  },
+  { id: 'bluetooth', name: { fr: 'Bluetooth', en: 'Bluetooth' }, words: ['bluetooth'] },
+  { id: 'wifi', name: { fr: 'Wi-Fi', en: 'Wi-Fi' }, words: ['wifi', 'wi fi', 'wlan'] },
+  {
+    id: 'network',
+    name: { fr: 'Réseau et Internet', en: 'Network & internet' },
+    words: [],
+    only: ['reseau', 'reseaux', 'internet', 'ethernet', 'network', 'networks'],
+  },
+  { id: 'vpn', name: { fr: 'VPN', en: 'VPN' }, words: ['vpn'] },
+  {
+    id: 'hotspot',
+    name: { fr: "Point d'accès mobile", en: 'Mobile hotspot' },
+    words: ['point d acces mobile', 'point d acces', 'partage de connexion', 'hotspot', 'mobile hotspot', 'tethering'],
+  },
+  {
+    id: 'airplane',
+    name: { fr: 'Mode avion', en: 'Airplane mode' },
+    words: ['mode avion', 'airplane mode', 'aeroplane mode', 'flight mode'],
+    only: ['avion', 'airplane'],
+  },
+  {
+    id: 'notifications',
+    name: { fr: 'Notifications', en: 'Notifications' },
+    words: ['notifications', 'notification', 'ne pas deranger', 'do not disturb', 'concentration', 'focus'],
+  },
+  {
+    id: 'power',
+    name: { fr: 'Alimentation', en: 'Power' },
+    words: ['alimentation', 'mise en veille', 'alimentation et mise en veille', 'power and sleep'],
+    only: ['power', 'veille', 'sleep', 'energie', 'energy'],
+  },
+  {
+    id: 'saver',
+    name: { fr: "Économiseur d'énergie", en: 'Energy saver' },
+    words: ['economiseur de batterie', 'economiseur d energie', 'economie de batterie', 'battery saver', 'energy saver'],
+  },
+  {
+    id: 'storage',
+    name: { fr: 'Stockage', en: 'Storage' },
+    words: ['stockage', 'espace disque', 'assistant stockage', 'storage', 'disk space', 'storage sense'],
+  },
+  { id: 'multitasking', name: { fr: 'Multitâche', en: 'Multitasking' }, words: ['multitache', 'multitasking'], only: ['snap', 'ancrage'] },
+  {
+    id: 'about',
+    name: { fr: 'Informations système', en: 'About' },
+    words: ['a propos de ce pc', 'a propos du pc', 'nom du pc', 'about this pc', 'about my pc', 'pc name', 'device specs'],
+    only: ['a propos', 'about'],
+  },
+  {
+    id: 'background',
+    name: { fr: 'Arrière-plan', en: 'Background' },
+    words: ['fond d ecran', 'fonds d ecran', 'arriere plan', 'wallpaper', 'background', 'desktop background'],
+  },
+  {
+    id: 'colors',
+    name: { fr: 'Couleurs', en: 'Colors' },
+    words: ['couleurs', 'couleur d accentuation', 'colors', 'colours', 'accent color', 'accent colour'],
+    only: ['couleur', 'color', 'colour'],
+  },
+  { id: 'themes', name: { fr: 'Thèmes', en: 'Themes' }, words: ['themes', 'theme'] },
+  {
+    id: 'lockscreen',
+    name: { fr: 'Écran de verrouillage', en: 'Lock screen' },
+    words: ['ecran de verrouillage', 'lock screen', 'lockscreen'],
+    only: ['verrouillage'],
+  },
+  { id: 'start', name: { fr: 'Démarrer', en: 'Start' }, words: ['menu demarrer', 'start menu'], only: ['demarrer', 'start'] },
+  { id: 'taskbar', name: { fr: 'Barre des tâches', en: 'Taskbar' }, words: ['barre des taches', 'taskbar', 'task bar'] },
+  { id: 'mouse', name: { fr: 'Souris', en: 'Mouse' }, words: ['souris', 'mouse', 'pointeur', 'curseur', 'pointer'] },
+  { id: 'touchpad', name: { fr: 'Pavé tactile', en: 'Touchpad' }, words: ['pave tactile', 'touchpad', 'trackpad'] },
+  { id: 'keyboard', name: { fr: 'Saisie', en: 'Typing' }, words: ['clavier', 'keyboard', 'saisie', 'typing'] },
+  {
+    id: 'printers',
+    name: { fr: 'Imprimantes et scanners', en: 'Printers & scanners' },
+    words: ['imprimante', 'imprimantes', 'imprimantes et scanners', 'printer', 'printers', 'printers and scanners'],
+    only: ['scanner', 'scanners'],
+  },
+  {
+    id: 'apps',
+    name: { fr: 'Applications installées', en: 'Installed apps' },
+    words: [
+      ...['applications installees', 'apps installees', 'desinstaller', 'desinstaller une app', 'programmes et fonctionnalites'],
+      ...['installed apps', 'uninstall', 'uninstall an app', 'add or remove programs'],
+    ],
+    only: ['applications', 'apps', 'programmes', 'programs'],
+  },
+  {
+    id: 'defaultapps',
+    name: { fr: 'Applications par défaut', en: 'Default apps' },
+    words: ['applications par defaut', 'apps par defaut', 'navigateur par defaut', 'default apps', 'default browser'],
+  },
+  {
+    id: 'startup',
+    name: { fr: 'Démarrage', en: 'Startup' },
+    words: ['applications au demarrage', 'apps au demarrage', 'demarrage', 'startup apps', 'startup'],
+  },
+  {
+    id: 'accounts',
+    name: { fr: 'Comptes', en: 'Accounts' },
+    words: ['compte', 'comptes', 'mon compte', 'vos informations', 'account', 'accounts', 'my account', 'your info'],
+  },
+  {
+    id: 'signin',
+    name: { fr: 'Options de connexion', en: 'Sign-in options' },
+    words: ['options de connexion', 'code pin', 'windows hello', 'mot de passe windows', 'sign in options', 'windows password'],
+    only: ['connexion', 'pin', 'sign in', 'mot de passe', 'password'],
+  },
+  { id: 'backup', name: { fr: 'Sauvegarde', en: 'Backup' }, words: ['sauvegarde', 'sauvegardes', 'backup', 'back up', 'windows backup'] },
+  {
+    id: 'datetime',
+    name: { fr: 'Date et heure', en: 'Date & time' },
+    words: ['date et heure', 'heure et date', 'fuseau horaire', 'date and time', 'time and date', 'time zone', 'timezone'],
+  },
+  {
+    id: 'language',
+    name: { fr: 'Langue et région', en: 'Language & region' },
+    words: ['langue', 'langues', 'langue et region', 'langue d affichage', 'language', 'languages', 'language and region'],
+    only: ['region'],
+  },
+  { id: 'gamemode', name: { fr: 'Mode jeu', en: 'Game Mode' }, words: ['mode jeu', 'mode de jeu', 'game mode'], only: ['jeu', 'jeux', 'gaming'] },
+  {
+    id: 'accessibility',
+    name: { fr: 'Accessibilité', en: 'Accessibility' },
+    words: ['accessibilite', 'accessibility', 'ease of access', 'options d ergonomie'],
+  },
+  {
+    id: 'privacy',
+    name: { fr: 'Confidentialité et sécurité', en: 'Privacy & security' },
+    words: ['confidentialite', 'vie privee', 'confidentialite et securite', 'privacy', 'privacy and security'],
+  },
+  {
+    id: 'microphone',
+    name: { fr: 'Micro', en: 'Microphone' },
+    words: ['micro', 'microphone', 'acces au micro', 'microphone access', 'mic'],
+  },
+  { id: 'camera', name: { fr: 'Caméra', en: 'Camera' }, words: ['camera', 'webcam', 'acces a la camera', 'camera access'] },
+  {
+    id: 'location',
+    name: { fr: 'Localisation', en: 'Location' },
+    words: ['localisation', 'geolocalisation', 'location', 'gps'],
+    only: ['position'],
+  },
+  {
+    id: 'update',
+    name: { fr: 'Windows Update', en: 'Windows Update' },
+    words: ['windows update', 'windows updates', 'mise a jour windows', 'mises a jour windows', 'update windows', 'mettre a jour windows'],
+  },
+  {
+    id: 'recovery',
+    name: { fr: 'Récupération', en: 'Recovery' },
+    words: ['recuperation', 'reinitialiser le pc', 'reinitialiser ce pc', 'recovery', 'reset this pc', 'reset pc'],
+  },
+  {
+    id: 'activation',
+    name: { fr: 'Activation', en: 'Activation' },
+    words: ['activation', 'activer windows', 'cle de produit', 'activate windows', 'product key'],
+  },
+  {
+    id: 'troubleshoot',
+    name: { fr: 'Résolution des problèmes', en: 'Troubleshoot' },
+    words: ['depannage', 'resolution des problemes', 'resoudre les problemes', 'troubleshoot', 'troubleshooter', 'troubleshooting'],
+  },
+]
+
+// « Ouvre les paramètres du son », "open sound settings", or the page's word alone. Read on the folded line, with
+// spaces for `'` and `-`, so « fond d'écran » and "wi-fi" match as typed.
+const PAGE_VERB = '(?:ouvre|ouvrir|lance|lancer|affiche|afficher|montre|montrer|open|launch|show)(?: (?:les|la|le|l|the|my|mes))? '
+const PAGE_LEAD = '(parametres|reglages|settings|options)(?: (?:de la|de l|du|des|de|d|pour|for|of|the))? '
+const PAGE_TAIL = ' (?:settings|parametres|reglages|options)'
+const PAGE_LINE = new RegExp(`^(${PAGE_VERB})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+
+/**
+ * The Settings page a line names, its word alone or around « paramètres » / "settings": the page, its word as read,
+ * and whether a verb came without « paramètres » / "settings", which asks for an app first: « ouvre la caméra ».
+ */
+export function pageOf(text: string): { page: Page; word: string; verb: boolean } | undefined {
+  const line = text.replace(/['-]/g, ' ').replace(/\s+/g, ' ').trim()
+  const match = PAGE_LINE.exec(line)
+  if (!match) return
+  const [, verb, lead, word, tail] = match
+  const asked = !!(lead || tail)
+  const page = PAGES.find((page) => page.words.includes(word) || (asked && !!page.only?.includes(word)))
+  return page && { page, word, verb: !!verb && !asked }
+}
+
 /**
  * What Enter can do with a line, the top guess first, then what Tab reaches: the apps that tied, the default
  * assistant, the others in the user's order, then the search engine. An empty line does nothing.
@@ -1190,6 +1411,11 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   // The end of the line a rule matched, as typed, for a question.
   const rest = (match: string) => typed.slice(read.at[text.length - match.length])
   const open = (app: A): Choice<A> => ({ kind: 'app', app, label: `${WORDS[lang].open} ${app.name}` })
+  const settle = (page: Page): Choice<A> => ({
+    kind: 'page',
+    page: page.id,
+    label: `${WORDS[lang].windows} · ${page.name[lang]}`,
+  })
   const tied: A[] = []
   // What else the line names, right after the top guess.
   const after: Choice<A>[] = []
@@ -1261,8 +1487,26 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       return [{ kind: 'settings', label: WORDS[lang].settings }, typed]
     }
     if (UPDATES.test(whole.text) || UPDATES.test(text)) return [{ kind: 'update', label: WORDS[lang].update }, typed]
-    if (named) return [open(named), typed]
+    // A Settings page called as an app is, as « Caméra », is a Tab away.
+    const said = pageOf(text)
+    if (named) {
+      if (said) after.push(settle(said.page))
+      return [open(named), typed]
+    }
     if (NEGATION.test(text)) return [ask(order[0], typed, claudeApp, lang), typed]
+    // A page of Windows' Settings by its name: 'bluetooth', « paramètres du son », 'night light settings'. After a
+    // verb alone, an app its word names comes first, as « ouvre la caméra » opens Caméra, the page a Tab away;
+    // otherwise an app its word starts, as « clavier » starts Clavier visuel, is a Tab away.
+    if (said) {
+      const app = said.verb ? (exactly(index, said.word) ?? findApp(said.word, options.apps)) : undefined
+      if (app) {
+        after.push(settle(said.page))
+        return [open(app), typed]
+      }
+      const tie = starts(index, key(said.word, true), tied)
+      if (tie) tied.unshift(tie)
+      return [settle(said.page), typed]
+    }
     // A tail still being typed holds what the line says without it: 'quelle heure st' and 'ouvre discord st' on
     // their way to 'stp'. A bare name keeps its politeness, so 'discord st' holds nothing.
     const tail = TAIL.exec(text)
@@ -1346,6 +1590,15 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   })
 }
 
+/**
+ * What the chip says while Ctrl is held, where Ctrl+Enter does something else: an app's or a path's file, shown in its
+ * folder. Elsewhere Ctrl+Enter does what Enter does.
+ */
+export function located<A extends App>(choice: Choice<A>, lang: Lang): string | undefined {
+  if (choice.kind === 'app') return `${WORDS[lang].folder} · ${choice.app.name}`
+  if (choice.kind === 'path') return `${WORDS[lang].folder} · ${choice.place.name}`
+}
+
 /** The apps a line offers, on the chip and on Tab: each one shows its icon. */
 export function appsOf<A extends App>(list: readonly Choice<A>[]): A[] {
   return list.flatMap((choice) => (choice.kind === 'app' ? [choice.app] : []))
@@ -1355,9 +1608,9 @@ export function appsOf<A extends App>(list: readonly Choice<A>[]): A[] {
  * What a key does in the bar's field: run what the chip shows, turn it, or close the bar. While an IME composes, Enter,
  * Tab and Esc are its own: they pick, move through and drop its words.
  */
-export function keyOf(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'isComposing'>) {
+export function keyOf(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'isComposing'>) {
   if (event.isComposing) return undefined
-  if (event.key === 'Enter') return 'run'
+  if (event.key === 'Enter') return event.ctrlKey ? 'locate' : 'run'
   if (event.key === 'Tab') return event.shiftKey ? 'previous' : 'next'
   if (event.key === 'Escape') return 'close'
   return undefined

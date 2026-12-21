@@ -38,6 +38,8 @@ export function habitKey(choice: Choice<App & { id?: string }>): string | undefi
       return `clock:${choice.what}`
     case 'usage':
       return choice.what ? `usage:${choice.what}` : 'usage'
+    case 'page':
+      return `page:${choice.page}`
     case 'battery':
     case 'temperature':
     case 'clipboard':
