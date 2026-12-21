@@ -328,6 +328,27 @@ describe('choices', () => {
   it('offers no folder for a Store app, which has none to show', () => {
     const store = { ...fr, apps: [{ name: 'Calculatrice', id: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App' }] }
     expect(located(top('calculatrice', store), 'fr')).toBeUndefined()
+    // A desktop app whose path holds a `!` still has its folder.
+    const yahoo = { ...en, apps: [{ name: 'Yahoo Messenger', id: '{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\\Yahoo!\\Messenger.exe' }] }
+    expect(located(top('yahoo messenger', yahoo), 'en')).toBe('Folder · Yahoo Messenger')
+  })
+
+  it('reads a page whose word holds a determiner, and the Start page in any order but « démarrer paramètres »', () => {
+    expect(top('open your info', en)).toMatchObject({ kind: 'page', page: 'accounts' })
+    for (const line of ['paramètres démarrer', 'réglages démarrer', 'paramètres du menu démarrer'])
+      expect(top(line), line).toMatchObject({ kind: 'page', page: 'start' })
+    for (const line of ['settings start', 'open start settings'])
+      expect(top(line, en), line).toMatchObject({ kind: 'page', page: 'start' })
+    expect(top('démarrer paramètres')).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+  })
+
+  it('opens a site after a verb, and asks for a path alone rather than sending it anywhere', () => {
+    expect(top('ouvre lemonde.fr')).toMatchObject({ kind: 'site', url: 'https://lemonde.fr' })
+    expect(top('open C:\\Users', en)).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    expect(top('ouvre \\\\serveur\\partage')).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
+    // A network path with slashes is one too; a device path is not.
+    expect(top('//srv/share/a', en)).toMatchObject({ kind: 'none', label: 'Network path, not looked up' })
+    expect(top('\\\\?\\C:\\Windows', en).kind).not.toBe('none')
   })
 
   it('opens an app named like a page first, the page a Tab away', () => {
