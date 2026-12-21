@@ -38,13 +38,15 @@ export function habitKey(choice: Choice<App & { id?: string }>): string | undefi
       return `clock:${choice.what}`
     case 'usage':
       return choice.what ? `usage:${choice.what}` : 'usage'
+    case 'page':
+      return `page:${choice.page}`
     case 'battery':
     case 'temperature':
     case 'clipboard':
     case 'capture':
     case 'settings':
       return choice.kind
-    // A question, a sum, big type and a running timer's own buttons are never kept.
+    // A question, a sum, big type, a website, a path and a running timer's own buttons are never kept.
     default:
       return undefined
   }

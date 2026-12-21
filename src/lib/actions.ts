@@ -23,6 +23,7 @@ const ACTIONS: readonly Action[] = [
   { kind: 'stop', name: { fr: 'Arrêter le minuteur', en: 'Stop the timer' }, line: { fr: 'stop', en: 'stop' }, runs: true },
   // The app's line is the one you open most, or the first app's name: see `actions`.
   { kind: 'app', name: { fr: 'Ouvrir une app', en: 'Open an app' }, line: { fr: '', en: '' } },
+  { kind: 'site', name: { fr: 'Ouvrir un site', en: 'Open a website' }, line: { fr: 'sumi-island.com', en: 'sumi-island.com' } },
   { kind: 'weather', name: { fr: 'Météo', en: 'Weather' }, line: { fr: 'météo', en: 'weather' } },
   { kind: 'battery', name: { fr: 'Batteries', en: 'Batteries' }, line: { fr: 'batterie', en: 'battery' }, runs: true },
   { kind: 'temperature', name: { fr: 'Températures', en: 'Temperatures' }, line: { fr: 'temp', en: 'temp' }, runs: true },
@@ -34,6 +35,7 @@ const ACTIONS: readonly Action[] = [
   { kind: 'clipboard', name: { fr: 'Historique du presse-papiers', en: 'Clipboard history' }, line: { fr: 'presse-papiers', en: 'clipboard' }, runs: true },
   { kind: 'capture', name: { fr: 'Capture', en: 'Capture' }, line: { fr: 'capture', en: 'capture' }, runs: true },
   { kind: 'settings', name: { fr: 'Réglages de Sumi', en: 'Sumi settings' }, line: { fr: 'réglages', en: 'settings' }, runs: true },
+  { kind: 'page', name: { fr: 'Une page des Paramètres de Windows', en: 'A Windows Settings page' }, line: { fr: 'bluetooth', en: 'bluetooth' }, runs: true },
   { kind: 'update', name: { fr: 'Mises à jour', en: 'Updates' }, line: { fr: 'mises à jour', en: 'updates' }, runs: true },
   { kind: 'ask', name: { fr: 'Poser une question', en: 'Ask a question' }, line: { fr: 'pourquoi le ciel est bleu', en: 'why is the sky blue' } },
 ]

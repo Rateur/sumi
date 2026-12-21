@@ -356,7 +356,7 @@ fn opening(text: &str) -> Option<Opening> {
 
 /// An http or https link with a host, and no space or control character, as the page reads one (`isLink` in
 /// src/lib/clipboard.ts). A `"` is encoded, so it can't end the argument Windows hands the browser.
-fn link(text: &str) -> Option<String> {
+pub fn link(text: &str) -> Option<String> {
     let rest = ["https://", "http://"].iter().find_map(|scheme| {
         text.get(..scheme.len())
             .filter(|start| start.eq_ignore_ascii_case(scheme))
@@ -397,7 +397,7 @@ fn address(text: &str) -> bool {
 
 /// A path from a drive's root, `C:\…` or `C:/…`, on one line, without the quotes of Explorer's "Copy as path". A
 /// network path (`\\server\share`) isn't one.
-fn path(text: &str) -> Option<&str> {
+pub fn path(text: &str) -> Option<&str> {
     let text = text.trim();
     let path = text
         .strip_prefix('"')
@@ -410,7 +410,7 @@ fn path(text: &str) -> Option<&str> {
 
 /// Whether a path names a file or a folder on this PC. A mapped network drive is left out before the lookup, so it
 /// never reaches another machine.
-fn on_this_pc(path: &str) -> bool {
+pub fn on_this_pc(path: &str) -> bool {
     !os::remote(path) && Path::new(path).exists()
 }
 

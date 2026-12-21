@@ -7,16 +7,15 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
   import logo from '../assets/logo.svg'
-  import { UPDATE } from './Mark.svelte'
   import { ACTION_WORDS } from '../lib/actions'
   import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from '../lib/clipboard'
   import { Ink, clip, corner, paces, type Box } from '../lib/ink'
   import { percent } from '../lib/power'
-  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from '../lib/settings'
+  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, SLIDERS, langFor, type Chosen, type Settings, type View, type Which } from '../lib/settings'
   import { HOTS, degrees } from '../lib/thermal'
   import { ACTIONS, CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from '../lib/settings.window'
   import { DRAWINGS, chip, sky } from '../lib/weather'
-  import { WORDS as WELCOME, keysOf, updateLine } from '../lib/welcome'
+  import { WORDS as WELCOME, keysOf } from '../lib/welcome'
 
   // The settings window: the island, opened. A pill of pages on top, under it the island showing what the page
   // changes, then the page's settings on black panels. Each change goes to Rust at once (settings.rs), which keeps it,
@@ -44,9 +43,22 @@
   const lang = $derived(langFor(view.settings.language, location.search, navigator.language))
   const words = $derived(WORDS[lang])
   const PAGES: Page[] = ['general', 'activities', 'command', 'clipboard', 'weather', 'news', 'about']
-  // The page asked for: in the URL's fragment as the window opens, then by settings://page (settings.rs).
-  const asked = (id: string) => (PAGES as string[]).includes(id)
-  let page = $state<Page>(asked(location.hash.slice(1)) ? (location.hash.slice(1) as Page) : 'general')
+  // The page asked for: in the URL's fragment as the window opens, then by settings://page (settings.rs). `files`, from
+  // the bar's « Activer la recherche de fichiers », is the Command bar page with its switch in sight.
+  const asked = (id: string) => (PAGES as string[]).includes(id) || id === 'files'
+  const pageOf = (id: string): Page => {
+    if (id !== 'files') return id as Page
+    // The row comes once the settings are read: looked for over a second at most, then left alone.
+    let frames = 60
+    const reveal = () => {
+      const row = document.getElementById('files')
+      if (row) row.scrollIntoView({ block: 'center' })
+      else if (--frames > 0) requestAnimationFrame(reveal)
+    }
+    tick().then(reveal)
+    return 'command'
+  }
+  let page = $state<Page>(asked(location.hash.slice(1)) ? pageOf(location.hash.slice(1)) : 'general')
   const reduced = $derived(prefersReducedMotion.current)
   let width = $state(0)
 
@@ -85,7 +97,7 @@
     refresh()
     getCurrentWindow().onFocusChanged(({ payload: focused }) => focused && refresh())
     hear('island://screens', refresh)
-    hear<string>('settings://page', ({ payload }) => asked(payload) && (page = payload as Page))
+    hear<string>('settings://page', ({ payload }) => asked(payload) && (page = pageOf(payload)))
     hear<string>('updates://found', ({ payload }) => (view.update = payload))
     hear<number>('updates://progress', ({ payload }) => (got = payload))
   }
@@ -823,16 +835,14 @@
                   </div>
                 {:else if page === 'news'}
                   {#key told}
-                    {#if told === 'habits'}
-                      <!-- The empty bar, and what it offers at this hour on its chip. -->
+                    {#if told === 'sites' || told === 'pages' || told === 'folder' || told === 'files'}
+                      <!-- A line typed in the bar, and what Enter does with it on its chip. -->
+                      {@const typed = { sites: 'site', pages: 'page', folder: 'app', files: 'file' } as const}
+                      {@const chip = { sites: 'site', pages: 'page', folder: 'folder', files: 'file' } as const}
+                      {@const mark = { sites: ITEMS.link, pages: SLIDERS, folder: ITEMS.path, files: ITEMS.path }}
                       <div class="bar pc" out:scale={LEAVE}>
-                        {@render glyph(GLYPHS.command[0], 16, 16)}<span>{words.bar}</span>
-                        <span class="sum">{words.news.offer} ↵</span>
-                      </div>
-                    {:else if told === 'updates'}
-                      <!-- The line the island says once a newer Sumi is out. -->
-                      <div class="bar pc" out:scale={LEAVE}>
-                        {@render glyph(UPDATE, 16, 16)}<span>{updateLine('0.15', lang)}</span>
+                        {@render glyph(mark[told], 16, 16)}<span>{words.news.sample[typed[told]]}</span>
+                        <span class="sum">{words.news.chips[chip[told]]} ↵</span>
                       </div>
                     {:else}
                       <div class="bar pc" out:scale={LEAVE}>
@@ -1035,6 +1045,13 @@
                       <span class="caption">{words.habitsFor}</span>
                     </span>
                     {@render toggle(view.settings.habits, 'habits', () => set({ habits: !view.settings.habits }))}
+                  </div>
+                  <div class="row">
+                    <span class="text">
+                      <span id="files" class="title">{words.files}</span>
+                      <span class="caption">{words.filesFor}</span>
+                    </span>
+                    {@render toggle(view.settings.files, 'files', () => set({ files: !view.settings.files }))}
                   </div>
                 </div>
               {:else if page === 'clipboard'}

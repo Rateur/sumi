@@ -12,6 +12,9 @@
   export type Listed = App & { color: string; id?: string; icon?: Icon | null }
   type Icon = { side: number; rgba: string }
 
+  /** A file, its corner folded, on 16 units: a typed path's own icon is never read, as it could point elsewhere. */
+  const FILE = 'M4.5 2.5h4.5l3 3v8h-7.5zM9 2.5v3h3'
+
   /** The updates' arrow into a tray, on 16 units: on the chip, in the list and on the island as one installs. */
   export const UPDATE = 'M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.5h10'
 
@@ -25,9 +28,10 @@
   }
 
   /**
-   * What fills the 16 px icon slot: the app's icon, a monogram, a clock, a battery, a thermometer, a meter for the
-   * usage, a cloud for the weather, the clipboard, the capture's loupe, the settings' sliders, an equals sign for a
-   * sum, a letter for big type, an arrow into a tray for the updates, or the timer's amber ring. `drawing` is a path on 16 units.
+   * What fills the 16 px icon slot: the app's icon, a monogram, a link for a website, a file or a folder, a
+   * clock, a battery, a thermometer, a meter for the usage, a cloud for the weather, the clipboard, the capture's loupe,
+   * the sliders of Sumi's settings and of Windows' pages, an equals sign for a sum, a letter for big type, an arrow into
+   * a tray for the updates, or the timer's amber ring. `drawing` is a path on 16 units.
    */
   export function markOf(choice: Choice<Listed>): {
     letter?: string
@@ -40,9 +44,12 @@
     if (choice.kind === 'app') return { letter: choice.app.name[0], color: choice.app.color }
     if (choice.kind === 'ask') return { letter: ASSISTANTS[choice.to].name[0], color: MARKS[choice.to] }
     if (choice.kind === 'weather') return { glyph: 'cloud' }
+    if (choice.kind === 'site') return { drawing: GLYPHS.link }
+    if (choice.kind === 'path') return { drawing: choice.place.folder ? GLYPHS.path : FILE }
+    if (choice.kind === 'none' || choice.kind === 'files') return { drawing: GLYPHS.path }
     if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
     if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
-    if (choice.kind === 'settings') return { drawing: SLIDERS }
+    if (choice.kind === 'settings' || choice.kind === 'page') return { drawing: SLIDERS }
     if (choice.kind === 'temperature') return { drawing: THERMOMETER }
     if (choice.kind === 'usage') return { drawing: METER }
     if (choice.kind === 'calc') return { drawing: 'M3.5 6h9M3.5 10h9' }
@@ -123,10 +130,18 @@
     stroke-linejoin: round;
   }
 
-  /* The slot and the glyph keep their colors in a contrast theme. */
+  /* The slot keeps its colors in a contrast theme, and a white glyph takes the text colour, so it shows on a light
+     theme's island too. */
   @media (forced-colors: active) {
     .mark {
       forced-color-adjust: none;
+    }
+
+    .mark svg.clock,
+    .mark svg.battery,
+    .mark svg.sky,
+    .mark svg.drawn {
+      stroke: CanvasText;
     }
   }
 </style>

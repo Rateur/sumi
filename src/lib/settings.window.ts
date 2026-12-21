@@ -106,7 +106,7 @@ export const GLYPHS = {
 export type Page = keyof typeof GLYPHS
 
 /** The release the What's new page tells, and what it brings, each shown on the island above it. */
-export const NEWS = { release: '0.14', items: ['habits', 'actions', 'updates'] } as const
+export const NEWS = { release: '0.15', items: ['sites', 'pages', 'folder', 'files'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 /** The list of actions' glyph, for the same preview: three dotted lines. */
@@ -178,6 +178,8 @@ export const WORDS = {
     invalid: 'Ctrl, Alt or Win, then a letter, a digit, F1 to F12 or Space',
     habits: 'Learn from your habits',
     habitsFor: 'What you pick for a line comes first, and the empty bar offers what you use at this hour. Encrypted on this PC. Turned off, it’s all forgotten.',
+    files: 'Search my files',
+    filesFor: 'f report or folder Projects in the bar finds them in your Desktop, Documents, Downloads, Pictures, Music and Videos. The names stay in memory, never written. Turned off, they’re dropped.',
     history: 'Clipboard history',
     on: 'On. Encrypted on this PC.',
     off: 'Off. Turn it on from the command bar.',
@@ -197,11 +199,13 @@ export const WORDS = {
       start: 'Getting started',
       try: 'Try it',
       items: {
-        habits: ['A bar that learns', 'What you pick for a line comes first, and the empty bar offers what you use at this hour. No AI: it counts, on this PC.'],
-        actions: ['Every action, Win+Alt+A', 'Lists everything the bar does, each with a line that does it. Type ? in the bar for the same list.'],
-        updates: ['Sumi updates itself', 'The island says when a new version is out, and one click installs it. Check any time on the About page.'],
+        sites: ['Websites and paths', 'Type github.com or ~\\Downloads in the bar: Enter opens it. A program or a script is only shown in its folder, never run.'],
+        pages: ['Windows Settings by name', 'Type bluetooth, sound settings or night light: Enter opens that page of Windows’ Settings.'],
+        folder: ['Where an app lives', 'Hold Ctrl on an app or a path: Ctrl+Enter shows its file in its folder.'],
+        files: ['Your files by name', 'Turn on Search my files on the Command bar page, then type f report. The names stay in memory, never written.'],
       },
-      offer: 'Open Spotify',
+      sample: { site: 'github.com', page: 'bluetooth', app: 'discord', file: 'f report' },
+      chips: { site: 'Open github.com', page: 'Settings · Bluetooth & devices', folder: 'Folder · Discord', file: 'Open report.pdf' },
     },
     licence: 'Free and open source, MIT licence.',
     code: 'Source code',
@@ -288,6 +292,8 @@ export const WORDS = {
     invalid: 'Ctrl, Alt ou Win, puis une lettre, un chiffre, F1 à F12 ou Espace',
     habits: 'Apprendre de vos habitudes',
     habitsFor: 'Ce que vous choisissez pour une ligne passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci. Chiffré sur ce PC. Désactivé, tout est oublié.',
+    files: 'Chercher dans mes fichiers',
+    filesFor: '« f rapport » ou « dossier Projets » dans la barre les trouve dans votre Bureau, vos Documents, Téléchargements, Images, Musique et Vidéos. Les noms restent en mémoire, jamais écrits. Désactivé, ils sont oubliés.',
     history: 'Historique du presse-papiers',
     on: 'Activé. Chiffré sur ce PC.',
     off: 'Désactivé. Activez-le depuis la barre de commande.',
@@ -307,11 +313,13 @@ export const WORDS = {
       start: 'Prise en main',
       try: 'Essayer',
       items: {
-        habits: ['Une barre qui apprend', 'Ce que vous choisissez pour une ligne passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci. Sans IA : elle compte, sur ce PC.'],
-        actions: ['Toutes les actions, Win+Alt+A', 'Liste tout ce que fait la barre, chaque action avec une ligne qui la lance. Tapez ? dans la barre pour la même liste.'],
-        updates: ['Sumi se met à jour toute seule', 'L’île dit quand une nouvelle version sort, et un clic l’installe. Vérifiez à tout moment à la page À propos.'],
+        sites: ['Sites et chemins', 'Tapez github.com ou ~\\Téléchargements dans la barre : Entrée l’ouvre. Un programme ou un script est seulement montré dans son dossier, jamais lancé.'],
+        pages: ['Les Paramètres par leur nom', 'Tapez bluetooth, paramètres du son ou éclairage nocturne : Entrée ouvre cette page des Paramètres de Windows.'],
+        folder: ['Où se trouve une app', 'Tenez Ctrl sur une app ou un chemin : Ctrl+Entrée montre son fichier dans son dossier.'],
+        files: ['Vos fichiers par leur nom', 'Activez Chercher dans mes fichiers à la page Barre de commande, puis tapez f rapport. Les noms restent en mémoire, jamais écrits.'],
       },
-      offer: 'Ouvrir Spotify',
+      sample: { site: 'github.com', page: 'bluetooth', app: 'discord', file: 'f rapport' },
+      chips: { site: 'Ouvrir github.com', page: 'Paramètres · Bluetooth et appareils', folder: 'Dossier · Discord', file: 'Ouvrir rapport.pdf' },
     },
     licence: 'Gratuit et open source, licence MIT.',
     code: 'Code source',

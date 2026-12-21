@@ -4,6 +4,17 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-21
+
+The command bar opens websites, folders, files and Windows' Settings pages, and finds your files by name.
+
+### Added
+
+- **Websites and paths in the command bar.** Type `github.com` or a whole `https://` address and Enter opens it in your browser. Type a path, such as `C:\Users`, `~\Downloads` or `%APPDATA%`, and the chip names it as File Explorer does: Enter opens a folder in File Explorer, and a document, a picture, music, a video or an archive in its app. Any other file, such as a program or a script, never runs: the chip says Show, and Enter shows it in its folder.
+- **Windows' Settings pages by name.** Type `bluetooth`, `wifi`, `sound settings`, `night light` or `wallpaper`, in English or French, and Enter opens that page of Windows' Settings. About forty pages are known.
+- **Files and folders by name.** Turn on **Search my files** in Settings, on the Command bar page, then type `f report` or `folder Projects`: the chip shows the best match and Tab the next four, two files of one name each with their folder. Sumi keeps the names in your Desktop, Documents, Downloads, Pictures, Music and Videos in memory, never in a file, follows Windows' word when they change, and drops them when you turn it off. No Windows Search needed. ([#190](https://github.com/Rateur/sumi/issues/190))
+- **Ctrl+Enter shows where an app or a file lives.** On an app or a path, Ctrl+Enter shows its file selected in its folder, and the chip says so while Ctrl is held.
+
 ### Changed
 
 - **The site moves to [sumi-island.com](https://sumi-island.com).** Links to sumi.rateur.fr still work: they open the same page there.
@@ -414,7 +425,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/Rateur/sumi/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Rateur/sumi/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Rateur/sumi/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Rateur/sumi/compare/v0.11.0...v0.12.0

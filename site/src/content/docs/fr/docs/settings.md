@@ -38,6 +38,8 @@ Changez le raccourci de la barre de commande, de l'historique du presse-papiers,
 
 **Apprendre de vos habitudes** met en premier ce que vous choisissez pour une ligne, et propose ce que vous utilisez à cette heure-ci quand la barre est vide. Il est activé d'office. Désactivé, ce que la barre a appris est effacé. Voir [Vos habitudes](../command-bar/#vos-habitudes).
 
+**Chercher dans mes fichiers** permet à la barre de trouver fichiers et dossiers par leur nom : `f rapport`, `dossier Projets`. Il est désactivé d'office. Activé, Sumi lit une fois, en tâche de fond, les noms de votre Bureau, vos Documents, Téléchargements, Images, Musique et Vidéos, et Windows lui dit quand ils changent. Les noms restent en mémoire, jamais dans un fichier. Désactivé, ils sont oubliés. Voir [Barre de commande](../command-bar/).
+
 ## Presse-papiers
 
 - **Mettre en pause** et **Effacer** font comme le menu de l'icône. Voir [Historique du presse-papiers](../clipboard/).

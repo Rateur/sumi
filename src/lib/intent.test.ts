@@ -3,8 +3,12 @@ import {
   appsOf,
   choices,
   findApp,
+  fileQuery,
   formatDuration,
+  isPath,
   keyOf,
+  located,
+  pageOf,
   langOf,
   normalize,
   parseTimer,
@@ -234,6 +238,179 @@ describe('choices', () => {
     expect(choices('  ', fr)).toEqual([])
   })
 
+  it('opens a web address as typed, with https:// when it has none', () => {
+    expect(top('github.com')).toMatchObject({ kind: 'site', url: 'https://github.com', label: 'Ouvrir github.com' })
+    expect(top('sumi-island.com/fr/docs/', en)).toMatchObject({ kind: 'site', label: 'Open sumi-island.com' })
+    expect(top('http://192.168.1.1')).toMatchObject({ kind: 'site', url: 'http://192.168.1.1' })
+    // A file's name, a sum, a version and a sentence are no addresses.
+    for (const line of ['notes.md', 'lib.rs', 'setup.py', '12.5*2', 'v1.2.3', 'go to github.com', 'ftp://x.com'])
+      expect(top(line).kind, line).not.toBe('site')
+  })
+
+  it('opens an app named like a website first, its site a Tab away', () => {
+    const options = { ...fr, apps: [...apps, { name: 'Battle.net' }] }
+    expect(labels('battle.net', options).slice(0, 2)).toEqual(['Ouvrir Battle.net', 'Ouvrir battle.net'])
+  })
+
+  it('opens the file or the folder a path names, once Rust found it', () => {
+    const place = { line: '~\\Downloads', path: 'C:\\Users\\x\\Downloads', name: 'Téléchargements', folder: true }
+    expect(top('~\\Downloads', { ...fr, place })).toMatchObject({ kind: 'path', label: 'Ouvrir Téléchargements' })
+    // A file that could run code is only shown, and the chip says so.
+    const exe = { line: 'C:\\x\\setup.exe', path: 'C:\\x\\setup.exe', name: 'setup.exe', folder: false, shows: true }
+    expect(top(exe.line, { ...en, place: exe })).toMatchObject({ kind: 'path', label: 'Show setup.exe' })
+    // Rust's answer for an earlier line is no answer for this one: the chip waits, and Enter does nothing.
+    expect(top('~\\Download', { ...fr, place })).toMatchObject({ kind: 'none', label: '…' })
+    expect(top('~\\Download', { ...fr, missing: '~\\Download' })).toMatchObject({ kind: 'none', label: 'Introuvable sur ce PC' })
+    expect(labels('C:\\nope', en)[1]).toBe('Claude · browser')
+    expect(['C:\\', 'c:/Users', '~', '~/Downloads', '"C:\\Program Files"', '%APPDATA%\\Code'].every(isPath)).toBe(true)
+    expect(['\\\\server\\share', 'C:', '~bob', 'temp%', 'downloads'].some(isPath)).toBe(false)
+  })
+
+  it("opens a page of Windows' Settings by its name, alone or around settings", () => {
+    expect(top('bluetooth')).toMatchObject({ kind: 'page', page: 'bluetooth', label: 'Paramètres · Bluetooth et appareils' })
+    expect(top('ouvre les paramètres du son')).toMatchObject({ kind: 'page', page: 'sound', label: 'Paramètres · Son' })
+    expect(top("fond d'écran")).toMatchObject({ kind: 'page', page: 'background' })
+    expect(top('night light settings', en)).toMatchObject({ kind: 'page', page: 'nightlight', label: 'Settings · Night light' })
+    expect(top('wi-fi', en)).toMatchObject({ kind: 'page', page: 'wifi' })
+    expect(top('windows update', en)).toMatchObject({ kind: 'page', page: 'update' })
+    // Some words mean something else alone: the usage, the start of an app's name.
+    expect(top('réseau').kind).toBe('usage')
+    expect(top('paramètres réseau')).toMatchObject({ kind: 'page', page: 'network' })
+    expect(pageOf('power')).toBeUndefined()
+    expect(pageOf('power settings')?.page.id).toBe('power')
+    // Sumi's own words and settings come first, and a line about a page is a question.
+    expect(top('paramètres').kind).toBe('settings')
+    expect(top('mises à jour').kind).toBe('update')
+    for (const line of ['mon écran est noir', 'pourquoi le bluetooth coupe', 'son of a gun', 'ne pas ouvrir le son'])
+      expect(top(line).kind, line).not.toBe('page')
+  })
+
+  it('reads a page as Windows names it, and as people say it', () => {
+    // A page's word wins over the negation rule: « ne pas déranger » is Windows' own name.
+    expect(top('ne pas déranger')).toMatchObject({ kind: 'page', page: 'notifications' })
+    expect(top('do not disturb', en)).toMatchObject({ kind: 'page', page: 'notifications' })
+    // « et » and "&" read as "and".
+    expect(top('date & time', en)).toMatchObject({ kind: 'page', page: 'datetime' })
+    expect(top('réseau et internet')).toMatchObject({ kind: 'page', page: 'network' })
+    expect(top('network & internet settings', en)).toMatchObject({ kind: 'page', page: 'network' })
+    // Every form of a verb, and the singular of « paramètres ».
+    for (const line of ['ouvre-moi les paramètres du son', 'ouvrez le son', "tu peux m'ouvrir le son", 'réglage du son', 'paramètre du son'])
+      expect(top(line), line).toMatchObject({ kind: 'page', page: 'sound' })
+    for (const line of ['show me sound settings', 'open up sound settings', 'open your sound settings'])
+      expect(top(line, en), line).toMatchObject({ kind: 'page', page: 'sound' })
+    // « démarrer » and "start" are verbs: the Settings app opens.
+    for (const line of ['démarrer paramètres', 'start settings'])
+      expect(top(line), line).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+    // After a verb, the verb rule's own guards: no app found by a slip of three letters or after « montre ».
+    const odd = { ...fr, apps: [...apps, { name: 'Sonos' }, { name: 'Keyboard Manager' }, { name: 'Printer Pro' }] }
+    expect(top('ouvre le son', odd)).toMatchObject({ kind: 'page', page: 'sound' })
+    expect(top('show keyboard', { ...odd, lang: 'en' })).toMatchObject({ kind: 'page', page: 'keyboard' })
+    expect(top('open pointer settings', { ...odd, lang: 'en' })).toMatchObject({ kind: 'page', page: 'mouse' })
+  })
+
+  it('never looks up a network path, nor sends it to an assistant by itself', () => {
+    expect(top('\\\\server\\share\\docs')).toMatchObject({ kind: 'none', label: 'Chemin réseau, non cherché' })
+    expect(top('\\\\server\\share', en)).toMatchObject({ kind: 'none', label: 'Network path, not looked up' })
+  })
+
+  it('keeps two files of one name apart, each with its folder', () => {
+    const place = (path: string) => ({ line: 'f rapport', path, name: 'rapport.pdf', folder: false })
+    const found = {
+      line: 'f rapport',
+      places: [place('C:\\u\\Documents\\rapport.pdf'), place('C:\\u\\Downloads\\rapport.pdf')],
+    }
+    expect(labels('f rapport', { ...fr, files: true, found }).slice(0, 2)).toEqual([
+      'Ouvrir rapport.pdf · Documents',
+      'Ouvrir rapport.pdf · Downloads',
+    ])
+  })
+
+  it('offers no folder for a Store app, which has none to show', () => {
+    const store = { ...fr, apps: [{ name: 'Calculatrice', id: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App' }] }
+    expect(located(top('calculatrice', store), 'fr')).toBeUndefined()
+    // A desktop app whose path holds a `!` still has its folder.
+    const yahoo = { ...en, apps: [{ name: 'Yahoo Messenger', id: '{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\\Yahoo!\\Messenger.exe' }] }
+    expect(located(top('yahoo messenger', yahoo), 'en')).toBe('Folder · Yahoo Messenger')
+  })
+
+  it('reads a page whose word holds a determiner, and the Start page in any order but « démarrer paramètres »', () => {
+    expect(top('open your info', en)).toMatchObject({ kind: 'page', page: 'accounts' })
+    for (const line of ['paramètres démarrer', 'réglages démarrer', 'paramètres du menu démarrer'])
+      expect(top(line), line).toMatchObject({ kind: 'page', page: 'start' })
+    for (const line of ['settings start', 'open start settings'])
+      expect(top(line, en), line).toMatchObject({ kind: 'page', page: 'start' })
+    expect(top('démarrer paramètres')).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
+  })
+
+  it('opens a site after a verb, and asks for a path alone rather than sending it anywhere', () => {
+    expect(top('ouvre lemonde.fr')).toMatchObject({ kind: 'site', url: 'https://lemonde.fr' })
+    expect(top('open C:\\Users', en)).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    expect(top('ouvre \\\\serveur\\partage')).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
+    // A network path with slashes is one too; a device path is not.
+    expect(top('//srv/share/a', en)).toMatchObject({ kind: 'none', label: 'Network path, not looked up' })
+    expect(top('\\\\?\\C:\\Windows', en).kind).not.toBe('none')
+  })
+
+  it('opens an app named like a page first, the page a Tab away', () => {
+    const options = { ...fr, apps: [...apps, { name: 'Caméra' }, { name: 'Clavier visuel' }] }
+    expect(labels('caméra', options).slice(0, 2)).toEqual(['Ouvrir Caméra', 'Paramètres · Caméra'])
+    expect(labels('clavier', options).slice(0, 2)).toEqual(['Paramètres · Saisie', 'Ouvrir Clavier visuel'])
+    // After a verb alone, the app comes first; with « paramètres », the page.
+    for (const line of ['ouvre la caméra', 'lance la caméra', 'ouvre caméra'])
+      expect(labels(line, options).slice(0, 2), line).toEqual(['Ouvrir Caméra', 'Paramètres · Caméra'])
+    expect(labels('ouvre le clavier', options).slice(0, 2)).toEqual(['Ouvrir Clavier visuel', 'Paramètres · Saisie'])
+    expect(top('ouvre les paramètres de la caméra', options)).toMatchObject({ kind: 'page', page: 'camera' })
+    const english = { ...en, apps: [{ name: 'Camera' }, { name: 'On-Screen Keyboard' }, { name: 'Sound Recorder' }] }
+    for (const [line, app] of [
+      ['open camera', 'Camera'],
+      ['open the camera', 'Camera'],
+      ['open webcam', undefined],
+      ['open keyboard', 'On-Screen Keyboard'],
+      ['open sound', 'Sound Recorder'],
+    ] as const)
+      expect(top(line, english), line).toMatchObject(app ? { kind: 'app', app: { name: app } } : { kind: 'page' })
+    expect(top('open sound settings', english)).toMatchObject({ kind: 'page', page: 'sound' })
+  })
+
+  it("says what Ctrl+Enter shows: an app's or a path's file, in its folder", () => {
+    expect(located(top('discord'), 'fr')).toBe('Dossier · Discord')
+    const place = { line: 'C:\\x\\a.pdf', path: 'C:\\x\\a.pdf', name: 'a.pdf', folder: false }
+    expect(located(top(place.line, { ...en, place }), 'en')).toBe('Folder · a.pdf')
+    expect(located(top('25m'), 'fr')).toBeUndefined()
+    expect(located(top('bluetooth'), 'fr')).toBeUndefined()
+  })
+
+  it('reads a file search after its keyword, `f` its own and the words only while it is on', () => {
+    expect(fileQuery('f rapport 2026')).toEqual({ query: 'rapport 2026', folders: false, own: true })
+    expect(fileQuery('Dossier Projets')).toEqual({ query: 'Projets', folders: true, own: false })
+    expect(fileQuery('folders x')).toMatchObject({ folders: true })
+    expect(fileQuery('file report')).toMatchObject({ folders: false, own: false })
+    for (const line of ['f', 'fichiers', 'fx rapport', 'ff 2']) expect(fileQuery(line), line).toBeUndefined()
+  })
+
+  it('finds files and folders by name once the setting is on', () => {
+    // Off: `f` says how to turn it on, and the words stay questions.
+    expect(top('f rapport')).toMatchObject({ kind: 'files', label: 'Activer la recherche de fichiers' })
+    expect(top('dossier médical').kind).toBe('ask')
+    const on = { ...fr, files: true }
+    // On, until Rust's index answers for this line, the chip waits and Enter does nothing.
+    expect(top('f rapport', on)).toMatchObject({ kind: 'none', label: '…' })
+    const place = (name: string) => ({ line: 'f rapport', path: `C:\\x\\${name}`, name, folder: false })
+    const found = { line: 'f rapport', places: [place('rapport.pdf'), place('rapport 2026.pdf')] }
+    expect(labels('f rapport', { ...on, found }).slice(0, 3)).toEqual([
+      'Ouvrir rapport.pdf',
+      'Ouvrir rapport 2026.pdf',
+      'Demander à Claude',
+    ])
+    expect(top('f zzz', { ...on, found: { line: 'f zzz', places: [] } })).toMatchObject({
+      kind: 'none',
+      label: 'Aucun fichier « zzz »',
+    })
+    // A keyword the index finds nothing for reads as usual, and an app called so still opens.
+    expect(top('dossier médical', { ...on, found: { line: 'dossier médical', places: [] } }).kind).toBe('ask')
+    expect(top('file explorer', on)).toMatchObject({ kind: 'app', app: { name: 'Explorateur de fichiers' } })
+  })
+
   it('starts a timer, in either language', () => {
     expect(top('25m')).toMatchObject({ kind: 'timer', ms: 25 * 60_000, label: 'Minuteur 25 min' })
     expect(top('10 min pâtes', en)).toMatchObject({ kind: 'timer', name: 'pâtes', label: 'Timer 10 min · pâtes' })
@@ -394,10 +571,12 @@ describe('appsOf', () => {
 })
 
 describe('keyOf', () => {
-  const key = (key: string, more: Partial<KeyboardEvent> = {}) => keyOf({ key, shiftKey: false, isComposing: false, ...more })
+  const key = (key: string, more: Partial<KeyboardEvent> = {}) =>
+    keyOf({ key, shiftKey: false, ctrlKey: false, isComposing: false, ...more })
 
   it('runs, turns and closes', () => {
     expect(key('Enter')).toBe('run')
+    expect(key('Enter', { ctrlKey: true })).toBe('locate')
     expect(key('Tab')).toBe('next')
     expect(key('Tab', { shiftKey: true })).toBe('previous')
     expect(key('Escape')).toBe('close')
@@ -634,9 +813,11 @@ describe('natural phrasing', () => {
     expect(labels('Réglages', english).slice(0, 2)).toEqual(['Sumi settings', 'Open Settings'])
     expect(top('ouvre les paramètres', options)).toMatchObject({ kind: 'app', app: { name: 'Paramètres' } })
     expect(top('open the settings', english)).toMatchObject({ kind: 'app', app: { name: 'Settings' } })
-    for (const line of ['sumi claude', 'réglages écran', 'comment régler sumi']) {
+    for (const line of ['sumi claude', 'comment régler sumi']) {
       expect(choices(line, options)[0].kind, line).toBe('ask')
     }
+    // Settings with a page's name are that page of Windows' Settings.
+    expect(top('réglages écran', options)).toMatchObject({ kind: 'page', page: 'display' })
   })
 
   it("keeps a screenshot a question, and an app 'cap' also starts one Tab away", () => {
@@ -829,7 +1010,11 @@ describe('corpus', () => {
                   ? c.copied
                   : c.kind === 'large'
                     ? c.text
-                    : ''
+                    : c.kind === 'site'
+                      ? c.url
+                      : c.kind === 'page'
+                        ? c.page
+                        : ''
   const read = (line: string) => choices(line, options)[0]
 
   it('is mostly questions, French and English alike', () => {
@@ -879,18 +1064,20 @@ describe('corpus', () => {
   // clipboard history and the capture may show, as they only answer or open in the bar: 'time' is on the way to 'timer', 'batt' to 'Battle.net',
   // 'copi' to Copilot, 'cap' to CapCut.
   // A sum's answer changes with each digit, and on its way it may read as a timer: '25m' before '25m en pieds'.
-  const settled = (kind: Choice['kind']) => kind !== 'ask' && kind !== 'calc' && kind !== 'large'
+  // A Settings page may show too, as it only opens a page: 'open mic' on its way to Microsoft Teams. Its own line
+  // passes through Sumi's settings and Windows' Settings app: « paramètres » before « paramètres du son ».
+  const settled = (kind: Choice['kind']) => kind !== 'ask' && kind !== 'calc' && kind !== 'large' && kind !== 'page'
   it.each(corpus.filter(([, , kind]) => settled(kind)))('stays put while %s is typed', (line, _, kind, to) => {
     let shown = false
     for (let n = 3; n <= line.length; n++) {
       const c = read(line.slice(0, n))
-      const answers = ['clock', 'battery', 'temperature', 'usage', 'clipboard', 'capture'].includes(c.kind)
+      const answers = ['clock', 'battery', 'temperature', 'usage', 'clipboard', 'capture', 'page'].includes(c.kind)
       if (c.kind === 'ask' || (answers && kind !== c.kind)) continue
       const where = `${line.slice(0, n)} → ${c.kind} ${target(c)}`
       expect(c.kind, where).toBe(kind)
       if (kind === 'timer' && !shown) shown = target(c) === to
-      // A city grows letter by letter.
-      else if (kind !== 'weather') expect(target(c), where).toBe(to)
+      // A city and a web address grow letter by letter.
+      else if (kind !== 'weather' && kind !== 'site') expect(target(c), where).toBe(to)
     }
   })
 })

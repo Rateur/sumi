@@ -49,6 +49,16 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'add'; id: string; ms: number }
   | { kind: 'pause' | 'resume' | 'stop'; id: string }
   | { kind: 'app'; app: A }
+  // A web address as typed, with https:// when it has none: « Ouvrir github.com ».
+  | { kind: 'site'; url: string }
+  // A file or a folder typed as a path, once Rust has found it on this PC: « Ouvrir Téléchargements ».
+  | { kind: 'path'; place: Place }
+  // A path Rust hasn't found yet, or not at all: Enter does nothing, so a path never goes to an assistant by itself.
+  | { kind: 'none' }
+  // `f report` while the settings' file search is off: Enter opens the settings on the command bar's page.
+  | { kind: 'files' }
+  // One of Windows' Settings pages, by its name in Rust's table: « Paramètres · Son ».
+  | { kind: 'page'; page: string }
   // The answer is the label itself: 'Il est 11:27' or 'Jeudi 19 novembre'.
   | { kind: 'clock'; what: 'time' | 'date' }
   // The answer is the label too: « 47 % · sur secteur ».
@@ -71,6 +81,18 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'ask'; to: Target; question: string; web: boolean; peek: string }
 )
 
+/** A file or a folder a line names, as Rust found it on this PC. Mirrored in src-tauri/src/apps.rs (`Place`). */
+export interface Place {
+  /** The line Rust read, as typed. */
+  line: string
+  path: string
+  /** File Explorer's name for one of your own folders or a drive, « Téléchargements », else its own name. */
+  name: string
+  folder: boolean
+  /** A file Enter only shows in File Explorer: anything but a document, a picture, music, a video or an archive. */
+  shows?: boolean
+}
+
 export interface Options<A extends App> {
   apps: readonly A[]
   lang: Lang
@@ -90,6 +112,14 @@ export interface Options<A extends App> {
   load?: Load
   /** The city the weather last found, kept across restarts, for a bare « météo ». */
   city?: string
+  /** The file or the folder the line names, once Rust has found it: see `isPath`. */
+  place?: Place
+  /** The line whose path Rust found nowhere on this PC. */
+  missing?: string
+  /** Whether the settings' file search is on. */
+  files?: boolean
+  /** The files or the folders Rust's index matched for a line: see `fileQuery`. */
+  found?: { line: string; places: readonly Place[] }
 }
 
 /**
@@ -109,6 +139,14 @@ const ORDER: Assistant[] = ['claude', 'chatgpt', 'gemini', 'perplexity']
 const WORDS = {
   fr: {
     open: 'Ouvrir',
+    show: 'Afficher',
+    nowhere: 'Introuvable sur ce PC',
+    network: 'Chemin réseau, non cherché',
+    alone: 'Tapez le chemin seul',
+    files: 'Activer la recherche de fichiers',
+    noFile: (q: string) => `Aucun fichier « ${q} »`,
+    windows: 'Paramètres',
+    folder: 'Dossier',
     ask: 'Demander à',
     web: 'navigateur',
     search: 'Rechercher',
@@ -127,6 +165,14 @@ const WORDS = {
   },
   en: {
     open: 'Open',
+    show: 'Show',
+    nowhere: 'Not on this PC',
+    network: 'Network path, not looked up',
+    alone: 'Type the path alone',
+    files: 'Turn on file search',
+    noFile: (q: string) => `No file "${q}"`,
+    windows: 'Settings',
+    folder: 'Folder',
     ask: 'Ask',
     web: 'browser',
     search: 'Search',
@@ -1118,6 +1164,294 @@ function capitals<A extends App>(index: Index<A>, w: string): A | undefined {
   return hits.length === 1 ? hits[0].app : undefined
 }
 
+// --- Paths and web addresses ---
+
+// A path from a drive's root, the user's folder or a variable, as Win+R reads one, quotes and all. A network path
+// (`\\server\share`) isn't one: looking it up would reach another machine while you type.
+const PATH = /^"?(?:[a-z]:[\\/]|~(?:[\\/]|"?$)|%[\w()]+%(?:[\\/]|"?$))/i
+
+const NETWORK = /^"?(?:\\\\|\/\/)(?![?.][\\/])[^\\/]/
+
+/** Whether a line is a path Rust should look for: `C:\…`, `~\Downloads` or `%APPDATA%`. */
+export const isPath = (line: string) => PATH.test(line.trim())
+
+// The endings a web address is typed with. A file's own, as `.md`, `.rs`, `.py` or `.sh`, never reads as one.
+const TLDS = [
+  ...['com', 'net', 'org', 'info', 'io', 'dev', 'app', 'ai', 'co', 'me', 'tv', 'gg', 'fm', 'xyz', 'edu', 'gov'],
+  ...['tech', 'site', 'online', 'store', 'shop', 'blog', 'news', 'cloud', 'studio', 'design', 'page', 'eu'],
+  ...['fr', 'be', 'ch', 'ca', 'de', 'uk', 'es', 'it', 'nl', 'pt', 'pl', 'se', 'no', 'dk', 'fi', 'at', 'ie', 'lu'],
+  ...['us', 'jp', 'kr', 'cn', 'au', 'nz', 'br', 'mx', 'ar', 'ru', 'ua', 'cz', 'gr', 'ro', 'tr', 'il'],
+].join('|')
+const LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?'
+const SITE = new RegExp(String.raw`^(?:${LABEL}\.)+(?:${TLDS})(?::\d{1,5})?(?:[/?#]\S*)?$`, 'i')
+// With its scheme, any host, as the clipboard history reads a link (`isLink` in clipboard.ts).
+const LINK = /^https?:\/\/[^\s/?#]\S*$/i
+
+/** The web page a line names, `github.com` or `https://…`, with https:// when it has none. */
+export function siteOf(line: string): string | undefined {
+  const typed = line.trim()
+  if (LINK.test(typed)) return typed
+  if (SITE.test(typed)) return `https://${typed}`
+}
+
+// `f rapport`, `fichier rapport`, `file report` for files; `dossier Projets`, `folder Projects` for folders. `f` is
+// the search's own; the words are also the start of questions (« dossier médical »), so they search only while the
+// setting is on, and a line nothing matches reads as usual.
+const FILES = /^(f|fichiers?|files?|dossiers?|folders?) +(\S.*)$/i
+
+/** What a line asks the file search for, if it does: the words, whether it wants folders, and whether it's `f`. */
+export function fileQuery(line: string): { query: string; folders: boolean; own: boolean } | undefined {
+  const match = FILES.exec(line.trim())
+  if (!match) return
+  const word = match[1].toLowerCase()
+  return { query: match[2].trim(), folders: word.startsWith('d') || word.startsWith('fo'), own: word === 'f' }
+}
+
+/** The name of the folder that holds a path: `Documents` for `C:\\Users\\x\\Documents\\a.pdf`. */
+const folderOf = (path: string) => path.split(/[\\/]/).slice(-2, -1)[0] ?? path
+
+/** The host a page's address shows on the chip: `github.com`. */
+export const hostOf = (url: string) => url.replace(/^https?:\/\//i, '').replace(/[/?#].*$/, '')
+
+// --- Windows' Settings pages ---
+
+interface Page {
+  /** Its name in Rust's table of `ms-settings:` links (`PAGES` in src-tauri/src/apps.rs). */
+  id: string
+  name: Record<Lang, string>
+  /** The words that find it alone or around « paramètres » / "settings", folded, with spaces for `'` and `-`. */
+  words: string[]
+  /** Words that find it only around « paramètres » or "settings", as they mean something else alone: `réseau` is the
+   * usage, `power` the start of PowerPoint. */
+  only?: string[]
+}
+
+const PAGES: readonly Page[] = [
+  { id: 'sound', name: { fr: 'Son', en: 'Sound' }, words: ['son', 'sons', 'audio', 'sound'] },
+  {
+    id: 'mixer',
+    name: { fr: 'Mélangeur de volume', en: 'Volume mixer' },
+    words: ['melangeur de volume', 'melangeur', 'volume mixer'],
+  },
+  {
+    id: 'display',
+    name: { fr: 'Écran', en: 'Display' },
+    words: ['ecran', 'affichage', 'resolution', 'luminosite', 'display', 'screen', 'brightness'],
+  },
+  {
+    id: 'nightlight',
+    name: { fr: 'Éclairage nocturne', en: 'Night light' },
+    words: ['eclairage nocturne', 'lumiere nocturne', 'lumiere bleue', 'mode nuit', 'night light', 'night mode', 'blue light'],
+  },
+  { id: 'bluetooth', name: { fr: 'Bluetooth et appareils', en: 'Bluetooth & devices' }, words: ['bluetooth', 'bluetooth et appareils', 'bluetooth and devices'] },
+  { id: 'wifi', name: { fr: 'Wi-Fi', en: 'Wi-Fi' }, words: ['wifi', 'wi fi', 'wlan'] },
+  {
+    id: 'network',
+    name: { fr: 'Réseau et Internet', en: 'Network & internet' },
+    words: ['reseau et internet', 'network and internet'],
+    only: ['reseau', 'reseaux', 'internet', 'ethernet', 'network', 'networks'],
+  },
+  { id: 'vpn', name: { fr: 'VPN', en: 'VPN' }, words: ['vpn'] },
+  {
+    id: 'hotspot',
+    name: { fr: 'Point d’accès sans fil mobile', en: 'Mobile hotspot' },
+    words: [
+      ...['point d acces sans fil mobile', 'point d acces mobile', 'point d acces', 'partage de connexion'],
+      ...['hotspot', 'mobile hotspot', 'tethering'],
+    ],
+  },
+  {
+    id: 'airplane',
+    name: { fr: 'Mode Avion', en: 'Airplane mode' },
+    words: ['mode avion', 'airplane mode', 'aeroplane mode', 'flight mode'],
+    only: ['avion', 'airplane'],
+  },
+  {
+    id: 'notifications',
+    name: { fr: 'Notifications', en: 'Notifications' },
+    words: ['notifications', 'notification', 'ne pas deranger', 'do not disturb'],
+  },
+  {
+    id: 'power',
+    name: { fr: 'Alimentation', en: 'Power' },
+    words: ['alimentation', 'mise en veille', 'alimentation et mise en veille', 'batterie et alimentation', 'marche arret', 'power and sleep'],
+    only: ['power', 'veille', 'sleep', 'energie', 'energy'],
+  },
+  {
+    id: 'saver',
+    name: { fr: "Économiseur d'énergie", en: 'Energy saver' },
+    words: ['economiseur de batterie', 'economiseur d energie', 'economie de batterie', 'battery saver', 'energy saver'],
+  },
+  {
+    id: 'storage',
+    name: { fr: 'Stockage', en: 'Storage' },
+    words: ['stockage', 'espace disque', 'assistant stockage', 'storage', 'disk space', 'storage sense'],
+  },
+  { id: 'multitasking', name: { fr: 'Multitâche', en: 'Multitasking' }, words: ['multitache', 'multitasking'], only: ['snap', 'ancrage'] },
+  {
+    id: 'about',
+    name: { fr: 'Informations système', en: 'About' },
+    words: ['a propos de ce pc', 'a propos du pc', 'nom du pc', 'about this pc', 'about my pc', 'pc name', 'device specs'],
+    only: ['a propos', 'about'],
+  },
+  {
+    id: 'background',
+    name: { fr: 'Arrière-plan', en: 'Background' },
+    words: ['fond d ecran', 'fonds d ecran', 'arriere plan', 'wallpaper', 'background', 'desktop background'],
+  },
+  {
+    id: 'colors',
+    name: { fr: 'Couleurs', en: 'Colors' },
+    words: ['couleurs', 'couleur d accentuation', 'colors', 'colours', 'accent color', 'accent colour'],
+    only: ['couleur', 'color', 'colour'],
+  },
+  { id: 'themes', name: { fr: 'Thèmes', en: 'Themes' }, words: ['themes', 'theme'] },
+  {
+    id: 'lockscreen',
+    name: { fr: 'Écran de verrouillage', en: 'Lock screen' },
+    words: ['ecran de verrouillage', 'lock screen', 'lockscreen'],
+    only: ['verrouillage'],
+  },
+  // « démarrer » and "start" alone are verbs: « démarrer paramètres » opens Windows' Settings app.
+  { id: 'start', name: { fr: 'Démarrer', en: 'Start' }, words: ['menu demarrer', 'start menu'], only: ['demarrer', 'start'] },
+  { id: 'taskbar', name: { fr: 'Barre des tâches', en: 'Taskbar' }, words: ['barre des taches', 'taskbar', 'task bar'] },
+  { id: 'mouse', name: { fr: 'Souris', en: 'Mouse' }, words: ['souris', 'mouse', 'pointeur', 'curseur', 'pointer'] },
+  { id: 'touchpad', name: { fr: 'Pavé tactile', en: 'Touchpad' }, words: ['pave tactile', 'touchpad', 'trackpad'] },
+  { id: 'keyboard', name: { fr: 'Saisie', en: 'Typing' }, words: ['clavier', 'keyboard', 'saisie', 'typing'] },
+  {
+    id: 'printers',
+    name: { fr: 'Imprimantes et scanners', en: 'Printers & scanners' },
+    words: ['imprimante', 'imprimantes', 'imprimantes et scanners', 'printer', 'printers', 'printers and scanners'],
+    only: ['scanner', 'scanners'],
+  },
+  {
+    id: 'apps',
+    name: { fr: 'Applications installées', en: 'Installed apps' },
+    words: [
+      ...['applications installees', 'apps installees', 'desinstaller', 'desinstaller une app', 'programmes et fonctionnalites'],
+      ...['installed apps', 'uninstall', 'uninstall an app', 'add or remove programs'],
+    ],
+    only: ['applications', 'apps', 'programmes', 'programs'],
+  },
+  {
+    id: 'defaultapps',
+    name: { fr: 'Applications par défaut', en: 'Default apps' },
+    words: ['applications par defaut', 'apps par defaut', 'navigateur par defaut', 'default apps', 'default browser'],
+  },
+  {
+    id: 'startup',
+    name: { fr: 'Démarrage', en: 'Startup' },
+    words: ['applications au demarrage', 'apps au demarrage', 'demarrage', 'startup apps', 'startup'],
+  },
+  {
+    id: 'accounts',
+    name: { fr: 'Vos informations', en: 'Your info' },
+    words: ['compte', 'comptes', 'mon compte', 'vos informations', 'account', 'accounts', 'my account', 'your info'],
+  },
+  {
+    id: 'signin',
+    name: { fr: 'Options de connexion', en: 'Sign-in options' },
+    words: ['options de connexion', 'code pin', 'windows hello', 'mot de passe windows', 'sign in options', 'windows password'],
+    only: ['connexion', 'pin', 'sign in', 'mot de passe', 'password'],
+  },
+  {
+    id: 'backup',
+    name: { fr: 'Sauvegarde Windows', en: 'Windows backup' },
+    words: ['sauvegarde', 'sauvegardes', 'sauvegarde windows', 'backup', 'back up', 'windows backup'],
+  },
+  {
+    id: 'datetime',
+    name: { fr: 'Date et heure', en: 'Date & time' },
+    words: ['date et heure', 'heure et date', 'fuseau horaire', 'date and time', 'time and date', 'time zone', 'timezone'],
+  },
+  {
+    id: 'language',
+    name: { fr: 'Langue et région', en: 'Language & region' },
+    words: ['langue', 'langues', 'langue et region', 'langue d affichage', 'language', 'languages', 'language and region'],
+    only: ['region'],
+  },
+  { id: 'gamemode', name: { fr: 'Mode Jeu', en: 'Game Mode' }, words: ['mode jeu', 'mode de jeu', 'game mode'], only: ['jeu', 'jeux', 'gaming'] },
+  {
+    id: 'accessibility',
+    name: { fr: 'Accessibilité', en: 'Accessibility' },
+    words: ['accessibilite', 'accessibility', 'ease of access', 'options d ergonomie'],
+  },
+  {
+    id: 'privacy',
+    name: { fr: 'Confidentialité et sécurité', en: 'Privacy & security' },
+    words: ['confidentialite', 'vie privee', 'confidentialite et securite', 'privacy', 'privacy and security'],
+  },
+  {
+    id: 'microphone',
+    name: { fr: 'Micro', en: 'Microphone' },
+    words: ['micro', 'microphone', 'acces au micro', 'microphone access', 'mic'],
+  },
+  { id: 'camera', name: { fr: 'Caméra', en: 'Camera' }, words: ['camera', 'webcam', 'acces a la camera', 'camera access'] },
+  {
+    id: 'location',
+    name: { fr: 'Localisation', en: 'Location' },
+    words: ['localisation', 'geolocalisation', 'location', 'gps'],
+    only: ['position'],
+  },
+  {
+    id: 'update',
+    name: { fr: 'Windows Update', en: 'Windows Update' },
+    words: ['windows update', 'windows updates', 'mise a jour windows', 'mises a jour windows', 'update windows', 'mettre a jour windows'],
+  },
+  {
+    id: 'recovery',
+    name: { fr: 'Récupération', en: 'Recovery' },
+    words: ['recuperation', 'reinitialiser le pc', 'reinitialiser ce pc', 'recovery', 'reset this pc', 'reset pc'],
+  },
+  {
+    id: 'activation',
+    name: { fr: 'Activation', en: 'Activation' },
+    words: ['activation', 'activer windows', 'cle de produit', 'activate windows', 'product key'],
+  },
+  {
+    id: 'troubleshoot',
+    name: { fr: 'Résolution des problèmes', en: 'Troubleshoot' },
+    words: ['depannage', 'resolution des problemes', 'resoudre les problemes', 'troubleshoot', 'troubleshooter', 'troubleshooting'],
+  },
+]
+
+// « Ouvre les paramètres du son », "open sound settings", or the page's word alone. Read on the folded line, with
+// spaces for `'` and `-`, so « fond d'écran » and "wi-fi" match as typed.
+const OPENS_PAGE = 'ouvre|ouvres|ouvrez|ouvrir|lance|lances|lancez|lancer|affiche|affiches|affichez|afficher|montre|montres|montrez|montrer'
+const PAGE_VERB = `(?:(?:m |me )?(?:${OPENS_PAGE})(?: moi)?|open(?: up)?|launch|show(?: me)?)(?: (?:les|la|le|l|the|my|your|mes|tes|ton|ta))? `
+const PAGE_LEAD = '(parametres?|reglages?|settings?|options?)(?: (?:de la|de l|du|des|de|d|pour|for|of|the))? '
+const PAGE_TAIL = ' (?:settings?|parametres?|reglages?|options?)'
+const PAGE_LINE = new RegExp(`^(${PAGE_VERB})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+// The same without the verb's determiner, for a page whose word holds one: "open your info".
+const PAGE_LINE_WHOLE = new RegExp(`^(${PAGE_VERB.replace(/\(\?: \(\?:[^)]*\)\)\? $/, ' ')})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+// « démarrer » and "start" before « paramètres » / "settings" alone are a verb: the Settings app opens.
+const VERBS = new Set(['demarrer', 'start'])
+
+/** A line or a page's word as they are compared: `'` and `-` as spaces, « et » and "&" as "and". */
+const pageWords = (text: string) =>
+  text
+    .replace(/['’-]/g, ' ')
+    .replace(/ (?:&|et) /g, ' and ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/**
+ * The Settings page a line names, its word alone or around « paramètres » / "settings": the page, its word as read,
+ * and whether a verb came without « paramètres » / "settings", which asks for an app first: « ouvre la caméra ».
+ */
+export function pageOf(text: string): { page: Page; word: string; verb: boolean } | undefined {
+  const line = pageWords(text)
+  for (const rule of [PAGE_LINE, PAGE_LINE_WHOLE]) {
+    const match = rule.exec(line)
+    if (!match) continue
+    const [, verb, lead, word, tail] = match
+    const asked = !!(lead || tail) && !(VERBS.has(word) && !lead && !verb)
+    const is = (list?: string[]) => !!list?.some((w) => pageWords(w) === word)
+    const page = PAGES.find((page) => is(page.words) || (asked && is(page.only)))
+    if (page) return { page, word, verb: !!verb && !asked }
+  }
+}
+
 /**
  * What Enter can do with a line, the top guess first, then what Tab reaches: the apps that tied, the default
  * assistant, the others in the user's order, then the search engine. An empty line does nothing.
@@ -1133,7 +1467,19 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   // The end of the line a rule matched, as typed, for a question.
   const rest = (match: string) => typed.slice(read.at[text.length - match.length])
   const open = (app: A): Choice<A> => ({ kind: 'app', app, label: `${WORDS[lang].open} ${app.name}` })
+  const settle = (page: Page): Choice<A> => ({
+    kind: 'page',
+    page: page.id,
+    label: `${WORDS[lang].windows} · ${page.name[lang]}`,
+  })
   const tied: A[] = []
+  // What else the line names, right after the top guess.
+  const after: Choice<A>[] = []
+  const spotted = (place: Place): Choice<A> => ({
+    kind: 'path',
+    place,
+    label: `${WORDS[lang][place.shows ? 'show' : 'open']} ${place.name}`,
+  })
 
   // The top guess, and the question the alternatives pass on: a named assistant's own, or the whole line.
   const [top, question] = ((): [Choice<A>, string] => {
@@ -1150,6 +1496,38 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
             : big[1]
       return [{ kind: 'large', text, label: WORDS[lang].large(text) }, big[1]]
     }
+    // A file or a folder by its name, after a keyword, unless an app is called so, as « File Explorer ».
+    const wanted = fileQuery(typed)
+    if (wanted && !exactly(index, whole.text)) {
+      const found = options.found?.line === line ? options.found.places : undefined
+      if (wanted.own && !options.files) return [{ kind: 'files', label: WORDS[lang].files }, typed]
+      if (options.files && !found) return [{ kind: 'none', label: '…' }, typed]
+      if (found?.length) {
+        // Files of one name say their folder: « rapport.pdf · Documents ».
+        const twice = (place: Place) => found.filter((p) => p.name === place.name).length > 1
+        const named = found.map((place) => (twice(place) ? { ...place, name: `${place.name} · ${folderOf(place.path)}` } : place))
+        after.push(...named.slice(1).map(spotted))
+        return [spotted(named[0]), typed]
+      }
+      if (wanted.own) return [{ kind: 'none', label: WORDS[lang].noFile(wanted.query) }, typed]
+    }
+    // A web address or a path is read as typed, before anything else. An app called so still opens, as Battle.net:
+    // its site is a Tab away.
+    const url = siteOf(typed)
+    if (url) {
+      const site: Choice<A> = { kind: 'site', url, label: `${WORDS[lang].open} ${hostOf(url)}` }
+      const app = exactly(index, whole.text)
+      if (!app) return [site, typed]
+      after.push(site)
+      return [open(app), typed]
+    }
+    // A network path, `\\server` or `//server`, is never looked up, and never goes to an assistant by itself. A
+    // device path, `\\?\` or `\\.\`, is no network path.
+    if (NETWORK.test(typed)) return [{ kind: 'none', label: WORDS[lang].network }, typed]
+    const spot = options.place
+    if (spot?.line === line) return [spotted(spot), typed]
+    // Until Rust answers, the chip waits; then it says the path isn't here. Tab still reaches the assistants.
+    if (isPath(typed)) return [{ kind: 'none', label: options.missing === line ? WORDS[lang].nowhere : '…' }, typed]
     const action = timers.length ? timerAction<A>(typed, timers, now, lang) : undefined
     if (action) return [action, typed]
     // A sum or a conversion, read whole, before a timer: '5 min en s' converts.
@@ -1187,7 +1565,22 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       return [{ kind: 'settings', label: WORDS[lang].settings }, typed]
     }
     if (UPDATES.test(whole.text) || UPDATES.test(text)) return [{ kind: 'update', label: WORDS[lang].update }, typed]
-    if (named) return [open(named), typed]
+    // A Settings page called as an app is, as « Caméra », is a Tab away.
+    const said = pageOf(text)
+    if (named) {
+      if (said) after.push(settle(said.page))
+      return [open(named), typed]
+    }
+    // A page of Windows' Settings by its name: 'bluetooth', « paramètres du son », 'night light settings', and
+    // « ne pas déranger », which the negation rule would read as a question. An app its word starts, as « clavier »
+    // starts Clavier visuel, is a Tab away. After a verb alone, the verb rule below decides, as for any app: « ouvre
+    // la caméra » opens Caméra, the page a Tab away, and a line it opens no app with gives the page.
+    const bare = said && !said.verb ? said : undefined
+    if (bare) {
+      const tie = starts(index, key(bare.word, true), tied)
+      if (tie) tied.unshift(tie)
+      return [settle(bare.page), typed]
+    }
     if (NEGATION.test(text)) return [ask(order[0], typed, claudeApp, lang), typed]
     // A tail still being typed holds what the line says without it: 'quelle heure st' and 'ouvre discord st' on
     // their way to 'stp'. A bare name keeps its politeness, so 'discord st' holds nothing.
@@ -1245,12 +1638,22 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
         (fuzzy && !brief ? findApp(verb[3], options.apps, tied) : exactly(index, verb[3])) ||
         (fuzzy && brief && capitals(index, verb[3])) ||
         (held && exactly(index, held[3]))
-      if (app) return [open(app), typed]
+      if (app) {
+        if (said) after.push(settle(said.page))
+        return [open(app), typed]
+      }
+      if (said) return [settle(said.page), typed]
       // Named as typed. 'lance un minuteur' is no missing app, just a question.
       const [from, to] = verb.indices![3]!
-      const none = WORDS[lang].none(typed.slice(read.at[from], read.at[to - 1] + 1))
+      const object = typed.slice(read.at[from], read.at[to - 1] + 1)
+      // A site after a verb opens; a path after one is typed alone, so it's looked up and never sent to an assistant.
+      const url = siteOf(object)
+      if (url) return [{ kind: 'site', url, label: `${WORDS[lang].open} ${hostOf(url)}` }, typed]
+      if (isPath(object) || NETWORK.test(object)) return [{ kind: 'none', label: WORDS[lang].alone }, typed]
+      const none = WORDS[lang].none(object)
       if (verb[1] && !KEYWORDS.has(verb[3].split(' ')[0])) return [ask(order[0], typed, claudeApp, lang, none), typed]
     }
+    if (said) return [settle(said.page), typed]
     const slip = found ? undefined : slipped(text, index)
     if (slip) return [open(slip), typed]
     // Last, a word alone of 4 letters or more that starts one app's name, read as typed, as an exact name is.
@@ -1262,14 +1665,26 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   })()
 
   const offers = top.kind === 'app' ? [] : tied.map(open)
-  const all = [top, ...offers, ...[...order, 'search' as const].map((to) => ask<A>(to, question, claudeApp, lang))]
+  const all = [top, ...after, ...offers, ...[...order, 'search' as const].map((to) => ask<A>(to, question, claudeApp, lang))]
   const seen = new Set<string>()
   return all.filter((c) => {
-    const id = c.kind === 'ask' ? c.to : `${c.kind}:${c.label}`
+    const id = c.kind === 'ask' ? c.to : c.kind === 'path' ? `path:${c.place.path}` : `${c.kind}:${c.label}`
     if (seen.has(id)) return false
     seen.add(id)
     return true
   })
+}
+
+// A Store app's id: its package family, `Name_publisherid`, then `!` and its own name. It has no folder to show.
+const STORE = /^[\w.-]+_[a-z0-9]{13}!/i
+
+/**
+ * What the chip says while Ctrl is held, where Ctrl+Enter does something else: an app's or a path's file, shown in its
+ * folder. Elsewhere Ctrl+Enter does what Enter does.
+ */
+export function located<A extends App & { id?: string }>(choice: Choice<A>, lang: Lang): string | undefined {
+  if (choice.kind === 'app' && !STORE.test(choice.app.id ?? '')) return `${WORDS[lang].folder} · ${choice.app.name}`
+  if (choice.kind === 'path') return `${WORDS[lang].folder} · ${choice.place.name}`
 }
 
 /** The apps a line offers, on the chip and on Tab: each one shows its icon. */
@@ -1281,9 +1696,9 @@ export function appsOf<A extends App>(list: readonly Choice<A>[]): A[] {
  * What a key does in the bar's field: run what the chip shows, turn it, or close the bar. While an IME composes, Enter,
  * Tab and Esc are its own: they pick, move through and drop its words.
  */
-export function keyOf(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'isComposing'>) {
+export function keyOf(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'isComposing'>) {
   if (event.isComposing) return undefined
-  if (event.key === 'Enter') return 'run'
+  if (event.key === 'Enter') return event.ctrlKey ? 'locate' : 'run'
   if (event.key === 'Tab') return event.shiftKey ? 'previous' : 'next'
   if (event.key === 'Escape') return 'close'
   return undefined

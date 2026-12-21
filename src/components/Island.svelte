@@ -97,7 +97,19 @@
     words,
     type Timer,
   } from '../lib/timers'
-  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from '../lib/intent'
+  import {
+    ASSISTANTS,
+    appsOf,
+    choices,
+    fold as folded,
+    fileQuery,
+    hostOf,
+    isPath,
+    langOf,
+    type Choice,
+    type Lang,
+    type Place,
+  } from '../lib/intent'
   import { habitKey, predict, rank, remember, type Habit } from '../lib/habits'
   import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from '../lib/actions'
   import {
@@ -285,6 +297,10 @@
   // rows, which sit beside the temperatures'.
   let load = $state<Load>()
   const metered = $derived(load ? meters(load, lang) : [])
+  // The file or the folder a typed path names, as Rust found it on this PC, for the line it read, or the line it found
+  // nothing for.
+  let spot = $state<Place>()
+  let missing = $state<string>()
   // The weather, asked in the bar only. The yes and `here`, the city last found, are kept by Rust across restarts until
   // the tray's forget. `asking` is the bar's consent question, `sky` the peek.
   let consented = false
@@ -331,6 +347,9 @@
   let claudeApp = $state(false)
   // What the bar learned from each Enter, once the settings allow it: Rust keeps it sealed across restarts.
   let learning = $state(false)
+  // Whether the settings' file search is on, and what Rust's index matched for a line.
+  let searching = $state(false)
+  let fileHits = $state<{ line: string; places: Place[] }>()
   let habits = $state.raw<Habit[]>([])
   let shortcut = $state<string>()
   // The first-launch welcome: due ('waiting'), on the island, or over for this session. `welcome` is its view once
@@ -420,6 +439,10 @@
     parts: thermal,
     load,
     city: here?.name,
+    place: spot,
+    missing,
+    files: searching,
+    found: fileHits,
   })
   // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
   // gone offers nothing.
@@ -1385,6 +1408,7 @@
     colour = settings.colour
     hot = settings.hot
     learning = settings.habits
+    searching = settings.files
     // Turned off, Rust deletes them: forgotten here too.
     if (!learning) habits = []
   }
@@ -2193,6 +2217,42 @@
       .finally(() => (sampling = false))
   })
 
+  // A typed path is looked up by Rust as it changes: a few files read, never a network drive. An answer for a line
+  // already changed is dropped.
+  $effect(() => {
+    const typed = line
+    if (!barOpen || !tauri || !isPath(typed)) return
+    invoke<Place | null>('place_find', { line: typed })
+      .then((found) => {
+        if (line !== typed) return
+        spot = found ?? undefined
+        missing = found ? undefined : typed
+      })
+      .catch(console.error)
+  })
+
+  // `f report` asks Rust's index as it changes, while the setting is on: one search at a time, and the line typed
+  // meanwhile is asked next, so fast typing never queues searches. An answer for a line already changed is dropped.
+  let seeking = false
+  function seek(typed: string) {
+    const wanted = fileQuery(typed)
+    if (!barOpen || !tauri || !searching || !wanted) return
+    seeking = true
+    invoke<Place[]>('files_find', { line: typed, query: wanted.query, folders: wanted.folders })
+      .then((places) => {
+        if (line === typed) fileHits = { line: typed, places }
+      })
+      .catch(console.error)
+      .finally(() => {
+        seeking = false
+        if (line !== typed) seek(line)
+      })
+  }
+  $effect(() => {
+    const typed = line
+    if (!seeking) untrack(() => seek(typed))
+  })
+
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
   // opening: that one takes it.
   function closeBar(giveBack = true) {
@@ -2207,6 +2267,9 @@
     allowing = false
     history = undefined
     query = ''
+    spot = undefined
+    missing = undefined
+    fileHits = undefined
   }
 
   // The settings window, from the bar or a panel it opened, takes the focus.
@@ -2243,12 +2306,15 @@
 
   // Enter: the bar folds into its answer. A timer becomes the island's timer; the time shows in the hover view for
   // 2.5 s; an app or a question shows what opens for 1.2 s, then the previous view comes back. If nothing opens, the peek says so for 2 s. The demo opens
-  // nothing.
-  function run(choice: Choice<Listed>) {
+  // nothing. Ctrl+Enter, `locate`, shows an app's or a path's file in its folder instead.
+  function run(choice: Choice<Listed>, locate = false) {
     // Nothing to show: Enter does nothing.
-    const empty = (choice.kind === 'battery' && !opens(battery)) || (choice.kind === 'temperature' && !readable(thermal))
+    const empty =
+      choice.kind === 'none' ||
+      (choice.kind === 'battery' && !opens(battery)) ||
+      (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
-    if (!asking && !allowing) learn(choice)
+    if (!asking && !allowing && !locate) learn(choice)
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2257,7 +2323,9 @@
     if (choice.kind === 'calc') navigator.clipboard?.writeText(choice.copied).catch(console.error)
     // An app, a site or the settings window takes the focus. The batteries and gauges panels and big type keep it:
     // given back, it would count as a click elsewhere and close them at once.
-    const takes = ['app', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(choice.kind)
+    const takes = ['app', 'site', 'path', 'page', 'ask', 'settings', 'files', 'battery', 'temperature', 'usage', 'large'].includes(
+      choice.kind,
+    )
     closeBar(!takes)
     const t = Date.now()
     if (choice.kind === 'timer') {
@@ -2275,19 +2343,39 @@
     else if (choice.kind === 'settings') {
       show({ text: choice.label, ...markOf(choice) }, 1200)
       openSettings()
+    } else if (choice.kind === 'files') {
+      closeBar(false)
+      if (tauri) invoke('settings_open', { page: 'files' }).catch(console.error)
     } else if (choice.kind === 'clock') {
       telling = true
       clearTimeout(launchTimer)
       launchTimer = setTimeout(() => (telling = false), 2500)
-    } else if (choice.kind === 'app' || choice.kind === 'ask') {
+    } else if (['app', 'site', 'path', 'page', 'ask'].includes(choice.kind)) {
       const mark = markOf(choice)
-      show({ text: choice.kind === 'app' ? choice.app.name : choice.peek, ...mark }, 1200)
+      const name =
+        choice.kind === 'app'
+          ? choice.app.name
+          : choice.kind === 'site'
+            ? hostOf(choice.url)
+            : choice.kind === 'path'
+              ? choice.place.name
+              : choice.kind === 'ask'
+                ? ASSISTANTS[choice.to].name
+                : choice.label
+      show({ text: choice.kind === 'ask' ? choice.peek : name, ...mark }, 1200)
       if (!tauri) return
-      const name = choice.kind === 'app' ? choice.app.name : ASSISTANTS[choice.to].name
       const opened =
         choice.kind === 'app'
-          ? invoke<boolean>('app_launch', { id: choice.app.id })
-          : invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
+          ? invoke<boolean>(locate ? 'app_reveal' : 'app_launch', { id: choice.app.id })
+          : choice.kind === 'site'
+            ? invoke<boolean>('site_open', { url: choice.url })
+            : choice.kind === 'path'
+              ? invoke<boolean>('place_open', { path: choice.place.path, reveal: locate })
+              : choice.kind === 'page'
+                ? invoke<boolean>('settings_page', { page: choice.page })
+                : choice.kind === 'ask'
+                  ? invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
+                  : Promise.resolve(false)
       opened
         .catch(() => false)
         .then((ok) => {

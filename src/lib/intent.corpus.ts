@@ -347,6 +347,32 @@ export const corpus: Row[] = [
   ['prévisions météo Lyon', 'fr', 'ask'],
   ['météo dans 10 minutes', 'fr', 'ask'],
 
+  // --- French: websites ---
+  ['lemonde.fr', 'fr', 'site', 'https://lemonde.fr'],
+  ['www.service-public.fr/particuliers', 'fr', 'site', 'https://www.service-public.fr/particuliers'],
+  ['http://localhost:4321', 'fr', 'site', 'http://localhost:4321'],
+  ['index.html', 'fr', 'ask'],
+  ["c'est quoi github.com", 'fr', 'ask'],
+  ['pourquoi lemonde.fr est lent', 'fr', 'ask'],
+
+  // --- French: Windows' Settings pages ---
+  ['bluetooth', 'fr', 'page', 'bluetooth'],
+  ['paramètres du son', 'fr', 'page', 'sound'],
+  ["ouvre les paramètres d'affichage", 'fr', 'page', 'display'],
+  ['éclairage nocturne', 'fr', 'page', 'nightlight'],
+  ['mode avion', 'fr', 'page', 'airplane'],
+  ['imprimantes', 'fr', 'page', 'printers'],
+  ['mon wifi coupe tout le temps', 'fr', 'ask'],
+  ['le son ne marche plus', 'fr', 'ask'],
+  ["comment changer de fond d'écran", 'fr', 'ask'],
+  ['pourquoi mon écran clignote', 'fr', 'ask'],
+  ['mode avion ou pas en avion', 'fr', 'ask'],
+  ['réseau social le plus utilisé', 'fr', 'ask'],
+
+  // --- French: files, with the search off ---
+  ['f rapport', 'fr', 'files', ''],
+  ['dossier médical', 'fr', 'ask'],
+
   // --- French: timers ---
   ['met un minuteur de 10s', 'fr', 'timer', 10 * s],
   ['mets un minuteur de 10 min', 'fr', 'timer', 10 * min],
@@ -851,6 +877,32 @@ export const corpus: Row[] = [
   ['is the weather nice today', 'en', 'ask'],
   ['weather like in Rome', 'en', 'ask'],
   ['weather radar', 'en', 'ask'],
+
+  // --- English: websites ---
+  ['github.com', 'en', 'site', 'https://github.com'],
+  ['https://en.wikipedia.org/wiki/Ink', 'en', 'site', 'https://en.wikipedia.org/wiki/Ink'],
+  ['youtube.com/watch?v=abc', 'en', 'site', 'https://youtube.com/watch?v=abc'],
+  ['main.rs', 'en', 'ask'],
+  ['is github.com down', 'en', 'ask'],
+  ['what is lemonde.fr', 'en', 'ask'],
+
+  // --- English: Windows' Settings pages ---
+  ['wifi', 'en', 'page', 'wifi'],
+  ['sound settings', 'en', 'page', 'sound'],
+  ['open display settings', 'en', 'page', 'display'],
+  ['night light', 'en', 'page', 'nightlight'],
+  ['airplane mode', 'en', 'page', 'airplane'],
+  ['default apps', 'en', 'page', 'defaultapps'],
+  ['my wifi keeps dropping', 'en', 'ask'],
+  ['the sound is too low', 'en', 'ask'],
+  ['how do I change my wallpaper', 'en', 'ask'],
+  ['why does my screen flicker', 'en', 'ask'],
+  ['airplane mode on a plane', 'en', 'ask'],
+  ['network effects explained', 'en', 'ask'],
+
+  // --- English: files, with the search off ---
+  ['f report', 'en', 'files', ''],
+  ['file a complaint', 'en', 'ask'],
 
   // --- English: timers ---
   ['set a timer for 5 minutes', 'en', 'timer', 5 * min],
