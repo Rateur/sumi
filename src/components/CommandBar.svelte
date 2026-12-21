@@ -132,7 +132,8 @@
   }
 
   function keydown(event: KeyboardEvent) {
-    if (event.key === 'Control') ctrl = true
+    // AltGr reaches the page as Ctrl and Alt: typing `\` or `@` holds no Ctrl.
+    if (event.key === 'Control') ctrl = event.ctrlKey && !event.altKey
     const key = keyOf(event)
     if (!key) return
     event.preventDefault()
@@ -182,7 +183,7 @@
     if (line.trim() === '?') onhelp?.()
   }}
   onkeydown={keydown}
-  onkeyup={(event) => event.key === 'Control' && (ctrl = false)}
+  onkeyup={(event) => (ctrl = event.ctrlKey && !event.altKey)}
   onblur={() => (ctrl = false)}
   in:enter|global
   out:exit|global

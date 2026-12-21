@@ -276,7 +276,7 @@ describe('choices', () => {
     expect(top('réseau').kind).toBe('usage')
     expect(top('paramètres réseau')).toMatchObject({ kind: 'page', page: 'network' })
     expect(pageOf('power')).toBeUndefined()
-    expect(pageOf('power settings')?.id).toBe('power')
+    expect(pageOf('power settings')?.page.id).toBe('power')
     // Sumi's own words and settings come first, and a line about a page is a question.
     expect(top('paramètres').kind).toBe('settings')
     expect(top('mises à jour').kind).toBe('update')
@@ -288,6 +288,21 @@ describe('choices', () => {
     const options = { ...fr, apps: [...apps, { name: 'Caméra' }, { name: 'Clavier visuel' }] }
     expect(labels('caméra', options).slice(0, 2)).toEqual(['Ouvrir Caméra', 'Paramètres · Caméra'])
     expect(labels('clavier', options).slice(0, 2)).toEqual(['Paramètres · Saisie', 'Ouvrir Clavier visuel'])
+    // After a verb alone, the app comes first; with « paramètres », the page.
+    for (const line of ['ouvre la caméra', 'lance la caméra', 'ouvre caméra'])
+      expect(labels(line, options).slice(0, 2), line).toEqual(['Ouvrir Caméra', 'Paramètres · Caméra'])
+    expect(labels('ouvre le clavier', options).slice(0, 2)).toEqual(['Ouvrir Clavier visuel', 'Paramètres · Saisie'])
+    expect(top('ouvre les paramètres de la caméra', options)).toMatchObject({ kind: 'page', page: 'camera' })
+    const english = { ...en, apps: [{ name: 'Camera' }, { name: 'On-Screen Keyboard' }, { name: 'Sound Recorder' }] }
+    for (const [line, app] of [
+      ['open camera', 'Camera'],
+      ['open the camera', 'Camera'],
+      ['open webcam', undefined],
+      ['open keyboard', 'On-Screen Keyboard'],
+      ['open sound', 'Sound Recorder'],
+    ] as const)
+      expect(top(line, english), line).toMatchObject(app ? { kind: 'app', app: { name: app } } : { kind: 'page' })
+    expect(top('open sound settings', english)).toMatchObject({ kind: 'page', page: 'sound' })
   })
 
   it("says what Ctrl+Enter shows: an app's or a path's file, in its folder", () => {

@@ -1377,18 +1377,23 @@ const PAGES: readonly Page[] = [
 
 // « Ouvre les paramètres du son », "open sound settings", or the page's word alone. Read on the folded line, with
 // spaces for `'` and `-`, so « fond d'écran » and "wi-fi" match as typed.
-const PAGE_VERB = '(?:ouvre|ouvrir|affiche|afficher|montre|montrer|open|show)(?: (?:les|la|le|l|the|my|mes))? '
+const PAGE_VERB = '(?:ouvre|ouvrir|lance|lancer|affiche|afficher|montre|montrer|open|launch|show)(?: (?:les|la|le|l|the|my|mes))? '
 const PAGE_LEAD = '(parametres|reglages|settings|options)(?: (?:de la|de l|du|des|de|d|pour|for|of|the))? '
 const PAGE_TAIL = ' (?:settings|parametres|reglages|options)'
-const PAGE_LINE = new RegExp(`^(?:${PAGE_VERB})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+const PAGE_LINE = new RegExp(`^(${PAGE_VERB})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
 
-/** The Settings page a line names, its word alone or around « paramètres » / "settings". */
-export function pageOf(text: string): Page | undefined {
+/**
+ * The Settings page a line names, its word alone or around « paramètres » / "settings": the page, its word as read,
+ * and whether a verb came without « paramètres » / "settings", which asks for an app first: « ouvre la caméra ».
+ */
+export function pageOf(text: string): { page: Page; word: string; verb: boolean } | undefined {
   const line = text.replace(/['-]/g, ' ').replace(/\s+/g, ' ').trim()
   const match = PAGE_LINE.exec(line)
   if (!match) return
-  const [, lead, word, tail] = match
-  return PAGES.find((page) => page.words.includes(word) || (!!(lead || tail) && !!page.only?.includes(word)))
+  const [, verb, lead, word, tail] = match
+  const asked = !!(lead || tail)
+  const page = PAGES.find((page) => page.words.includes(word) || (asked && !!page.only?.includes(word)))
+  return page && { page, word, verb: !!verb && !asked }
 }
 
 /**
@@ -1483,18 +1488,24 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     }
     if (UPDATES.test(whole.text) || UPDATES.test(text)) return [{ kind: 'update', label: WORDS[lang].update }, typed]
     // A Settings page called as an app is, as « Caméra », is a Tab away.
-    const page = pageOf(text)
+    const said = pageOf(text)
     if (named) {
-      if (page) after.push(settle(page))
+      if (said) after.push(settle(said.page))
       return [open(named), typed]
     }
     if (NEGATION.test(text)) return [ask(order[0], typed, claudeApp, lang), typed]
-    // A page of Windows' Settings by its name: 'bluetooth', « paramètres du son », 'night light settings'. An app
-    // its word starts, as « clavier » starts Clavier visuel, is a Tab away.
-    if (page) {
-      const app = starts(index, key(whole.text, true), tied)
-      if (app) tied.unshift(app)
-      return [settle(page), typed]
+    // A page of Windows' Settings by its name: 'bluetooth', « paramètres du son », 'night light settings'. After a
+    // verb alone, an app its word names comes first, as « ouvre la caméra » opens Caméra, the page a Tab away;
+    // otherwise an app its word starts, as « clavier » starts Clavier visuel, is a Tab away.
+    if (said) {
+      const app = said.verb ? (exactly(index, said.word) ?? findApp(said.word, options.apps)) : undefined
+      if (app) {
+        after.push(settle(said.page))
+        return [open(app), typed]
+      }
+      const tie = starts(index, key(said.word, true), tied)
+      if (tie) tied.unshift(tie)
+      return [settle(said.page), typed]
     }
     // A tail still being typed holds what the line says without it: 'quelle heure st' and 'ouvre discord st' on
     // their way to 'stp'. A bare name keeps its politeness, so 'discord st' holds nothing.
