@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- **Websites and paths in the command bar.** Type `github.com` or a whole `https://` address and Enter opens it in your browser. Type a path, such as `C:\Users`, `~\Downloads` or `%APPDATA%`, and the chip names it as File Explorer does: Enter opens a folder in File Explorer and a file in its app. A program, a script or a shortcut never runs: the chip says Show, and Enter shows it in its folder.
+
 ### Changed
 
 - **The site moves to [sumi-island.com](https://sumi-island.com).** Links to sumi.rateur.fr still work: they open the same page there.

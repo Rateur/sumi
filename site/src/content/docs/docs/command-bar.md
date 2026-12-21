@@ -12,6 +12,8 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **A conversion**: a number, a unit, then `in`, `to` or `en` and another unit: `5 km in mi`, `100 °F to °C`, `2 h in min`, `1 GB in MiB`. Lengths, weights, volumes, speeds, durations, data, temperatures and areas. The chip gives the answer, and Enter copies it with its unit.
 - **Big type**: `large`, then anything: `large 12*7` shows 84 in big type on the island, `large what time is it` the time. Any other text shows as typed, big enough to read across a room. `big` works too. A click on it, Esc or a click elsewhere closes it.
 - **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify`, or `open the settings` for Windows' Settings. A missing accent is fine, and after a verb, a typo too.
+- **A website**: `github.com`, `lemonde.fr/international`, or a whole address from `https://` or `http://`. Enter opens it in your browser. An app with that name comes first, as Battle.net does, and Tab gives the site.
+- **A file or a folder**: its path, from a drive (`C:\Users`), from your folder (`~\Downloads`) or from a variable (`%APPDATA%`), quotes and all. The chip names it as File Explorer does, such as `Open Downloads`, and Enter opens it: a folder in File Explorer, a file in its app. A program, a script or a shortcut never runs: the chip says `Show`, and Enter shows it selected in its folder.
 - **The time or the date**: `what time is it` or `what's the date`. The chip gives the answer, and Enter shows it in the island with the date.
 - **The battery**: `battery` or `battery level`, or just its start, `bat`. The chip gives the level, where the power comes from and your connected devices, and Enter opens the batteries panel. See [Battery](../battery/).
 - **The usage**: `cpu`, `gpu`, `ram` or `memory`, `disk`, `network`, or `usage`, `perf` or `system` for the processor and the memory. The chip gives the figure, such as `CPU 12 % · Memory 9.8 / 32 GB`, and Enter opens the usage and temperatures panel, live. See [Usage and temperatures](../temperatures/).
@@ -56,11 +58,12 @@ After Enter, the island shows what opens for a moment. If nothing can open, it s
 
 ## Privacy
 
-Sumi sends nothing, except the weather once you allow it: the city goes to Open-Meteo, see [Weather](../weather/). The list of apps is read from Start and stays in memory. What you type is never saved, except the weather's last city, and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
+Sumi sends nothing, except the weather once you allow it: the city goes to Open-Meteo, see [Weather](../weather/). The list of apps is read from Start and stays in memory. A path is looked up on this PC as you type, never on a network drive. What you type is never saved, except the weather's last city, and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
 
 ## Limits
 
-- One thing per line: a timer, a calculation, a conversion, big type, an app, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture, Sumi's settings or a question.
+- One thing per line: a timer, a calculation, a conversion, big type, an app, a website, a file or a folder, the time, the battery, the usage, the temperatures, the weather, the clipboard history, the capture, Sumi's settings or a question.
 - The start of a word that could still become a question or one of the bar's own words, such as `what` or `time`, opens no app by itself. Type the full name: `whatsapp`.
+- A network path, such as `\\server\share` or a mapped drive, isn't looked up. A website needs a known ending, such as `.com` or `.fr`, or `https://` before it: `notes.md` stays a question.
 - An app installed in the last few minutes may only show up the next time you open the bar.
 - While the island is hidden in fullscreen, the shortcut does nothing.

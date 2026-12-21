@@ -97,7 +97,18 @@
     words,
     type Timer,
   } from '../lib/timers'
-  import { ASSISTANTS, appsOf, choices, fold as folded, langOf, type Choice, type Lang } from '../lib/intent'
+  import {
+    ASSISTANTS,
+    appsOf,
+    choices,
+    fold as folded,
+    hostOf,
+    isPath,
+    langOf,
+    type Choice,
+    type Lang,
+    type Place,
+  } from '../lib/intent'
   import { habitKey, predict, rank, remember, type Habit } from '../lib/habits'
   import { ACTION_WORDS, actionRows, actions, filtered, type ActionRow } from '../lib/actions'
   import {
@@ -285,6 +296,8 @@
   // rows, which sit beside the temperatures'.
   let load = $state<Load>()
   const metered = $derived(load ? meters(load, lang) : [])
+  // The file or the folder a typed path names, as Rust found it on this PC, for the line it read.
+  let spot = $state<Place>()
   // The weather, asked in the bar only. The yes and `here`, the city last found, are kept by Rust across restarts until
   // the tray's forget. `asking` is the bar's consent question, `sky` the peek.
   let consented = false
@@ -420,6 +433,7 @@
     parts: thermal,
     load,
     city: here?.name,
+    place: spot,
   })
   // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
   // gone offers nothing.
@@ -2193,6 +2207,18 @@
       .finally(() => (sampling = false))
   })
 
+  // A typed path is looked up by Rust as it changes: a few files read, never a network drive. An answer for a line
+  // already changed is dropped.
+  $effect(() => {
+    const typed = line
+    if (!barOpen || !tauri || !isPath(typed)) return
+    invoke<Place | null>('place_find', { line: typed })
+      .then((found) => {
+        if (line === typed) spot = found ?? undefined
+      })
+      .catch(console.error)
+  })
+
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
   // opening: that one takes it.
   function closeBar(giveBack = true) {
@@ -2207,6 +2233,7 @@
     allowing = false
     history = undefined
     query = ''
+    spot = undefined
   }
 
   // The settings window, from the bar or a panel it opened, takes the focus.
@@ -2257,7 +2284,7 @@
     if (choice.kind === 'calc') navigator.clipboard?.writeText(choice.copied).catch(console.error)
     // An app, a site or the settings window takes the focus. The batteries and gauges panels and big type keep it:
     // given back, it would count as a click elsewhere and close them at once.
-    const takes = ['app', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(choice.kind)
+    const takes = ['app', 'site', 'path', 'ask', 'settings', 'battery', 'temperature', 'usage', 'large'].includes(choice.kind)
     closeBar(!takes)
     const t = Date.now()
     if (choice.kind === 'timer') {
@@ -2279,15 +2306,26 @@
       telling = true
       clearTimeout(launchTimer)
       launchTimer = setTimeout(() => (telling = false), 2500)
-    } else if (choice.kind === 'app' || choice.kind === 'ask') {
+    } else if (choice.kind === 'app' || choice.kind === 'site' || choice.kind === 'path' || choice.kind === 'ask') {
       const mark = markOf(choice)
-      show({ text: choice.kind === 'app' ? choice.app.name : choice.peek, ...mark }, 1200)
+      const name =
+        choice.kind === 'app'
+          ? choice.app.name
+          : choice.kind === 'site'
+            ? hostOf(choice.url)
+            : choice.kind === 'path'
+              ? choice.place.name
+              : ASSISTANTS[choice.to].name
+      show({ text: choice.kind === 'ask' ? choice.peek : name, ...mark }, 1200)
       if (!tauri) return
-      const name = choice.kind === 'app' ? choice.app.name : ASSISTANTS[choice.to].name
       const opened =
         choice.kind === 'app'
           ? invoke<boolean>('app_launch', { id: choice.app.id })
-          : invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
+          : choice.kind === 'site'
+            ? invoke<boolean>('site_open', { url: choice.url })
+            : choice.kind === 'path'
+              ? invoke<boolean>('place_open', { path: choice.place.path })
+              : invoke<boolean>('assistant_open', { target: choice.to, query: choice.question })
       opened
         .catch(() => false)
         .then((ok) => {

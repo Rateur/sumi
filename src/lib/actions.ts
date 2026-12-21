@@ -23,6 +23,7 @@ const ACTIONS: readonly Action[] = [
   { kind: 'stop', name: { fr: 'Arrêter le minuteur', en: 'Stop the timer' }, line: { fr: 'stop', en: 'stop' }, runs: true },
   // The app's line is the one you open most, or the first app's name: see `actions`.
   { kind: 'app', name: { fr: 'Ouvrir une app', en: 'Open an app' }, line: { fr: '', en: '' } },
+  { kind: 'site', name: { fr: 'Ouvrir un site', en: 'Open a website' }, line: { fr: 'sumi-island.com', en: 'sumi-island.com' } },
   { kind: 'weather', name: { fr: 'Météo', en: 'Weather' }, line: { fr: 'météo', en: 'weather' } },
   { kind: 'battery', name: { fr: 'Batteries', en: 'Batteries' }, line: { fr: 'batterie', en: 'battery' }, runs: true },
   { kind: 'temperature', name: { fr: 'Températures', en: 'Temperatures' }, line: { fr: 'temp', en: 'temp' }, runs: true },

@@ -12,6 +12,8 @@ Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille
 - **Une conversion** : un nombre, une unité, puis `en`, `in` ou `to` et une autre unité : `5 km en mi`, `100 °F en °C`, `2 h en min`, `1 Go en Mio`. Longueurs, masses, volumes, vitesses, durées, données, températures et surfaces. La pastille donne la réponse, et Entrée la copie avec son unité.
 - **En très gros** : `grand`, puis n'importe quoi : `grand 12*7` affiche 84 en très gros sur l'île, `grand quelle heure est-il` l'heure. Tout autre texte s'affiche tel quel, assez gros pour qu'on le lise de loin : `grand bonjour` affiche « bonjour ». Un clic dessus, Échap ou un clic ailleurs le ferme.
 - **Une app** : son nom tel que le menu Démarrer l'affiche, comme `Discord`, ses quatre premières lettres ou plus, comme `disc`, ou un verbe et son nom, comme `lance spotify`, ou `ouvre les paramètres` pour les Paramètres de Windows. Un accent oublié ne gêne pas, et après un verbe, une faute de frappe non plus.
+- **Un site** : `github.com`, `lemonde.fr/international`, ou une adresse entière qui commence par `https://` ou `http://`. Entrée l'ouvre dans votre navigateur. Une app qui porte ce nom passe d'abord, comme Battle.net, et Tab donne le site.
+- **Un fichier ou un dossier** : son chemin, depuis un lecteur (`C:\Users`), depuis votre dossier (`~\Downloads`) ou depuis une variable (`%APPDATA%`), guillemets compris. La pastille le nomme comme l'Explorateur de fichiers, par exemple `Ouvrir Téléchargements`, et Entrée l'ouvre : un dossier dans l'Explorateur, un fichier dans son app. Un programme, un script ou un raccourci ne se lance jamais : la pastille dit `Afficher`, et Entrée le montre sélectionné dans son dossier.
 - **L'heure ou la date** : `quelle heure est-il` ou `on est quel jour`. La pastille donne la réponse, et Entrée l'affiche dans l'île avec la date.
 - **La batterie** : `batterie`, `autonomie` ou `niveau de batterie`, ou juste leur début, `bat`. La pastille donne le niveau, d'où vient le courant et vos appareils connectés, et Entrée ouvre le panneau des batteries. Voir [Batterie](../battery/).
 - **L'utilisation** : `processeur`, `carte graphique`, `mémoire` ou `ram`, `disque`, `réseau`, ou `utilisation`, `perf` ou `système` pour le processeur et la mémoire. La pastille donne le chiffre, comme `Processeur 12 % · Mémoire 9,8 / 32 Go`, et Entrée ouvre le panneau de l'utilisation et des températures, en direct. Voir [Utilisation et températures](../temperatures/).
@@ -56,11 +58,12 @@ Après Entrée, l'île montre un instant ce qui s'ouvre. Si rien ne peut s'ouvri
 
 ## Confidentialité
 
-Sumi n'envoie rien, sauf la météo une fois que vous l'avez autorisée : la ville part vers Open-Meteo, voir [Météo](../weather/). La liste des apps est lue dans le menu Démarrer et reste en mémoire. Ce que vous tapez n'est jamais enregistré, sauf la dernière ville de la météo, et la ligne est effacée quand la barre se ferme. Votre question ne quitte votre PC que par l'app ou le site que vous avez choisi, après Entrée.
+Sumi n'envoie rien, sauf la météo une fois que vous l'avez autorisée : la ville part vers Open-Meteo, voir [Météo](../weather/). La liste des apps est lue dans le menu Démarrer et reste en mémoire. Un chemin est cherché sur ce PC pendant la frappe, jamais sur un lecteur réseau. Ce que vous tapez n'est jamais enregistré, sauf la dernière ville de la météo, et la ligne est effacée quand la barre se ferme. Votre question ne quitte votre PC que par l'app ou le site que vous avez choisi, après Entrée.
 
 ## Limites
 
-- Une seule chose par ligne : un minuteur, un calcul, une conversion, du très gros texte, une app, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture, les réglages de Sumi ou une question.
+- Une seule chose par ligne : un minuteur, un calcul, une conversion, du très gros texte, une app, un site, un fichier ou un dossier, l'heure, la batterie, l'utilisation, les températures, la météo, l'historique du presse-papiers, la capture, les réglages de Sumi ou une question.
 - Le début d'un mot qui peut encore devenir une question ou un mot de la barre, comme `expl` (« explique ») ou `what`, n'ouvre pas d'app seul. Tapez le nom entier : `explorateur`, `whatsapp`.
+- Un chemin réseau, comme `\\serveur\partage` ou un lecteur réseau, n'est pas cherché. Un site a besoin d'une fin connue, comme `.com` ou `.fr`, ou de `https://` devant : `notes.md` reste une question.
 - Une app installée il y a quelques minutes peut n'apparaître qu'à la prochaine ouverture de la barre.
 - Tant que l'île est masquée en plein écran, le raccourci ne fait rien.

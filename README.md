@@ -44,6 +44,7 @@ Each step ships as its own version. 0.15 is under way. Steps further out don't h
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [x] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands; Sumi updates itself from the island (0.14.0)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, a Settings page by name, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.15)
+- [ ] Websites and paths in the command bar: `github.com` opens in your browser, `~\Downloads` in File Explorer (0.15)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
 - [ ] Images in the clipboard history: paste them anywhere, copy their text or save them ([#146](https://github.com/Rateur/sumi/issues/146))
