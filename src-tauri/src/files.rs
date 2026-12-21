@@ -70,41 +70,58 @@ pub fn watch(app: &AppHandle, on: bool) {
         let Some(stop) = os::Stop::new() else {
             return;
         };
-        let roots: Vec<PathBuf> = os::roots()
-            .into_iter()
-            .filter(|root| root.to_str().is_some_and(clipboard::on_this_pc))
-            .collect();
         let index = Arc::new(Mutex::new(Index::default()));
         *running = Some(Running {
             stop: stop.clone(),
             index: index.clone(),
         });
-        std::thread::spawn(move || run(&roots, &stop, &index));
+        std::thread::spawn(move || run(&stop, &index));
     }
 }
 
 /// Builds the index, then keeps it up as Windows reports changes, until the setting goes off.
-fn run(roots: &[PathBuf], stop: &os::Stop, index: &Mutex<Index>) {
+fn run(stop: &os::Stop, index: &Mutex<Index>) {
     os::background();
+    // Found here, off the island's thread, and kept only on this PC: a folder moved to a server (`\\server\…`) or on a
+    // mapped drive is never read.
+    let roots: Vec<PathBuf> = os::roots()
+        .into_iter()
+        .filter(|root| {
+            root.to_str()
+                .and_then(clipboard::path)
+                .is_some_and(clipboard::on_this_pc)
+        })
+        .collect();
     // Listening starts before the walk, so a change made meanwhile isn't missed.
-    let Some(mut changes) = os::Changes::new(roots, stop) else {
+    let Some(mut changes) = os::Changes::new(&roots, stop) else {
         return;
     };
-    for root in roots {
-        let built = walk(root, room(index));
+    let stopped = || stop.raised();
+    for root in changes.roots() {
+        let built = walk(&root, room(index, None), &stopped);
+        if stopped() {
+            return;
+        }
         if let Ok(mut index) = index.lock() {
             index.merge(built);
         }
     }
     while let Some(heard) = changes.next() {
         match heard {
+            // Walked again first, then swapped in at once, so a search meanwhile still finds what was there.
             os::Heard::Lost(root) => {
+                let built = walk(&root, room(index, Some(&root)), &stopped);
+                if stopped() {
+                    return;
+                }
                 if let Ok(mut index) = index.lock() {
                     index.drop_tree(&root);
-                }
-                let built = walk(&root, room(index));
-                if let Ok(mut index) = index.lock() {
                     index.merge(built);
+                }
+            }
+            os::Heard::Gone(root) => {
+                if let Ok(mut index) = index.lock() {
+                    index.drop_tree(&root);
                 }
             }
             os::Heard::Changed(paths) => {
@@ -113,23 +130,25 @@ fn run(roots: &[PathBuf], stop: &os::Stop, index: &Mutex<Index>) {
                     .filter_map(|path| path.parent().map(Path::to_path_buf))
                     .collect();
                 for dir in dirty {
-                    refresh(index, &dir);
+                    refresh(index, &dir, &stopped);
                 }
             }
         }
     }
 }
 
-/// How many names may still come.
-fn room(index: &Mutex<Index>) -> usize {
-    index
-        .lock()
-        .map_or(0, |index| MOST.saturating_sub(index.count))
+/// How many names may still come, the ones under `replaced` counting as gone.
+fn room(index: &Mutex<Index>, replaced: Option<&Path>) -> usize {
+    index.lock().map_or(0, |index| {
+        let leaving = replaced.map_or(0, |dir| index.under(dir));
+        MOST.saturating_sub(index.count.saturating_sub(leaving))
+    })
 }
 
 /// Lists a folder the index holds again: what's gone goes, with what it held, and a new folder is walked. A change
-/// in a folder the index left out, hidden or `SKIPPED`, is no folder it holds.
-fn refresh(index: &Mutex<Index>, dir: &Path) {
+/// in a folder the index left out, hidden or `SKIPPED`, is no folder it holds. The disk is read before the index is
+/// locked, so a search never waits on it.
+fn refresh(index: &Mutex<Index>, dir: &Path, stopped: &dyn Fn() -> bool) {
     let Some(held) = index
         .lock()
         .ok()
@@ -137,13 +156,18 @@ fn refresh(index: &Mutex<Index>, dir: &Path) {
     else {
         return;
     };
+    let now = list(dir);
     let Ok(mut locked) = index.lock() else {
         return;
     };
-    let Some(now) = list(dir) else {
+    let Some(now) = now else {
         locked.drop_tree(dir);
         return;
     };
+    // The cap holds after the first walk too.
+    if locked.count + now.len() > MOST + held.len() {
+        return;
+    }
     for gone in held
         .iter()
         .filter(|entry| entry.folder && !now.contains(entry))
@@ -159,7 +183,7 @@ fn refresh(index: &Mutex<Index>, dir: &Path) {
     locked.folders.insert(dir.to_path_buf(), now);
     drop(locked);
     for folder in new {
-        let built = walk(&folder, room(index));
+        let built = walk(&folder, room(index, None), stopped);
         if let Ok(mut index) = index.lock() {
             index.merge(built);
         }
@@ -175,6 +199,15 @@ impl Index {
         self.count += built.count;
     }
 
+    /// How many names a folder and everything under it hold.
+    fn under(&self, dir: &Path) -> usize {
+        self.folders
+            .iter()
+            .filter(|(key, _)| key.starts_with(dir))
+            .map(|(_, entries)| entries.len())
+            .sum()
+    }
+
     /// Drops a folder and everything under it.
     fn drop_tree(&mut self, dir: &Path) {
         let mut gone = 0;
@@ -188,32 +221,41 @@ impl Index {
         self.count = self.count.saturating_sub(gone);
     }
 
-    /// The best matches for `words`, files or folders, best first.
+    /// The best matches for `words`, files or folders, best first. Only the best five are kept as it goes, and only
+    /// theirs become paths, so a one-letter search stays quick.
     fn find(&self, words: &[String], folders: bool) -> Vec<PathBuf> {
-        let mut found: Vec<(u8, usize, PathBuf)> = Vec::new();
+        type Hit<'a> = (u8, usize, &'a Path, &'a str);
+        let mut best: Vec<Hit> = Vec::with_capacity(SHOWN + 1);
         let mut folded = String::new();
         for (dir, entries) in &self.folders {
             for entry in entries.iter().filter(|entry| entry.folder == folders) {
                 fold_into(&entry.name, &mut folded);
-                if let Some(rank) = rank(&folded, words) {
-                    found.push((rank, entry.name.len(), dir.join(&*entry.name)));
+                let Some(rank) = rank(&folded, words) else {
+                    continue;
+                };
+                let hit: Hit = (rank, entry.name.len(), dir.as_path(), &entry.name);
+                if best.len() == SHOWN && best.last().is_some_and(|worst| *worst <= hit) {
+                    continue;
                 }
+                let at = best.partition_point(|kept| *kept <= hit);
+                best.insert(at, hit);
+                best.truncate(SHOWN);
             }
         }
-        found.sort_by(|a, b| (a.0, a.1, &a.2).cmp(&(b.0, b.1, &b.2)));
-        found
-            .into_iter()
-            .take(SHOWN)
-            .map(|(_, _, path)| path)
+        best.into_iter()
+            .map(|(_, _, dir, name)| dir.join(name))
             .collect()
     }
 }
 
-/// Walks a folder and what it holds, up to `room` names, skipping what nobody looks for.
-fn walk(root: &Path, room: usize) -> Index {
+/// Walks a folder and what it holds, up to `room` names, skipping what nobody looks for, until `stopped`.
+fn walk(root: &Path, room: usize, stopped: &dyn Fn() -> bool) -> Index {
     let mut index = Index::default();
     let mut todo = vec![root.to_path_buf()];
     while let Some(dir) = todo.pop() {
+        if stopped() {
+            break;
+        }
         let Some(entries) = list(&dir) else {
             continue;
         };
@@ -268,6 +310,10 @@ fn shown(name: &str, attributes: u32) -> bool {
 fn fold_into(text: &str, out: &mut String) {
     out.clear();
     for c in text.chars().flat_map(char::to_lowercase) {
+        // A name written decomposed, as a Mac saves « é », carries its accent as a mark of its own.
+        if ('\u{300}'..='\u{36f}').contains(&c) {
+            continue;
+        }
         out.push(match c {
             'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
             'ç' => 'c',
@@ -364,7 +410,7 @@ mod os {
     use windows_sys::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
     use windows_sys::Win32::System::Threading::{
         CreateEventW, GetCurrentThread, INFINITE, ResetEvent, SetEvent, SetThreadPriority,
-        THREAD_MODE_BACKGROUND_BEGIN, WaitForMultipleObjects,
+        THREAD_MODE_BACKGROUND_BEGIN, WaitForMultipleObjects, WaitForSingleObject,
     };
 
     pub fn attributes(meta: &std::fs::Metadata) -> u32 {
@@ -392,13 +438,13 @@ mod os {
                 text
             };
             if let Some(path) = path.map(PathBuf::from) {
-                // One folder inside another, as Documents moved under OneDrive with Desktop, is walked once.
-                if !roots
-                    .iter()
-                    .any(|root| path.starts_with(root) || root.starts_with(&path))
-                {
-                    roots.push(path);
+                // One folder inside another, as Documents moved under OneDrive with Desktop, is walked once, from
+                // the outer one.
+                if roots.iter().any(|root| path.starts_with(root)) {
+                    continue;
                 }
+                roots.retain(|root| !root.starts_with(&path));
+                roots.push(path);
             }
         }
         roots
@@ -439,6 +485,12 @@ mod os {
             // SAFETY: the event lives as long as this clone.
             unsafe { SetEvent(self.0.0) };
         }
+
+        /// Whether the setting went off, asked without waiting.
+        pub fn raised(&self) -> bool {
+            // SAFETY: the event lives as long as this clone; a zero timeout only reads its state.
+            unsafe { WaitForSingleObject(self.0.0, 0) == WAIT_OBJECT_0 }
+        }
     }
 
     /// What a wait brought.
@@ -447,6 +499,8 @@ mod os {
         Changed(Vec<PathBuf>),
         /// More changed than Windows could tell: this folder must be walked again.
         Lost(PathBuf),
+        /// This folder can't be followed any more, as when it was deleted: what it held goes.
+        Gone(PathBuf),
     }
 
     struct Watched {
@@ -455,6 +509,8 @@ mod os {
         event: HANDLE,
         overlapped: Box<OVERLAPPED>,
         buffer: Box<[u32; 16 * 1024]>,
+        /// Whether a read is in flight, which must end before the buffer and the OVERLAPPED go.
+        pending: bool,
     }
 
     /// One read of changes pending on each root, and the stop.
@@ -499,6 +555,7 @@ mod os {
                     event,
                     overlapped,
                     buffer: Box::new([0; 16 * 1024]),
+                    pending: false,
                 };
                 if one.ask() {
                     watched.push(one);
@@ -508,6 +565,11 @@ mod os {
                 watched,
                 stop: stop.clone(),
             })
+        }
+
+        /// The folders followed: the ones Windows agreed to report on.
+        pub fn roots(&self) -> Vec<PathBuf> {
+            self.watched.iter().map(|one| one.root.clone()).collect()
         }
 
         /// Sleeps until a root changes or the stop is raised: `None` then.
@@ -524,9 +586,11 @@ mod os {
             }
             let one = &mut self.watched[at - 1];
             let mut bytes = 0;
-            // SAFETY: the read on this handle was started with this OVERLAPPED, which stays boxed in place.
+            // SAFETY: the read on this handle was started with this OVERLAPPED, which stays boxed in place. Its event
+            // is set, so it has ended.
             let done =
                 unsafe { GetOverlappedResult(one.handle, &*one.overlapped, &mut bytes, 0) } != 0;
+            one.pending = false;
             // SAFETY: the event is ours and open.
             unsafe { ResetEvent(one.event) };
             let heard = if done && bytes > 0 {
@@ -542,8 +606,10 @@ mod os {
             } else {
                 Heard::Lost(one.root.clone())
             };
+            // A folder Windows won't report on any more, as one deleted, goes alone: the others are still followed.
             if !one.ask() {
-                return None;
+                let gone = self.watched.remove(at - 1);
+                return Some(Heard::Gone(gone.root.clone()));
             }
             Some(heard)
         }
@@ -554,7 +620,7 @@ mod os {
         fn ask(&mut self) -> bool {
             // SAFETY: the buffer and the OVERLAPPED are boxed, so they stay in place until the read ends or is
             // cancelled in Drop; the buffer's size is passed in bytes and it is DWORD-aligned, as Windows asks.
-            unsafe {
+            self.pending = unsafe {
                 ReadDirectoryChangesW(
                     self.handle,
                     self.buffer.as_mut_ptr().cast(),
@@ -565,18 +631,21 @@ mod os {
                     &mut *self.overlapped,
                     None,
                 ) != 0
-            }
+            };
+            self.pending
         }
     }
 
     impl Drop for Watched {
         fn drop(&mut self) {
             let mut bytes = 0;
-            // SAFETY: the pending read is cancelled and waited for before its buffer and OVERLAPPED go, then the
-            // handles are closed once.
+            // SAFETY: a read in flight is cancelled and waited for before its buffer and OVERLAPPED go; one that
+            // never started is never waited for, as nothing would end it. Then the handles are closed once.
             unsafe {
-                CancelIoEx(self.handle, &*self.overlapped);
-                GetOverlappedResult(self.handle, &*self.overlapped, &mut bytes, 1);
+                if self.pending {
+                    CancelIoEx(self.handle, &*self.overlapped);
+                    GetOverlappedResult(self.handle, &*self.overlapped, &mut bytes, 1);
+                }
                 CloseHandle(self.handle);
                 CloseHandle(self.event);
             }
@@ -618,11 +687,16 @@ mod os {
         }
 
         pub fn raise(&self) {}
+
+        pub fn raised(&self) -> bool {
+            true
+        }
     }
 
     pub enum Heard {
         Changed(Vec<PathBuf>),
         Lost(PathBuf),
+        Gone(PathBuf),
     }
 
     pub struct Changes;
@@ -630,6 +704,10 @@ mod os {
     impl Changes {
         pub fn new(_: &[PathBuf], _: &Stop) -> Option<Self> {
             None
+        }
+
+        pub fn roots(&self) -> Vec<PathBuf> {
+            Vec::new()
         }
 
         pub fn next(&mut self) -> Option<Heard> {
@@ -678,6 +756,7 @@ mod tests {
     #[test]
     fn names_fold_as_the_bar_folds_a_line() {
         assert_eq!(folded("Rapport Été.PDF"), "rapport ete.pdf");
+        assert_eq!(folded("e\u{301}te\u{301}.pdf"), "ete.pdf");
         assert_eq!(words("  Ça  va "), vec!["ca", "va"]);
     }
 
@@ -732,7 +811,7 @@ mod tests {
         std::fs::create_dir_all(root.join("old")).ok();
         std::fs::write(root.join("old").join("budget.xlsx"), b"").ok();
         std::fs::write(root.join("notes.txt"), b"").ok();
-        let index = Mutex::new(walk(&root, MOST));
+        let index = Mutex::new(walk(&root, MOST, &|| false));
         let find = |q: &str| {
             index
                 .lock()
@@ -746,12 +825,74 @@ mod tests {
         std::fs::create_dir_all(root.join("new")).ok();
         std::fs::write(root.join("new").join("rapport.pdf"), b"").ok();
         std::fs::write(root.join("todo.md"), b"").ok();
-        refresh(&index, &root);
+        refresh(&index, &root, &|| false);
         assert_eq!(find("budget"), Vec::<PathBuf>::new());
         assert_eq!(find("rapport"), vec![root.join("new").join("rapport.pdf")]);
         assert_eq!(find("todo"), vec![root.join("todo.md")]);
         assert_eq!(index.lock().map(|i| i.count).unwrap_or(0), 4);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_followed_folder_deleted_goes_alone_and_nothing_hangs() {
+        let base = std::env::temp_dir().join(format!("sumi-watch-{}", std::process::id()));
+        let (kept, deleted) = (base.join("kept"), base.join("deleted"));
+        std::fs::create_dir_all(&kept).ok();
+        std::fs::create_dir_all(&deleted).ok();
+        let Some(stop) = os::Stop::new() else {
+            return;
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        let roots = vec![kept.clone(), deleted.clone()];
+        let thread_stop = stop.clone();
+        std::thread::spawn(move || {
+            let Some(mut changes) = os::Changes::new(&roots, &thread_stop) else {
+                return;
+            };
+            let _ = tx.send(changes.roots().len());
+            while let Some(heard) = changes.next() {
+                if let os::Heard::Gone(root) = heard {
+                    let _ = tx.send(usize::from(root.ends_with("deleted")) * 100);
+                }
+            }
+            // Dropping the follower of a folder that went must not wait forever.
+            drop(changes);
+            let _ = tx.send(7);
+        });
+        let wait = std::time::Duration::from_secs(10);
+        assert_eq!(rx.recv_timeout(wait).ok(), Some(2));
+        std::fs::remove_dir_all(&deleted).ok();
+        assert_eq!(rx.recv_timeout(wait).ok(), Some(100));
+        stop.raise();
+        assert_eq!(rx.recv_timeout(wait).ok(), Some(7));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn the_best_five_come_best_first_then_shortest_then_by_folder() {
+        let mut index = Index::default();
+        for (n, dir) in ["C:\\b", "C:\\a", "C:\\c"].iter().enumerate() {
+            let entries = (0..4)
+                .map(|i| Entry {
+                    name: format!("rapport{}{}.pdf", "x".repeat(i), n).into(),
+                    folder: false,
+                })
+                .collect();
+            index.folders.insert(PathBuf::from(dir), entries);
+        }
+        let found = index.find(&words("rapport"), false);
+        assert_eq!(found.len(), SHOWN);
+        assert_eq!(
+            found,
+            vec![
+                PathBuf::from(r"C:\a\rapport1.pdf"),
+                PathBuf::from(r"C:\b\rapport0.pdf"),
+                PathBuf::from(r"C:\c\rapport2.pdf"),
+                PathBuf::from(r"C:\a\rapportx1.pdf"),
+                PathBuf::from(r"C:\b\rapportx0.pdf"),
+            ]
+        );
     }
 
     #[test]
@@ -793,6 +934,7 @@ mod tests {
             ]
         );
         assert_eq!(index.find(&words("proj"), true), vec![sub.clone()]);
+        assert_eq!(index.under(&dir), 4);
         index.drop_tree(&sub);
         assert_eq!(index.count, 3);
         assert_eq!(index.find(&words("2026"), false), Vec::<PathBuf>::new());

@@ -2231,17 +2231,26 @@
       .catch(console.error)
   })
 
-  // `f report` asks Rust's index as it changes, while the setting is on. An answer for a line already changed is
-  // dropped.
-  $effect(() => {
-    const typed = line
+  // `f report` asks Rust's index as it changes, while the setting is on: one search at a time, and the line typed
+  // meanwhile is asked next, so fast typing never queues searches. An answer for a line already changed is dropped.
+  let seeking = false
+  function seek(typed: string) {
     const wanted = fileQuery(typed)
     if (!barOpen || !tauri || !searching || !wanted) return
+    seeking = true
     invoke<Place[]>('files_find', { line: typed, query: wanted.query, folders: wanted.folders })
       .then((places) => {
         if (line === typed) fileHits = { line: typed, places }
       })
       .catch(console.error)
+      .finally(() => {
+        seeking = false
+        if (line !== typed) seek(line)
+      })
+  }
+  $effect(() => {
+    const typed = line
+    if (!seeking) untrack(() => seek(typed))
   })
 
   // Nothing typed outlives the bar. Focus goes back to the window it came from, except when an app or a site is
