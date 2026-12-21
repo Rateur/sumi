@@ -296,8 +296,10 @@
   // rows, which sit beside the temperatures'.
   let load = $state<Load>()
   const metered = $derived(load ? meters(load, lang) : [])
-  // The file or the folder a typed path names, as Rust found it on this PC, for the line it read.
+  // The file or the folder a typed path names, as Rust found it on this PC, for the line it read, or the line it found
+  // nothing for.
   let spot = $state<Place>()
+  let missing = $state<string>()
   // The weather, asked in the bar only. The yes and `here`, the city last found, are kept by Rust across restarts until
   // the tray's forget. `asking` is the bar's consent question, `sky` the peek.
   let consented = false
@@ -434,6 +436,7 @@
     load,
     city: here?.name,
     place: spot,
+    missing,
   })
   // On an empty line, what you're likely to want now, each read again through the rules, so a habit whose app is
   // gone offers nothing.
@@ -2214,7 +2217,9 @@
     if (!barOpen || !tauri || !isPath(typed)) return
     invoke<Place | null>('place_find', { line: typed })
       .then((found) => {
-        if (line === typed) spot = found ?? undefined
+        if (line !== typed) return
+        spot = found ?? undefined
+        missing = found ? undefined : typed
       })
       .catch(console.error)
   })
@@ -2234,6 +2239,7 @@
     history = undefined
     query = ''
     spot = undefined
+    missing = undefined
   }
 
   // The settings window, from the bar or a panel it opened, takes the focus.
@@ -2273,7 +2279,10 @@
   // nothing.
   function run(choice: Choice<Listed>) {
     // Nothing to show: Enter does nothing.
-    const empty = (choice.kind === 'battery' && !opens(battery)) || (choice.kind === 'temperature' && !readable(thermal))
+    const empty =
+      choice.kind === 'none' ||
+      (choice.kind === 'battery' && !opens(battery)) ||
+      (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
     if (!asking && !allowing) learn(choice)
     if (choice.kind === 'weather') return weather(choice)

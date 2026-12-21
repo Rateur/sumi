@@ -103,7 +103,7 @@ The page calls Rust with `invoke()` and listens to its events with `listen()`. E
 | `assistant_open` | page → Rust | `target: Target` (`apps.rs`), `query: String`, returns `bool` | `Target` (`src/lib/intent.ts`), `string` |
 | `open_meteo` | page → Rust | returns `bool` (`apps.rs`): opens https://open-meteo.com | `boolean` |
 | `place_find` | page → Rust | `line: String`, returns `Option<Place>` (`apps.rs`): the file or the folder a typed path names on this PC, never on a network drive | `string`; `Place` (`src/lib/intent.ts`) or `null` |
-| `place_open` | page → Rust | `path: String`, returns `bool`: opens a folder in File Explorer or a file in its app, or shows a program, a script or a shortcut selected | `string`; `boolean` |
+| `place_open` | page → Rust | `path: String`, returns `bool`: opens a folder in File Explorer, or a document, a picture, music, a video or an archive in its app, and shows any other file selected | `string`; `boolean` |
 | `site_open` | page → Rust | `url: String`, returns `bool`: opens an http or https link in the browser | `string`; `boolean` |
 | `bar_shortcut` | page → Rust | returns `Option<String>` (`bar.rs`) | `string` or `null` |
 | `bar_focus` | page → Rust | `open: bool` | `boolean` |

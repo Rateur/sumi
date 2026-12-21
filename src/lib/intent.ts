@@ -53,6 +53,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'site'; url: string }
   // A file or a folder typed as a path, once Rust has found it on this PC: « Ouvrir Téléchargements ».
   | { kind: 'path'; place: Place }
+  // A path Rust hasn't found yet, or not at all: Enter does nothing, so a path never goes to an assistant by itself.
+  | { kind: 'none' }
   // The answer is the label itself: 'Il est 11:27' or 'Jeudi 19 novembre'.
   | { kind: 'clock'; what: 'time' | 'date' }
   // The answer is the label too: « 47 % · sur secteur ».
@@ -80,12 +82,11 @@ export interface Place {
   /** The line Rust read, as typed. */
   line: string
   path: string
-  /** File Explorer's name for a folder, « Téléchargements », or the file's own name. */
+  /** File Explorer's name for one of your own folders or a drive, « Téléchargements », else its own name. */
   name: string
   folder: boolean
-  /** A file that could run code, as an `.exe`, a script or a shortcut: Enter only shows it in File Explorer. */
-  runs?: boolean
-  icon?: { side: number; rgba: string } | null
+  /** A file Enter only shows in File Explorer: anything but a document, a picture, music, a video or an archive. */
+  shows?: boolean
 }
 
 export interface Options<A extends App> {
@@ -109,6 +110,8 @@ export interface Options<A extends App> {
   city?: string
   /** The file or the folder the line names, once Rust has found it: see `isPath`. */
   place?: Place
+  /** The line whose path Rust found nowhere on this PC. */
+  missing?: string
 }
 
 /**
@@ -129,6 +132,7 @@ const WORDS = {
   fr: {
     open: 'Ouvrir',
     show: 'Afficher',
+    nowhere: 'Introuvable sur ce PC',
     ask: 'Demander à',
     web: 'navigateur',
     search: 'Rechercher',
@@ -148,6 +152,7 @@ const WORDS = {
   en: {
     open: 'Open',
     show: 'Show',
+    nowhere: 'Not on this PC',
     ask: 'Ask',
     web: 'browser',
     search: 'Search',
@@ -1216,7 +1221,9 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
     }
     const spot = options.place
     if (spot?.line === line)
-      return [{ kind: 'path', place: spot, label: `${WORDS[lang][spot.runs ? 'show' : 'open']} ${spot.name}` }, typed]
+      return [{ kind: 'path', place: spot, label: `${WORDS[lang][spot.shows ? 'show' : 'open']} ${spot.name}` }, typed]
+    // Until Rust answers, the chip waits; then it says the path isn't here. Tab still reaches the assistants.
+    if (isPath(typed)) return [{ kind: 'none', label: options.missing === line ? WORDS[lang].nowhere : '…' }, typed]
     const action = timers.length ? timerAction<A>(typed, timers, now, lang) : undefined
     if (action) return [action, typed]
     // A sum or a conversion, read whole, before a timer: '5 min en s' converts.

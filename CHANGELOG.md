@@ -6,7 +6,7 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ### Added
 
-- **Websites and paths in the command bar.** Type `github.com` or a whole `https://` address and Enter opens it in your browser. Type a path, such as `C:\Users`, `~\Downloads` or `%APPDATA%`, and the chip names it as File Explorer does: Enter opens a folder in File Explorer and a file in its app. A program, a script or a shortcut never runs: the chip says Show, and Enter shows it in its folder.
+- **Websites and paths in the command bar.** Type `github.com` or a whole `https://` address and Enter opens it in your browser. Type a path, such as `C:\Users`, `~\Downloads` or `%APPDATA%`, and the chip names it as File Explorer does: Enter opens a folder in File Explorer, and a document, a picture, music, a video or an archive in its app. Any other file, such as a program or a script, never runs: the chip says Show, and Enter shows it in its folder.
 
 ### Changed
 

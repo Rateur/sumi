@@ -253,10 +253,12 @@ describe('choices', () => {
     const place = { line: '~\\Downloads', path: 'C:\\Users\\x\\Downloads', name: 'Téléchargements', folder: true }
     expect(top('~\\Downloads', { ...fr, place })).toMatchObject({ kind: 'path', label: 'Ouvrir Téléchargements' })
     // A file that could run code is only shown, and the chip says so.
-    const exe = { line: 'C:\\x\\setup.exe', path: 'C:\\x\\setup.exe', name: 'setup.exe', folder: false, runs: true }
+    const exe = { line: 'C:\\x\\setup.exe', path: 'C:\\x\\setup.exe', name: 'setup.exe', folder: false, shows: true }
     expect(top(exe.line, { ...en, place: exe })).toMatchObject({ kind: 'path', label: 'Show setup.exe' })
-    // Rust's answer for an earlier line is no answer for this one.
-    expect(top('~\\Download', { ...fr, place }).kind).toBe('ask')
+    // Rust's answer for an earlier line is no answer for this one: the chip waits, and Enter does nothing.
+    expect(top('~\\Download', { ...fr, place })).toMatchObject({ kind: 'none', label: '…' })
+    expect(top('~\\Download', { ...fr, missing: '~\\Download' })).toMatchObject({ kind: 'none', label: 'Introuvable sur ce PC' })
+    expect(labels('C:\\nope', en)[1]).toBe('Claude · browser')
     expect(['C:\\', 'c:/Users', '~', '~/Downloads', '"C:\\Program Files"', '%APPDATA%\\Code'].every(isPath)).toBe(true)
     expect(['\\\\server\\share', 'C:', '~bob', 'temp%', 'downloads'].some(isPath)).toBe(false)
   })
