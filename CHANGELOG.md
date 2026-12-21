@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-21
+
+The command bar opens websites, folders, files and Windows' Settings pages, and finds your files by name.
+
 ### Added
 
 - **Websites and paths in the command bar.** Type `github.com` or a whole `https://` address and Enter opens it in your browser. Type a path, such as `C:\Users`, `~\Downloads` or `%APPDATA%`, and the chip names it as File Explorer does: Enter opens a folder in File Explorer, and a document, a picture, music, a video or an archive in its app. Any other file, such as a program or a script, never runs: the chip says Show, and Enter shows it in its folder.
@@ -421,7 +425,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/Rateur/sumi/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Rateur/sumi/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Rateur/sumi/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Rateur/sumi/compare/v0.11.0...v0.12.0
