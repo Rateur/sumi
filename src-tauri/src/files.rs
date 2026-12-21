@@ -13,7 +13,8 @@ use tauri::{AppHandle, Manager};
 use crate::apps::{self, Place};
 use crate::clipboard;
 
-/// Past this many names the index stops growing, so a folder of millions can't take the memory: about 30 MB.
+/// Past this many names the index stops growing, so a folder of millions can't take the memory: about 50 MB, at
+/// about 100 bytes a name.
 const MOST: usize = 500_000;
 /// How many matches the bar gets: the chip's and four a Tab away.
 const SHOWN: usize = 5;
@@ -213,31 +214,27 @@ impl Index {
 
     /// Drops folders and everything under them, in one pass over the index.
     fn drop_trees(&mut self, dirs: &HashSet<PathBuf>) {
-        if dirs.is_empty() {
-            return;
+        for dir in dirs {
+            self.drop_tree(dir);
         }
-        let mut gone = 0;
-        self.folders.retain(|key, entries| {
-            let keep = !key.ancestors().any(|up| dirs.contains(up));
-            if !keep {
-                gone += entries.len();
-            }
-            keep
-        });
-        self.count = self.count.saturating_sub(gone);
     }
 
-    /// Drops a folder and everything under it.
+    /// Drops a folder and everything under it, followed through what each folder holds: the cost is the tree's, not
+    /// the whole index's.
     fn drop_tree(&mut self, dir: &Path) {
-        let mut gone = 0;
-        self.folders.retain(|key, entries| {
-            let keep = !key.starts_with(dir);
-            if !keep {
-                gone += entries.len();
-            }
-            keep
-        });
-        self.count = self.count.saturating_sub(gone);
+        let mut todo = vec![dir.to_path_buf()];
+        while let Some(folder) = todo.pop() {
+            let Some(entries) = self.folders.remove(&folder) else {
+                continue;
+            };
+            self.count = self.count.saturating_sub(entries.len());
+            todo.extend(
+                entries
+                    .iter()
+                    .filter(|entry| entry.folder)
+                    .map(|entry| folder.join(&*entry.name)),
+            );
+        }
     }
 
     /// The best matches for `words`, files or folders, best first. Only the best five are kept as it goes, and only

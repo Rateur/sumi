@@ -443,6 +443,10 @@ fn expand(line: &str, home: Option<&str>, var: impl Fn(&str) -> Option<String>) 
 pub async fn place_open(window: WebviewWindow, path: String, reveal: bool) -> bool {
     let checked = path.clone();
     let opening = tauri::async_runtime::spawn_blocking(move || {
+        // A file's hidden stream (`a.txt:b`) is no place, as for a typed path.
+        if checked.get(2..).is_some_and(|rest| rest.contains(':')) {
+            return None;
+        }
         let path = clipboard::path(&checked).filter(|path| clipboard::on_this_pc(path))?;
         Some(!reveal && (std::path::Path::new(path).is_dir() || opens(path)))
     })

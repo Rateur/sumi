@@ -142,6 +142,7 @@ const WORDS = {
     show: 'Afficher',
     nowhere: 'Introuvable sur ce PC',
     network: 'Chemin réseau, non cherché',
+    alone: 'Tapez le chemin seul',
     files: 'Activer la recherche de fichiers',
     noFile: (q: string) => `Aucun fichier « ${q} »`,
     windows: 'Paramètres',
@@ -167,6 +168,7 @@ const WORDS = {
     show: 'Show',
     nowhere: 'Not on this PC',
     network: 'Network path, not looked up',
+    alone: 'Type the path alone',
     files: 'Turn on file search',
     noFile: (q: string) => `No file "${q}"`,
     windows: 'Settings',
@@ -1168,6 +1170,8 @@ function capitals<A extends App>(index: Index<A>, w: string): A | undefined {
 // (`\\server\share`) isn't one: looking it up would reach another machine while you type.
 const PATH = /^"?(?:[a-z]:[\\/]|~(?:[\\/]|"?$)|%[\w()]+%(?:[\\/]|"?$))/i
 
+const NETWORK = /^"?(?:\\\\|\/\/)(?![?.][\\/])[^\\/]/
+
 /** Whether a line is a path Rust should look for: `C:\…`, `~\Downloads` or `%APPDATA%`. */
 export const isPath = (line: string) => PATH.test(line.trim())
 
@@ -1309,7 +1313,7 @@ const PAGES: readonly Page[] = [
     only: ['verrouillage'],
   },
   // « démarrer » and "start" alone are verbs: « démarrer paramètres » opens Windows' Settings app.
-  { id: 'start', name: { fr: 'Démarrer', en: 'Start' }, words: ['menu demarrer', 'start menu'] },
+  { id: 'start', name: { fr: 'Démarrer', en: 'Start' }, words: ['menu demarrer', 'start menu'], only: ['demarrer', 'start'] },
   { id: 'taskbar', name: { fr: 'Barre des tâches', en: 'Taskbar' }, words: ['barre des taches', 'taskbar', 'task bar'] },
   { id: 'mouse', name: { fr: 'Souris', en: 'Mouse' }, words: ['souris', 'mouse', 'pointeur', 'curseur', 'pointer'] },
   { id: 'touchpad', name: { fr: 'Pavé tactile', en: 'Touchpad' }, words: ['pave tactile', 'touchpad', 'trackpad'] },
@@ -1418,6 +1422,10 @@ const PAGE_VERB = `(?:(?:m |me )?(?:${OPENS_PAGE})(?: moi)?|open(?: up)?|launch|
 const PAGE_LEAD = '(parametres?|reglages?|settings?|options?)(?: (?:de la|de l|du|des|de|d|pour|for|of|the))? '
 const PAGE_TAIL = ' (?:settings?|parametres?|reglages?|options?)'
 const PAGE_LINE = new RegExp(`^(${PAGE_VERB})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+// The same without the verb's determiner, for a page whose word holds one: "open your info".
+const PAGE_LINE_WHOLE = new RegExp(`^(${PAGE_VERB.replace(/\(\?: \(\?:[^)]*\)\)\? $/, ' ')})?(?:${PAGE_LEAD})?(.+?)(${PAGE_TAIL})?$`)
+// « démarrer » and "start" before « paramètres » / "settings" alone are a verb: the Settings app opens.
+const VERBS = new Set(['demarrer', 'start'])
 
 /** A line or a page's word as they are compared: `'` and `-` as spaces, « et » and "&" as "and". */
 const pageWords = (text: string) =>
@@ -1433,13 +1441,15 @@ const pageWords = (text: string) =>
  */
 export function pageOf(text: string): { page: Page; word: string; verb: boolean } | undefined {
   const line = pageWords(text)
-  const match = PAGE_LINE.exec(line)
-  if (!match) return
-  const [, verb, lead, word, tail] = match
-  const asked = !!(lead || tail)
-  const is = (list?: string[]) => !!list?.some((w) => pageWords(w) === word)
-  const page = PAGES.find((page) => is(page.words) || (asked && is(page.only)))
-  return page && { page, word, verb: !!verb && !asked }
+  for (const rule of [PAGE_LINE, PAGE_LINE_WHOLE]) {
+    const match = rule.exec(line)
+    if (!match) continue
+    const [, verb, lead, word, tail] = match
+    const asked = !!(lead || tail) && !(VERBS.has(word) && !lead && !verb)
+    const is = (list?: string[]) => !!list?.some((w) => pageWords(w) === word)
+    const page = PAGES.find((page) => is(page.words) || (asked && is(page.only)))
+    if (page) return { page, word, verb: !!verb && !asked }
+  }
 }
 
 /**
@@ -1511,8 +1521,9 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       after.push(site)
       return [open(app), typed]
     }
-    // A network path is never looked up, and never goes to an assistant by itself.
-    if (/^"?\\\\[^\\]/.test(typed)) return [{ kind: 'none', label: WORDS[lang].network }, typed]
+    // A network path, `\\server` or `//server`, is never looked up, and never goes to an assistant by itself. A
+    // device path, `\\?\` or `\\.\`, is no network path.
+    if (NETWORK.test(typed)) return [{ kind: 'none', label: WORDS[lang].network }, typed]
     const spot = options.place
     if (spot?.line === line) return [spotted(spot), typed]
     // Until Rust answers, the chip waits; then it says the path isn't here. Tab still reaches the assistants.
@@ -1634,7 +1645,12 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       if (said) return [settle(said.page), typed]
       // Named as typed. 'lance un minuteur' is no missing app, just a question.
       const [from, to] = verb.indices![3]!
-      const none = WORDS[lang].none(typed.slice(read.at[from], read.at[to - 1] + 1))
+      const object = typed.slice(read.at[from], read.at[to - 1] + 1)
+      // A site after a verb opens; a path after one is typed alone, so it's looked up and never sent to an assistant.
+      const url = siteOf(object)
+      if (url) return [{ kind: 'site', url, label: `${WORDS[lang].open} ${hostOf(url)}` }, typed]
+      if (isPath(object) || NETWORK.test(object)) return [{ kind: 'none', label: WORDS[lang].alone }, typed]
+      const none = WORDS[lang].none(object)
       if (verb[1] && !KEYWORDS.has(verb[3].split(' ')[0])) return [ask(order[0], typed, claudeApp, lang, none), typed]
     }
     if (said) return [settle(said.page), typed]
@@ -1659,13 +1675,15 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   })
 }
 
+// A Store app's id: its package family, `Name_publisherid`, then `!` and its own name. It has no folder to show.
+const STORE = /^[\w.-]+_[a-z0-9]{13}!/i
+
 /**
  * What the chip says while Ctrl is held, where Ctrl+Enter does something else: an app's or a path's file, shown in its
  * folder. Elsewhere Ctrl+Enter does what Enter does.
  */
 export function located<A extends App & { id?: string }>(choice: Choice<A>, lang: Lang): string | undefined {
-  // A Store app's id holds a `!` (`Microsoft.WindowsCalculator_8wekyb3d8bbwe!App`): it has no folder to show.
-  if (choice.kind === 'app' && !choice.app.id?.includes('!')) return `${WORDS[lang].folder} · ${choice.app.name}`
+  if (choice.kind === 'app' && !STORE.test(choice.app.id ?? '')) return `${WORDS[lang].folder} · ${choice.app.name}`
   if (choice.kind === 'path') return `${WORDS[lang].folder} · ${choice.place.name}`
 }
 
