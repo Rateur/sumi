@@ -12,7 +12,9 @@ use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::{apps, bar, clipboard, habits, island, power, startup, thermal, updates, weather};
+use crate::{
+    apps, bar, clipboard, files, habits, island, power, startup, thermal, updates, weather,
+};
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
 const FILE: &str = "settings.json";
@@ -126,6 +128,9 @@ pub struct Settings {
     /// Whether Sumi asks GitHub for a newer version at launch and as the settings open, once a day at most
     /// (updates.rs). On from the start.
     pub updates: bool,
+    /// Whether the command bar finds files and folders by name, from an index held in memory (files.rs). Off from
+    /// the start.
+    pub files: bool,
 }
 
 impl Default for Settings {
@@ -143,6 +148,7 @@ impl Default for Settings {
             unshared: false,
             habits: true,
             updates: true,
+            files: false,
         }
     }
 }
@@ -291,6 +297,7 @@ pub fn settings_set(app: AppHandle, settings: Settings) -> View {
         let _ = settings.save(&dir);
     }
     thermal::watch(&app, settings.heat);
+    files::watch(&app, settings.files);
     if kept.habits && !settings.habits {
         habits::forget(&app);
     }
@@ -405,7 +412,7 @@ pub fn open(app: &AppHandle, page: Option<&str>) -> bool {
 mod tests {
     use super::*;
 
-    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true,"updates":true}"#;
+    const DEFAULTS: &str = r#"{"language":"system","tuck":{"music":"stays","timer":"tucks","time":"tucks"},"shortcuts":{"bar":null,"clipboard":null,"capture":null,"actions":null},"colour":"hex","chime":true,"low":20,"heat":true,"hot":null,"screen":null,"unshared":false,"habits":true,"updates":true,"files":false}"#;
 
     fn folder(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("sumi-settings-{name}-{}", std::process::id()));
@@ -425,7 +432,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_window_wrote() {
-        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false,"updates":false}"#;
+        let text = r#"{"language":"fr","tuck":{"music":"tucks","timer":"stays","time":"stays"},"shortcuts":{"bar":"Ctrl+Alt+K","clipboard":null,"capture":"Win+Shift+X","actions":null},"colour":"hsl","chime":false,"low":10,"heat":false,"hot":80,"screen":"\\\\?\\DISPLAY#DEL41A8#5&1&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}","unshared":true,"habits":false,"updates":false,"files":true}"#;
         let settings = Settings::parse(text.as_bytes());
         assert_eq!(settings.language, Language::Fr);
         assert_eq!(settings.tuck.music, Rest::Tucks);
@@ -445,6 +452,7 @@ mod tests {
         assert!(settings.unshared);
         assert!(!settings.habits);
         assert!(!settings.updates);
+        assert!(settings.files);
         assert_eq!(serde_json::to_string(&settings).ok().as_deref(), Some(text));
     }
 

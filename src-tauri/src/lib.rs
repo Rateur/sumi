@@ -23,6 +23,7 @@ mod bar;
 mod capture;
 mod clipboard;
 mod fastpair;
+mod files;
 mod fullscreen;
 mod habits;
 mod island;
@@ -76,6 +77,7 @@ pub fn run() {
         .manage(apps::Apps::default())
         .manage(bar::Bar::default())
         .manage(clipboard::Clipboard::default())
+        .manage(files::Files::default())
         .manage(capture::Capture::default())
         .manage(volume::Volume::default())
         .manage(thermal::Thermal::default())
@@ -98,6 +100,7 @@ pub fn run() {
             apps::site_open,
             apps::app_reveal,
             apps::settings_page,
+            files::files_find,
             bar::bar_shortcut,
             bar::bar_focus,
             capture::capture_start,
@@ -196,6 +199,7 @@ pub fn run() {
             apps::watch(app.handle());
             clipboard::watch(app.handle());
             thermal::watch(app.handle(), settings::get(app.handle()).heat);
+            files::watch(app.handle(), settings::get(app.handle()).files);
             Ok(())
         })
         .run(tauri::generate_context!())

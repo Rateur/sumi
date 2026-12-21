@@ -46,7 +46,7 @@
     if (choice.kind === 'weather') return { glyph: 'cloud' }
     if (choice.kind === 'site') return { drawing: GLYPHS.link }
     if (choice.kind === 'path') return { drawing: choice.place.folder ? GLYPHS.path : FILE }
-    if (choice.kind === 'none') return { drawing: GLYPHS.path }
+    if (choice.kind === 'none' || choice.kind === 'files') return { drawing: GLYPHS.path }
     if (choice.kind === 'clipboard') return { drawing: GLYPHS.clip }
     if (choice.kind === 'capture') return { drawing: CAPTURE_GLYPHS.loupe }
     if (choice.kind === 'settings' || choice.kind === 'page') return { drawing: SLIDERS }

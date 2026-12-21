@@ -29,8 +29,9 @@ export const LOWS = [10, 15, LOW] as const
  * `chime` is whether a timer that ends chimes, and `low` the battery level the low peek fires at. `heat` is whether a
  * part running hot peeks, and `hot` the temperature it peeks at, one of `HOTS` in thermal.ts, or `null` for each
  * part's own. `screen` is Windows' path for the screen the island sits on, or `null` to follow the main screen,
- * `unshared` whether the island keeps out of screen shares, `habits` whether the command bar learns from use, and
- * `updates` whether Sumi asks GitHub for a newer version once a day.
+ * `unshared` whether the island keeps out of screen shares, `habits` whether the command bar learns from use,
+ * `updates` whether Sumi asks GitHub for a newer version once a day, and `files` whether the command bar finds files
+ * and folders by name, from an index Rust holds in memory.
  */
 export interface Settings {
   language: Language
@@ -45,6 +46,7 @@ export interface Settings {
   unshared: boolean
   habits: boolean
   updates: boolean
+  files: boolean
 }
 
 export const DEFAULTS: Settings = {
@@ -60,6 +62,7 @@ export const DEFAULTS: Settings = {
   unshared: false,
   habits: true,
   updates: true,
+  files: false,
 }
 
 /**

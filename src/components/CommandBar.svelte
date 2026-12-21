@@ -41,6 +41,16 @@
   // Tab and Shift+Tab turn through the alternatives; typing starts over from the top guess.
   let pick = $state(0)
   const choice = $derived(choices.length ? choices[pick % choices.length] : undefined)
+  // A chip that waited for Rust, a path or a file search, starts over from its answer: a Tab pressed meanwhile turned
+  // through the wait's own alternatives, not the answer's.
+  let waiting = false
+  $effect(() => {
+    const now = choices[0]?.kind === 'none' && choices[0].label === '…'
+    untrack(() => {
+      if (waiting && !now) pick = 0
+      waiting = now
+    })
+  })
   // While Ctrl is held, the chip says what Ctrl+Enter does, where it does something else than Enter.
   let ctrl = $state(false)
   const where = $derived(choice && ctrl ? located(choice, lang) : undefined)

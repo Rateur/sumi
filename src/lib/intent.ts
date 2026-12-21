@@ -55,6 +55,8 @@ export type Choice<A extends App = App> = { label: string } & (
   | { kind: 'path'; place: Place }
   // A path Rust hasn't found yet, or not at all: Enter does nothing, so a path never goes to an assistant by itself.
   | { kind: 'none' }
+  // `f report` while the settings' file search is off: Enter opens the settings on the command bar's page.
+  | { kind: 'files' }
   // One of Windows' Settings pages, by its name in Rust's table: « Paramètres · Son ».
   | { kind: 'page'; page: string }
   // The answer is the label itself: 'Il est 11:27' or 'Jeudi 19 novembre'.
@@ -114,6 +116,10 @@ export interface Options<A extends App> {
   place?: Place
   /** The line whose path Rust found nowhere on this PC. */
   missing?: string
+  /** Whether the settings' file search is on. */
+  files?: boolean
+  /** The files or the folders Rust's index matched for a line: see `fileQuery`. */
+  found?: { line: string; places: readonly Place[] }
 }
 
 /**
@@ -135,6 +141,8 @@ const WORDS = {
     open: 'Ouvrir',
     show: 'Afficher',
     nowhere: 'Introuvable sur ce PC',
+    files: 'Activer la recherche de fichiers',
+    noFile: (q: string) => `Aucun fichier « ${q} »`,
     windows: 'Paramètres',
     folder: 'Dossier',
     ask: 'Demander à',
@@ -157,6 +165,8 @@ const WORDS = {
     open: 'Open',
     show: 'Show',
     nowhere: 'Not on this PC',
+    files: 'Turn on file search',
+    noFile: (q: string) => `No file "${q}"`,
     windows: 'Settings',
     folder: 'Folder',
     ask: 'Ask',
@@ -1178,6 +1188,19 @@ export function siteOf(line: string): string | undefined {
   if (SITE.test(typed)) return `https://${typed}`
 }
 
+// `f rapport`, `fichier rapport`, `file report` for files; `dossier Projets`, `folder Projects` for folders. `f` is
+// the search's own; the words are also the start of questions (« dossier médical »), so they search only while the
+// setting is on, and a line nothing matches reads as usual.
+const FILES = /^(f|fichiers?|files?|dossiers?|folders?) +(\S.*)$/i
+
+/** What a line asks the file search for, if it does: the words, whether it wants folders, and whether it's `f`. */
+export function fileQuery(line: string): { query: string; folders: boolean; own: boolean } | undefined {
+  const match = FILES.exec(line.trim())
+  if (!match) return
+  const word = match[1].toLowerCase()
+  return { query: match[2].trim(), folders: word.startsWith('d') || word.startsWith('fo'), own: word === 'f' }
+}
+
 /** The host a page's address shows on the chip: `github.com`. */
 export const hostOf = (url: string) => url.replace(/^https?:\/\//i, '').replace(/[/?#].*$/, '')
 
@@ -1419,6 +1442,11 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
   const tied: A[] = []
   // What else the line names, right after the top guess.
   const after: Choice<A>[] = []
+  const spotted = (place: Place): Choice<A> => ({
+    kind: 'path',
+    place,
+    label: `${WORDS[lang][place.shows ? 'show' : 'open']} ${place.name}`,
+  })
 
   // The top guess, and the question the alternatives pass on: a named assistant's own, or the whole line.
   const [top, question] = ((): [Choice<A>, string] => {
@@ -1435,6 +1463,18 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
             : big[1]
       return [{ kind: 'large', text, label: WORDS[lang].large(text) }, big[1]]
     }
+    // A file or a folder by its name, after a keyword, unless an app is called so, as « File Explorer ».
+    const wanted = fileQuery(typed)
+    if (wanted && !exactly(index, whole.text)) {
+      const found = options.found?.line === line ? options.found.places : undefined
+      if (wanted.own && !options.files) return [{ kind: 'files', label: WORDS[lang].files }, typed]
+      if (options.files && !found) return [{ kind: 'none', label: '…' }, typed]
+      if (found?.length) {
+        after.push(...found.slice(1).map(spotted))
+        return [spotted(found[0]), typed]
+      }
+      if (wanted.own) return [{ kind: 'none', label: WORDS[lang].noFile(wanted.query) }, typed]
+    }
     // A web address or a path is read as typed, before anything else. An app called so still opens, as Battle.net:
     // its site is a Tab away.
     const url = siteOf(typed)
@@ -1446,8 +1486,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       return [open(app), typed]
     }
     const spot = options.place
-    if (spot?.line === line)
-      return [{ kind: 'path', place: spot, label: `${WORDS[lang][spot.shows ? 'show' : 'open']} ${spot.name}` }, typed]
+    if (spot?.line === line) return [spotted(spot), typed]
     // Until Rust answers, the chip waits; then it says the path isn't here. Tab still reaches the assistants.
     if (isPath(typed)) return [{ kind: 'none', label: options.missing === line ? WORDS[lang].nowhere : '…' }, typed]
     const action = timers.length ? timerAction<A>(typed, timers, now, lang) : undefined
