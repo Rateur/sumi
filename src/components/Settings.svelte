@@ -7,16 +7,15 @@
   import { prefersReducedMotion } from 'svelte/motion'
   import { fly, scale } from 'svelte/transition'
   import logo from '../assets/logo.svg'
-  import { UPDATE } from './Mark.svelte'
   import { ACTION_WORDS } from '../lib/actions'
   import { CLIPBOARD_WORDS, FORMATS, GLYPHS as ITEMS, formatted } from '../lib/clipboard'
   import { Ink, clip, corner, paces, type Box } from '../lib/ink'
   import { percent } from '../lib/power'
-  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, langFor, type Chosen, type Settings, type View, type Which } from '../lib/settings'
+  import { CHOSEN, DEFAULTS, LOWS, SHORTCUTS, SLIDERS, langFor, type Chosen, type Settings, type View, type Which } from '../lib/settings'
   import { HOTS, degrees } from '../lib/thermal'
   import { ACTIONS, CAPTURE, GLYPHS, NEWS, WORDS, recorded, screenCard, screenMap, screenName, type Page } from '../lib/settings.window'
   import { DRAWINGS, chip, sky } from '../lib/weather'
-  import { WORDS as WELCOME, keysOf, updateLine } from '../lib/welcome'
+  import { WORDS as WELCOME, keysOf } from '../lib/welcome'
 
   // The settings window: the island, opened. A pill of pages on top, under it the island showing what the page
   // changes, then the page's settings on black panels. Each change goes to Rust at once (settings.rs), which keeps it,
@@ -836,16 +835,14 @@
                   </div>
                 {:else if page === 'news'}
                   {#key told}
-                    {#if told === 'habits'}
-                      <!-- The empty bar, and what it offers at this hour on its chip. -->
+                    {#if told === 'sites' || told === 'pages' || told === 'folder' || told === 'files'}
+                      <!-- A line typed in the bar, and what Enter does with it on its chip. -->
+                      {@const typed = { sites: 'site', pages: 'page', folder: 'app', files: 'file' } as const}
+                      {@const chip = { sites: 'site', pages: 'page', folder: 'folder', files: 'file' } as const}
+                      {@const mark = { sites: ITEMS.link, pages: SLIDERS, folder: ITEMS.path, files: ITEMS.path }}
                       <div class="bar pc" out:scale={LEAVE}>
-                        {@render glyph(GLYPHS.command[0], 16, 16)}<span>{words.bar}</span>
-                        <span class="sum">{words.news.offer} ↵</span>
-                      </div>
-                    {:else if told === 'updates'}
-                      <!-- The line the island says once a newer Sumi is out. -->
-                      <div class="bar pc" out:scale={LEAVE}>
-                        {@render glyph(UPDATE, 16, 16)}<span>{updateLine('0.15', lang)}</span>
+                        {@render glyph(mark[told], 16, 16)}<span>{words.news.sample[typed[told]]}</span>
+                        <span class="sum">{words.news.chips[chip[told]]} ↵</span>
                       </div>
                     {:else}
                       <div class="bar pc" out:scale={LEAVE}>
