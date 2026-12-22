@@ -5,6 +5,7 @@ import {
   findApp,
   fileQuery,
   formatDuration,
+  hostOf,
   isPath,
   keyOf,
   located,
@@ -346,6 +347,22 @@ describe('choices', () => {
     expect(top('ouvre lemonde.fr')).toMatchObject({ kind: 'site', url: 'https://lemonde.fr' })
     expect(top('open C:\\Users', en)).toMatchObject({ kind: 'none', label: 'Type the path alone' })
     expect(top('ouvre \\\\serveur\\partage')).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
+    for (const line of ['ouvre le dossier C:\\Users\\moi', 'ouvre-moi un dossier ~\\Downloads', 'lance le fichier "C:\\a b\\c.pdf"'])
+      expect(top(line), line).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
+    for (const line of ['dossier C:\\Users\\moi', 'affichez le dossier D:\\Photos', 'ouvre D:\\Photos', 's’il te plaît ouvre L:\\x'])
+      expect(top(line), line).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
+    for (const line of ['open the folder C:\\Users', 'open file %APPDATA%\\x', "open 'C:\\Users\\me'", 'show me D:\\Private', 'open ~'])
+      expect(top(line, en), line).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    for (const line of ['open file:///C:/Users/me', 'file:///C:/Users/me', 'folder C:\\Users\\me', 'open folder:C:\\Users', 'can you open D:\\a'])
+      expect(top(line, en), line).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    // A question about a path is still a question.
+    for (const line of ['montre-moi comment vider %TEMP%', 'ouvre un terminal dans C:\\dev', 'montre-moi comment taper ~ au clavier'])
+      expect(top(line), line).toMatchObject({ kind: 'ask' })
+    for (const line of ['show me how to delete C:\\Windows.old', 'run a virus scan on C:\\', 'show me ~ 10 pasta recipes'])
+      expect(top(line, en), line).toMatchObject({ kind: 'ask' })
+    // The chip names the site a browser would open, not the one the address claims.
+    for (const url of ['https://evil.example\\@bank.com/a', 'www.bank.com@evil.example', 'https://bank.com:x@evil.example?b'])
+      expect(hostOf(url), url).toBe('evil.example')
     // A network path with slashes is one too; a device path is not.
     expect(top('//srv/share/a', en)).toMatchObject({ kind: 'none', label: 'Network path, not looked up' })
     expect(top('\\\\?\\C:\\Windows', en).kind).not.toBe('none')

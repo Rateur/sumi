@@ -27,7 +27,8 @@
         "minimizable": false,
         "focus": false,
         "focusable": false,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "generalAutofillEnabled": false
       },
       {
         "label": "settings",
@@ -43,7 +44,8 @@
         "decorations": false,
         "shadow": true,
         "transparent": true,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "generalAutofillEnabled": false
       }
     ],
     "security": {

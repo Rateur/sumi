@@ -167,6 +167,9 @@ pub fn run() {
             let window = app
                 .get_webview_window("island")
                 .ok_or("the island window is missing from tauri.conf.json")?;
+            // Up to 0.15.0, WebView2 kept each line typed in the bar for its autofill, off since in tauri.conf.json.
+            // What it kept goes: the pages store nothing else there.
+            let _ = window.clear_all_browsing_data();
             let screens = island::screens();
             if let Some(screen) =
                 island::pick(&screens, settings::get(app.handle()).screen.as_deref())
@@ -227,6 +230,18 @@ fn already_running(name: &str) -> bool {
 #[cfg(all(test, windows))]
 mod tests {
     use super::already_running;
+
+    /// WebView2 keeps what is typed, in clear on the disk, in any window that doesn't say no.
+    #[test]
+    fn no_window_keeps_what_is_typed() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).expect("the config is JSON");
+        let windows = config["app"]["windows"].as_array().expect("the windows");
+        assert_eq!(windows.len(), 2);
+        for window in windows {
+            assert_eq!(window["generalAutofillEnabled"], false, "{window}");
+        }
+    }
 
     #[test]
     fn a_second_copy_sees_the_first() {

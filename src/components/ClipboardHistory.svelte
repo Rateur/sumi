@@ -38,6 +38,7 @@
     exit,
     onrun,
     onclose,
+    onleft,
   }: {
     /** What the filter keeps, newest first. */
     items: readonly string[]
@@ -52,6 +53,8 @@
     exit: (node: HTMLElement, params?: { shrinks?: boolean }) => TransitionConfig
     onrun: (text: string, action: Action, plain: boolean) => void
     onclose: () => void
+    /** The list is gone, its last frame included. */
+    onleft: () => void
   } = $props()
 
   const words = $derived(CLIPBOARD_WORDS[lang])
@@ -327,6 +330,13 @@
     })
   })
 
+  /** A link as its row shows it: without its login, nor the trackers that « Sans traqueurs » takes off. */
+  const link = (text: string) => {
+    const clean = current === 'clean'
+    const { domain, rest } = linkParts(text, clean)
+    return domain + rest.filter((part) => !(clean && part.tracker)).map((part) => part.text).join('')
+  }
+
   // What a screen reader hears on the selected row: its type, its line as it shows, and what Enter does.
   function told(text: string) {
     const type = kind(text)
@@ -339,7 +349,7 @@
           ? middle(text)
           : type === 'code'
             ? `${code.first}, ${words.lines(code.lines)}`
-            : preview(text)
+            : preview(type === 'link' ? link(text) : text)
     return `${name ? `${name}, ` : ''}${said}. ${label}.`
   }
 
@@ -526,7 +536,7 @@
   }
 </script>
 
-<div class="history" out:exit|global>
+<div class="history" out:exit|global onoutroend={onleft}>
   <input
     class="field"
     type="text"
