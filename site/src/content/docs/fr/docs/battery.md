@@ -1,6 +1,9 @@
 ---
 title: Batterie
-description: Toutes les batteries dans un panneau, et un coup d'œil au branchement, quand la batterie faiblit, et quand un casque se connecte.
+description: "La batterie de votre PC, casque, enceinte, manette et souris dans un panneau, avec une alerte à 20 %. Même celle de certains appareils que Windows ne lit pas."
+head:
+  - tag: title
+    content: "Voir la batterie de votre casque Bluetooth sur PC | Sumi"
 ---
 
 L'île affiche la batterie de votre portable et celle des appareils Bluetooth qui la communiquent à Windows, comme les casques, les enceintes, les manettes, les souris et les claviers. Au repos, rien ne change. Tapez `batterie` pour le panneau des batteries, et un coup d'œil s'affiche au branchement, quand la batterie faiblit ou quand un casque se connecte.

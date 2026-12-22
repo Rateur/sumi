@@ -1,6 +1,9 @@
 ---
 title: Usage and temperatures
-description: Your PC's usage, live, and the temperatures of its graphics card and drives, from the command bar, with a peek when one runs too hot.
+description: "Type temp for your graphics card's and SSD's temperatures, or cpu for live usage. A warning shows when a part runs too hot. No processor temperature."
+head:
+  - tag: title
+    content: "Graphics card temperature and PC usage on Windows | Sumi"
 ---
 
 Type `cpu` or `temperature` in the command bar: the chip gives the answer, and Enter opens a panel with your PC's usage, live, beside its temperatures. A peek shows when a part runs too hot.
