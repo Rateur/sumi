@@ -154,9 +154,16 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// The settings in `text`, or the defaults when it isn't Sumi's JSON.
+    /// The settings in `text`, or the defaults when it isn't Sumi's JSON. A value that doesn't read, such as one from a
+    /// later version, goes back to its default alone; the four shortcuts and what tucks go back as a group.
     fn parse(text: &[u8]) -> Self {
-        serde_json::from_slice(text)
+        let Ok(mut kept) = serde_json::from_slice::<serde_json::Map<_, _>>(text) else {
+            return Self::default();
+        };
+        kept.retain(|key, value| {
+            serde_json::from_value::<Self>(serde_json::json!({ key: value })).is_ok()
+        });
+        serde_json::from_value(kept.into())
             .map(Settings::checked)
             .unwrap_or_default()
     }
@@ -485,6 +492,16 @@ mod tests {
                 "{text}"
             );
         }
+    }
+
+    #[test]
+    fn a_value_that_does_not_read_leaves_the_others_alone() {
+        let settings = Settings::parse(
+            br#"{"language":"de","unshared":true,"habits":false,"updates":false,"colour":42}"#,
+        );
+        assert!(settings.unshared && !settings.habits && !settings.updates);
+        assert_eq!(settings.language, Settings::default().language);
+        assert_eq!(settings.colour, Settings::default().colour);
     }
 
     #[test]

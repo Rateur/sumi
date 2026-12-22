@@ -1,6 +1,9 @@
 ---
 title: Capture
-description: Appuyez sur Win+Alt+C pour copier une couleur, un texte ou un code QR depuis l'écran.
+description: "Appuyez sur Win+Alt+C et tracez un cadre autour d'un texte ou d'un code QR pour le copier. Un clic copie la couleur, en HEX, RGB ou HSL. Aucune capture gardée."
+head:
+  - tag: title
+    content: "Copier un texte ou une couleur à l'écran sur Windows | Sumi"
 ---
 
 Appuyez sur `Win+Alt+C` et l'écran se fige tel quel. Rien ne s'assombrit, et les clics n'atteignent plus vos apps. Une loupe ronde suit le curseur, et l'île affiche la couleur dessous. Si une autre app utilise déjà le raccourci, c'est `Alt+Maj+C`. Vous pouvez aussi taper `capture` ou `pipette` dans la barre de commande.

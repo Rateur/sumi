@@ -1,6 +1,9 @@
 ---
 title: Install
-description: Download and install Sumi on Windows 10 or 11.
+description: "Download Sumi-setup.exe: free, under 2 MB. Why Windows warns you, what to click, and how to uninstall it."
+head:
+  - tag: title
+    content: "Install Sumi on Windows 10 and 11"
 ---
 
 Sumi runs on Windows 10 and 11, 64-bit.
@@ -9,7 +12,7 @@ Sumi runs on Windows 10 and 11, 64-bit.
 2. Run it. Windows warns about an unknown publisher: select **More info**, then **Run anyway**.
 3. Open Sumi from the Start menu. The island appears at the top of your main screen.
 
-At first launch, the island says hello and shows the command bar's shortcut. Then it shows how to open the settings, then the time. A click on it skips ahead. The shortcut stays in the tooltip of Sumi's icon in the notification area.
+At first launch, the island says hello and shows the command bar's shortcut. Then it shows how to open the settings, then the time. A click on it skips ahead. After 10 seconds at rest, it folds into a thin line at the top: rest the cursor on the line and it comes back. The shortcut stays in the tooltip of Sumi's icon in the notification area.
 
 After that, Sumi starts with Windows. To stop it, turn off **Start with Windows** in its [settings](../settings/). It updates itself: see [Updates](../updates/).
 
@@ -24,6 +27,8 @@ Right-click the Sumi icon in the notification area, then select **Quit Sumi**.
 ## Uninstall
 
 **Settings** › **Apps** › **Installed apps** (on Windows 10 and early versions of Windows 11: **Apps & features**) › **Sumi** › **Uninstall**.
+
+Your settings, your clipboard history, your yes to the weather with its last city and what the command bar learned stay on the PC. To erase them too, tick **Delete the application data** in the uninstaller.
 
 ## Requirements
 

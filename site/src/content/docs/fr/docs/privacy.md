@@ -1,6 +1,6 @@
 ---
 title: Confidentialité
-description: Sumi ne collecte rien.
+description: "Ni compte ni télémétrie. Sumi va en ligne pour les mises à jour, que vous pouvez couper, et pour la météo, après votre accord."
 ---
 
 Sumi n'a ni compte, ni télémétrie, ni statistiques d'usage. Ce qu'il affiche vient de Windows et reste sur votre PC : le titre, l'artiste et la pochette de la musique, les apps qui utilisent le micro ou la caméra, la batterie de votre PC et de vos appareils Bluetooth, son utilisation, et les températures de sa carte graphique et de ses SSD. Pour la batterie d'une enceinte JBL, Sumi se connecte un instant à votre propre enceinte en Bluetooth LE ; rien ne quitte le PC.
@@ -17,7 +17,7 @@ Sumi fait deux sortes de requêtes, et rien d'autre.
 
 **Les mises à jour**, activées d'office :
 
-- Au lancement et quand vous ouvrez les réglages, au plus une fois par jour, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP et la version de Sumi. Installer une mise à jour la télécharge depuis GitHub.
+- Au lancement, et quand vous ouvrez les réglages un jour ou plus après la dernière vérification, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP. Installer une mise à jour la télécharge depuis GitHub.
 - Désactivez **Vérifier chaque jour** dans les réglages, à la page À propos, et Sumi ne demande que quand vous le faites.
 
 Voir [Météo](../weather/) et [Mises à jour](../updates/).

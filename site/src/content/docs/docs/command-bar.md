@@ -1,6 +1,9 @@
 ---
 title: Command bar
-description: Press Win+Alt+S and type a timer, a calculation, an app or a question.
+description: "Press Win+Alt+S and type an app, a website, a sum, a timer or a question for Claude or ChatGPT. Free, for Windows 10 and 11."
+head:
+  - tag: title
+    content: "Command bar for Windows: apps, files, sums, questions | Sumi"
 ---
 
 Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the right, then press Enter. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+S`. You can pick another in [Settings](../settings/).
@@ -13,7 +16,7 @@ Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the righ
 - **Big type**: `large`, then anything: `large 12*7` shows 84 in big type on the island, `large what time is it` the time. Any other text shows as typed, big enough to read across a room. `big` works too. A click on it, Esc or a click elsewhere closes it.
 - **An app**: its name as Start shows it, such as `Discord`, its first four letters or more, such as `disc`, or a verb and its name, such as `open spotify`, or `open the settings` for Windows' Settings. A missing accent is fine, and after a verb, a typo too.
 - **A website**: `github.com`, `lemonde.fr/international`, or a whole address from `https://` or `http://`. Enter opens it in your browser. An app with that name comes first, as Battle.net does, and Tab gives the site.
-- **A file or a folder**: its path, from a drive (`C:\Users`), from your folder (`~\Downloads`) or from a variable (`%APPDATA%`), quotes and all. The chip names it, such as `Open Downloads`, and Enter opens it: a folder in File Explorer, a document, a picture, music, a video or an archive in its app. Any other file, such as a program, a script or a shortcut, never runs: the chip says `Show`, and Enter shows it selected in its folder. Until Sumi has found the path, the chip shows `…` and Enter does nothing; one that isn't on this PC says so. A path never goes to an assistant unless you pick one with Tab: after a verb, as `open C:\Users`, the chip asks you to type the path alone.
+- **A file or a folder**: its path, from a drive (`C:\Users`), from your folder (`~\Downloads`) or from a variable (`%APPDATA%`), quotes and all. The chip names it, such as `Open Downloads`, and Enter opens it: a folder in File Explorer, a document, a picture, music, a video or an archive in its app. Any other file, such as a program, a script or a shortcut, never runs: the chip says `Show`, and Enter shows it selected in its folder. Until Sumi has found the path, the chip shows `…` and Enter does nothing; one that isn't on this PC says so. Asking to open, show or go to a path, as `open C:\Users`, sends nothing anywhere: the chip asks you to type the path alone. A question about a path, as `how to empty %TEMP%`, goes to the assistant like any other.
 - **A file or a folder by its name**: `f`, then words of its name, finds a file: `f report`, `f budget 2026`. `folder Projects` finds a folder, `file report` a file. Two files of one name each show their folder: `report.pdf · Documents`. Turn on **Search my files** in Settings, on the Command bar page, first: until then, `f report` says so, and Enter opens that page. The chip shows the best match, "Open report.pdf", and Tab the next four. Names match without capitals or accents, every word in any order. It looks in your Desktop, Documents, Downloads, Pictures, Music and Videos, and opens a file as a typed path does.
 - **The time or the date**: `what time is it` or `what's the date`. The chip gives the answer, and Enter shows it in the island with the date.
 - **The battery**: `battery` or `battery level`, or just its start, `bat`. The chip gives the level, where the power comes from and your connected devices, and Enter opens the batteries panel. See [Battery](../battery/).
@@ -61,7 +64,7 @@ After Enter, the island shows what opens for a moment. If nothing can open, it s
 
 ## Privacy
 
-Sumi sends nothing, except the weather once you allow it: the city goes to Open-Meteo, see [Weather](../weather/). The list of apps is read from Start and stays in memory. A path is looked up on this PC as you type, never on a network drive. With **Search my files** on, Sumi keeps the names in your own folders in memory, never in a file, and drops them when you turn it off: see [Privacy](../privacy/). What you type is never saved, except the weather's last city and, while **Learn from your habits** is on, the lines whose answer the bar learns (see [Your habits](#your-habits)), and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
+Sumi sends nothing of what you type, except a city to Open-Meteo once you allow the weather: see [Weather](../weather/). The list of apps is read from Start and stays in memory. A path is looked up on this PC as you type, never on a network drive. With **Search my files** on, Sumi keeps the names in your own folders in memory, never in a file, and drops them when you turn it off: see [Privacy](../privacy/). What you type is never saved, except the weather's last city and, while **Learn from your habits** is on, the lines whose answer the bar learns (see [Your habits](#your-habits)), and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
 
 ## Limits
 

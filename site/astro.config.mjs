@@ -13,13 +13,13 @@ export default defineConfig({
 		starlight({
 			title: 'Sumi',
 			description: 'A free, open-source island for the top of your Windows screen.',
-			logo: { src: './src/assets/mark-paper.svg' },
 			components: {
 				Header: './src/components/docs/Header.astro',
 				ThemeProvider: './src/components/docs/ThemeProvider.astro',
 				ThemeSelect: './src/components/docs/Empty.astro',
 			},
 			favicon: '/favicon.svg',
+			head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://sumi-island.com/og.jpg' } }],
 			// The contributing and design pages get their table of contents from the files they import.
 			routeMiddleware: './src/routeData.ts',
 			defaultLocale: 'root',

@@ -1,6 +1,9 @@
 ---
 title: Music
-description: The island shows what's playing, in any player Windows can control.
+description: "The song shows at the top of your screen with its artwork. Click it for previous, pause, next and the volume. Works with any player Windows can control."
+head:
+  - tag: title
+    content: "Now playing on Windows: Spotify, browsers, VLC | Sumi"
 ---
 
 When music plays, the island shows the artwork and an equaliser in its colour, and the time moves to a small bubble beside it. Sumi reads the music from Windows' media controls, so it works with Spotify, browsers, VLC and any player those controls can see.

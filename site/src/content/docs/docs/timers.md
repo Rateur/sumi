@@ -1,6 +1,9 @@
 ---
 title: Timers
-description: Type a length in the command bar and the island counts it down.
+description: "Press Win+Alt+S, type 25m, press Enter: the countdown starts at the top of your screen. Name it, pause it, run several. A soft chime rings when it ends."
+head:
+  - tag: title
+    content: "On-screen countdown timer for Windows | Sumi"
 ---
 
 Press `Win+Alt+S`, type a length, then press Enter. The bar folds into the timer. Timers count from the clock, so they stay right when the PC sleeps.

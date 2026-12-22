@@ -1,6 +1,9 @@
 ---
 title: Musique
-description: L'île affiche le morceau en cours, dans tout lecteur que Windows sait piloter.
+description: "La chanson s'affiche en haut de l'écran avec sa pochette. Un clic pour précédent, pause, suivant et le volume. Avec tout lecteur que Windows sait piloter."
+head:
+  - tag: title
+    content: "Musique en cours sur Windows : Spotify, VLC, navigateur | Sumi"
 ---
 
 Quand la musique joue, l'île affiche la pochette et un égaliseur de sa couleur, et l'heure passe dans une petite bulle à côté. Sumi lit la musique dans les contrôles multimédias de Windows : ça marche avec Spotify, les navigateurs, VLC et tout lecteur que ces contrôles voient.

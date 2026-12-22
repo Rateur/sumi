@@ -1,6 +1,9 @@
 ---
 title: Clipboard history
-description: Press Win+Alt+V for what you copied, and Enter to paste it where you were.
+description: "Press Win+Alt+V, type to find what you copied, Enter to paste it. Tab offers to paste a link without its trackers. 100 texts, encrypted, on your PC only."
+head:
+  - tag: title
+    content: "Open-source clipboard history for Windows | Sumi"
 ---
 
 Press `Win+Alt+V` and the command bar opens on your clipboard history, newest first. Pick an item and press Enter. Sumi pastes it into the app you were in. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+V`. You can also type `clipboard` or `clipboard history` in the command bar.

@@ -30,7 +30,7 @@ Pendant 4 secondes, un pictogramme, puis « Lyon · 12° · Nuageux » et de
 
 ## Confidentialité
 
-La météo est la seule chose dans Sumi qui utilise le réseau, et seulement une fois que vous l'avez autorisée.
+En dehors de la recherche de [mises à jour](../updates/), la météo est la seule chose dans Sumi qui utilise le réseau, et seulement une fois que vous l'avez autorisée.
 
 - **Ce qui quitte votre PC**, à chaque demande : la ville tapée part vers le service de géocodage d'Open-Meteo, puis ses coordonnées, jamais votre propre position, vers son service de prévisions. Comme tout site, Open-Meteo voit votre adresse IP, et la garde dans ses journaux jusqu'à 90 jours : voir ses [conditions](https://open-meteo.com/en/terms).
 - **Ce que Sumi garde** : votre oui et la dernière ville demandée, sur ce PC, chiffrés par Windows pour votre compte, jusqu'à ce que vous choisissiez **Oublier la météo**. Rien ne va dans un journal, et les réponses ne sont jamais mises en cache.
