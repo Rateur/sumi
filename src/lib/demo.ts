@@ -90,7 +90,7 @@ const APPS: Listed[] = [
 
 // What the clipboard history's stand-in holds, newest first. Text only, as Sumi keeps it. Its paths stand in for
 // files Rust would find on this PC. The site's scene goes one row down, to the link with trackers.
-const PATHS = ['C:\\Users\\Valentin\\Documents\\Sumi\\rapport-0.9.pdf', 'D:\\Photos\\2026\\Lyon']
+const PATHS = ['C:\\Users\\Camille\\Documents\\Sumi\\rapport-0.9.pdf', 'D:\\Photos\\2026\\Lyon']
 const COPIED = [
   'https://github.com/Rateur/sumi/pull/94',
   'https://example.com/inscription?utm_source=newsletter&utm_medium=email',
@@ -104,7 +104,7 @@ const COPIED = [
     : 'const total = items.reduce(\n  (sum, i) => sum + i.price,\n  0,\n)',
   '#FF6B4A',
   fr ? 'Merci pour le retour, je regarde ça demain matin.' : "Thanks for the feedback, I'll look at it tomorrow morning.",
-  '4 rue de la République, 69002 Lyon',
+  fr ? '4 rue de la République, 69002 Lyon' : '14 Mill Street, London SE1 2BA',
   '#2BB673',
 ]
 
@@ -262,7 +262,7 @@ const KEYS: Record<string, string> = {
  * C call, T timer, D a timer that ends in 3 s, L a timer with a name, G one over an hour, Z pause or resume the
  * timer that ends first, M music, Shift+M puts it to sleep in the bubble or wakes it ('sleep'), V a second player
  * (a second activity splits the bubble off, ending it merges it back; a click on the bubble swaps the two), P peek the song, N next song, H hover, E open or close, A alert, F fullscreen,
- * comma press and period cancel the press (E releases it into the panel). B or Ctrl+Alt+Space opens the command
+ * 'song-pause' pauses the song or plays it, comma press and period cancel the press (E releases it into the panel). B or Ctrl+Alt+Space opens the command
  * bar ('bar'; the Claude app takes Ctrl+Alt+Space when it runs), and I takes the Claude app away or brings it back ('claude'). Enter in the bar opens
  * nothing: the island only plays its answer. A framing page types in the bar with `type:<text>`, presses Enter with
  * 'enter', ↓ with 'down' and Tab with 'tab', and ends the timers with 'clear'. W plays the first-launch welcome from the drop ('welcome'), with the
@@ -344,6 +344,11 @@ export function demo(island: {
     },
     sleep: () => {
       island.activities = island.activities.map((a) => (a.kind === 'music' ? { ...a, asleep: !a.asleep } : a))
+    },
+    'song-pause': () => {
+      island.activities = island.activities.map((a) =>
+        a.kind === 'music' && a.player ? { ...a, player: { ...a.player, playing: !a.player.playing } } : a,
+      )
     },
     pause: () => {
       const t = Date.now()
