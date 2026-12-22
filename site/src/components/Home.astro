@@ -21,13 +21,40 @@ const prefix = lang === 'fr' ? `${base}fr/` : base;
 const otherHome = lang === 'fr' ? base : `${base}fr/`;
 const download = 'https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe';
 const repo = 'https://github.com/Rateur/sumi';
-const og = new URL(`${base}og.png`, Astro.site).href;
+const og = new URL(`${base}og.jpg`, Astro.site).href;
+const url = new URL(prefix, Astro.site).href;
+// What a search engine reads about the site's name and the app. No rating: Sumi has none, and one can't be made up.
+const about = [
+	...(lang === 'en' ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Sumi', alternateName: ['Sumi Island', 'sumi-island.com'], url }] : []),
+	{
+		'@context': 'https://schema.org',
+		'@type': 'SoftwareApplication',
+		name: 'Sumi',
+		description: t.description,
+		url,
+		image: og,
+		applicationCategory: 'DesktopEnhancementApplication',
+		operatingSystem: 'Windows 10, Windows 11',
+		softwareVersion: version,
+		downloadUrl: download,
+		offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+		license: `${repo}/blob/main/LICENSE`,
+		author: { '@type': 'Person', name: 'Rateur', url: 'https://github.com/Rateur' },
+		sameAs: repo,
+	},
+];
 // The app's own island, built by `npm run showcase`, in the page's language, with a made-up song. The tint is what the
 // app reads from the cover.
 const song = new URLSearchParams({ title: 'West Lake', artist: 'Ink & Gold', art: cover.src, color: '#c6ab95' });
 const island = `${base}island/index.html?lang=${lang}`;
 // On a phone, the button sends the page's address to the visitor's PC: a message to themselves where there is no share sheet.
 const send = `mailto:?subject=Sumi&body=${encodeURIComponent(new URL(prefix, Astro.site).href)}`;
+// The need's three moments: the scene that plays each, the page that says more, and the island it starts from.
+const needs = [
+	{ scene: 'song', page: 'music', src: `${island}&${song}` },
+	{ scene: 'call', page: 'microphone-camera', src: island },
+	{ scene: 'found', page: 'clipboard', src: island },
+];
 // The app's own settings window, from the same build, in the browser: its choices stay in the page.
 const settings = `${base}island/settings.html?lang=${lang}`;
 // The roadmap's done steps fold into one line that lists their versions; the later ones go without a number, and the
@@ -46,13 +73,23 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{t.title}</title>
 		<meta name="description" content={t.description} />
+		<link rel="icon" href={`${base}favicon.ico`} sizes="48x48" />
 		<link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+		<link rel="canonical" href={url} />
 		<link rel="alternate" hreflang="en" href={new URL(base, Astro.site).href} />
 		<link rel="alternate" hreflang="fr" href={new URL(`${base}fr/`, Astro.site).href} />
-		<meta property="og:title" content="Sumi" />
+		<link rel="alternate" hreflang="x-default" href={new URL(base, Astro.site).href} />
+		<meta property="og:title" content={t.title} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={url} />
+		<meta property="og:site_name" content="Sumi" />
+		<meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
 		<meta property="og:description" content={t.description} />
 		<meta property="og:image" content={og} />
+		<meta property="og:image:width" content="1280" />
+		<meta property="og:image:height" content="640" />
 		<meta name="twitter:card" content="summary_large_image" />
+		{about.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />)}
 		<style is:inline set:html={`:root{${motionVars()}}`} />
 		<script is:inline>
 			// A phone or a tablet can't run a file for Windows. Said before the first paint, so the button never changes.
@@ -109,7 +146,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					<span class="menu-version">v{version}</span>
 				</div>
 			</div>
-			<div class="next" role="status">
+			<div class="next" role="status" data-nosnippet>
 				<div class="next-in">
 					<p class="next-title" style="--i: 0">{t.next.title}</p>
 					<p class="next-why" style="--i: 0">{t.next.why}</p>
@@ -128,7 +165,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			<section class="hero" aria-label="Sumi">
 				<h1 class="sentence">
 					<span class="half half-a">{t.h1a}</span>
-					<span class="isle" data-ui data-state="dot" aria-hidden="true">
+					<span class="isle" data-ui data-state="dot" aria-hidden="true" data-nosnippet>
 						<span class="layer layer-time" data-time>00:00</span>
 						<span class="layer layer-music">
 							<span class="art"></span>
@@ -143,22 +180,47 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="steps">
 					{t.steps.map((s, i) => <span class:list={['step', { on: i === 0 }]}>{s}</span>)}
 				</p>
-				<p class="what">{t.what}</p>
 				<span class="cue" aria-hidden="true"></span>
 				<div class="band">
 					<Image src={painting} alt={t.paintingAlt} widths={[960, 1600, 2400]} sizes="100vw" priority />
 				</div>
 			</section>
 
-			<section class="clip wrap" aria-labelledby="clip-title">
-				<h2 id="clip-title" class="h2" data-reveal>{t.clipTitle}</h2>
-				<p class="keys" data-reveal style="--d: 1">{t.clipLine}</p>
-				<div class="clip-stage fits" data-ui data-reveal style="--d: 2" data-scene="clip" aria-hidden="true">
-					<span class="scene-keys">Win + Alt + V</span>
+			<section class="need wrap night" aria-labelledby="need-title">
+				<h2 id="need-title" class="h2" data-reveal>{t.needTitle}</h2>
+				<p class="keys" data-reveal style="--d: 1">{t.needLine}</p>
+				<div class="quiet-rows">
+					{needs.map(({ scene, page, src }, i) => (
+						<article class="quiet-row" data-reveal>
+							<div class="quiet-copy">
+								<h3>{t.need[i].title}</h3>
+								<p>{t.need[i].text}</p>
+								{'note' in t.need[i] && <p class="fine">{t.need[i].note}</p>}
+								<p class="more"><a href={`${prefix}docs/${page}/`}>{t.need[i].more}</a></p>
+							</div>
+							<div class="scene fits" data-ui data-scene={scene} data-type={t.needType} aria-hidden="true">
+								<Image class="scene-wall" src={painting} alt="" widths={[960, 1600, 2400]} sizes="100vw" />
+								<iframe data-src={src} title="" tabindex="-1" aria-hidden="true"></iframe>
+							</div>
+						</article>
+					))}
+				</div>
+			</section>
+
+			<section class="every wrap" aria-labelledby="every-title">
+				<h2 id="every-title" class="h2" data-reveal>{t.everyTitle}</h2>
+				<p class="keys" data-reveal style="--d: 1">{t.everyLine}</p>
+				<div class="list-stage fits" data-ui data-reveal style="--d: 2" data-scene="every" aria-hidden="true">
+					<span class="scene-keys">Win + Alt + A</span>
 					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
-				<p class="ask-note" data-reveal style="--d: 3">{t.clipNote}</p>
-				<p class="ask-note" data-reveal style="--d: 3">{t.clipPrivacy}</p>
+				<p class="ask-note" data-reveal style="--d: 3">{t.everyNote}</p>
+				<p class="ask-note" data-reveal style="--d: 3">
+					{t.also}{' '}
+					{t.alsoList.map(({ page, text }, i) => (
+						<Fragment><a href={`${prefix}docs/${page}/`}>{text}</a>{i < t.alsoList.length - 1 ? ', ' : '.'}</Fragment>
+					))}
+				</p>
 			</section>
 
 			<section class="ask wrap" aria-labelledby="ask-title">
@@ -168,25 +230,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.askNote}</p>
-			</section>
-
-			<section class="every wrap" aria-labelledby="every-title">
-				<h2 id="every-title" class="h2" data-reveal>{t.everyTitle}</h2>
-				<p class="keys" data-reveal style="--d: 1">{t.everyLine}</p>
-				<div class="clip-stage fits" data-ui data-reveal style="--d: 2" data-scene="every" aria-hidden="true">
-					<span class="scene-keys">Win + Alt + A</span>
-					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
-				</div>
-				<p class="ask-note" data-reveal style="--d: 3">{t.everyNote}</p>
-			</section>
-
-			<section class="update wrap" aria-labelledby="update-title">
-				<h2 id="update-title" class="h2" data-reveal>{t.updateTitle}</h2>
-				<p class="keys" data-reveal style="--d: 1">{t.updateLine}</p>
-				<div class="ask-stage fits" data-ui data-reveal style="--d: 2" data-scene="update" aria-hidden="true">
-					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
-				</div>
-				<p class="ask-note" data-reveal style="--d: 3">{t.updateNote}</p>
+				<p class="more" data-reveal style="--d: 3"><a href={`${prefix}docs/command-bar/`}>{t.askMore}</a></p>
 			</section>
 
 			<section class="quiet wrap" aria-labelledby="quiet-title">
@@ -208,11 +252,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 							<svg class="cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#0B0B0F" stroke-width="1.6" stroke-linejoin="round"></path></svg>
 						</div>
 					</article>
-					<p class="quiet-note" data-reveal>{t.quietNote}</p>
+					<p class="quiet-note" data-reveal>{t.quietNote} <a href={`${prefix}docs/tuck/`}>{t.quietMore}</a></p>
 				</div>
 			</section>
 
-			<section class="tune wrap" aria-labelledby="tune-title">
+			<section class="tune wrap night" aria-labelledby="tune-title">
 				<h2 id="tune-title" class="h2" data-reveal>{t.tuneTitle}</h2>
 				<p class="keys" data-reveal style="--d: 1">{t.tuneLine}</p>
 				<div class="tune-stage" data-reveal style="--d: 2">
@@ -223,6 +267,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.tuneNote}</p>
 				<p class="ask-note" data-reveal style="--d: 3">{t.tuneLive}</p>
+				<p class="more" data-reveal style="--d: 3"><a href={`${prefix}docs/settings/`}>{t.tuneMore}</a></p>
 			</section>
 
 			<section class="roadmap wrap" id="roadmap" aria-labelledby="roadmap-title">
@@ -419,6 +464,16 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 						{t.send}
 					</a>
 					<p class="end-address to-pc" data-reveal style="--d: 3">{t.sendLine}</p>
+					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endWarn}</p>
+					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endCalm}</p>
+					<div class="star" data-reveal style="--d: 4">
+						<p>{t.starText}</p>
+						<a href={repo}>
+							<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"></path></svg>
+							{t.star}
+						</a>
+						<small>{t.starNote}</small>
+					</div>
 				</div>
 				<ul class="end-links" data-reveal style="--d: 2">
 					<li><a href={repo}>{t.github}</a></li>
@@ -427,7 +482,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					<li><a href={otherHome} data-lang={lang === 'fr' ? 'en' : 'fr'} lang={lang === 'fr' ? 'en' : 'fr'}>{t.otherLang}</a></li>
 				</ul>
 			</div>
-			<p class="wrap legal"><span>MIT · <a href={`${prefix}docs/legal/`}>{t.legalLink}</a></span><span>{t.credit}</span></p>
+			<p class="wrap legal"><span>MIT · <a href={`${prefix}docs/legal/`}>{t.legalLink}</a></span><span>{t.credit}</span><span>{t.apple}</span></p>
 			<p class="giant" aria-hidden="true">Sumi</p>
 		</footer>
 
@@ -666,7 +721,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			// Every line, live or not, has CSS :hover rules: a click listener makes iOS Safari apply them on a tap, as Android does.
 			document.querySelectorAll('.rm-row').forEach((row) => row.addEventListener('click', () => {}));
 
-			// The clipboard history and the tuck, played by the app's own island: once as each comes into view, in under
+			// The need, the list of every action and the tuck, played by the app's own island: once as each comes into view, in under
 			// 5 s, then again on hover or a tap once it's over. Each step is a message for the island, or a change around
 			// it, `ms` after the start. `from` is sent as the frame loads, `end` instead with reduced motion, where nothing
 			// plays and the island rests as its scene ends. `again` takes the island back to the start before a replay.
@@ -691,26 +746,41 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					{ duration: 3200, fill: 'both' },
 				);
 			};
-			const scenes: Record<string, { ms: number; from?: string[]; end?: string[]; again?: string; steps: Step[] }> = {
-				// The keys, then the list: ↓ to the link with trackers, and Tab twice takes them off. It rests there, open.
-				clip: {
-					ms: 2800,
-					end: ['clipboard', 'down', 'tab', 'tab'],
-					again: 'clipboard',
+			const word = document.querySelector<HTMLElement>('[data-scene="found"]')!.dataset.type!;
+			const scenes: Record<string, { ms: number; from?: string[]; end?: string[]; again?: string[]; steps: Step[] }> = {
+				// The three moments: the song's panel opens and the song pauses, the call's card opens and mutes, and a copied
+				// address comes back from a few letters. Each rests on its answer, where nothing moves.
+				song: {
+					ms: 3400,
+					end: ['music', 'expand', 'song-pause'],
+					again: ['expand', 'music'],
 					steps: [
-						[0, (stage) => stage.classList.add('keyed')],
-						[450, 'clipboard'],
-						[450, (stage) => stage.classList.remove('keyed')],
-						[1050, 'down'],
-						[1600, 'tab'],
-						[2150, 'tab'],
+						[500, 'music'],
+						[1700, 'expand'],
+						[3400, 'song-pause'],
 					],
+				},
+				call: {
+					ms: 3000,
+					end: ['mic', 'card', 'mute'],
+					again: ['mute', 'mic'],
+					steps: [
+						[500, 'mic'],
+						[1700, 'card'],
+						[3000, 'mute'],
+					],
+				},
+				found: {
+					ms: 2000,
+					end: ['clipboard', `type:${word}`],
+					again: ['clipboard'],
+					steps: [[450, 'clipboard'], ...[...word].map((_, i): Step => [1500 + 110 * i, `type:${word.slice(0, i + 1)}`])],
 				},
 				// Win+Alt+A: the list of every action opens, and the highlight walks down it.
 				every: {
 					ms: 2600,
 					end: ['actions', 'down', 'down', 'down'],
-					again: 'actions',
+					again: ['actions'],
 					steps: [
 						[0, (stage) => stage.classList.add('keyed')],
 						[450, 'actions'],
@@ -720,20 +790,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 						[1900, 'down'],
 					],
 				},
-				// A newer Sumi: the island says it, a click installs it and the count runs to the end.
-				update: {
-					ms: 4600,
-					end: ['update'],
-					steps: [
-						[500, 'update'],
-						[2900, 'install'],
-					],
-				},
 				// A video fills the screen and the island slides off; it ends, the time comes back, then tucks itself.
 				// Reduced motion keeps the time, since the island never comes back on its own.
 				away: {
 					ms: 3800,
-					again: 'tuck',
+					again: ['tuck'],
 					steps: [
 						[0, (stage) => stage.classList.add('dark')],
 						[300, 'fullscreen'],
@@ -770,7 +831,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				};
 				const replay = () => {
 					if (reduce || !played || performance.now() < until) return;
-					if (scene.again) say(scene.again);
+					scene.again?.forEach(say);
 					run(scene.again ? 700 : 0);
 				};
 				const greet = () => {
@@ -904,6 +965,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		--paper: #f4f1ea;
 		--paper-2: #ebe6da;
 		--muted: #57534a;
+		/* Neither ground is pure: warm paper, and a warm dark, lighter than the island so its black still shows. */
+		--night: #1a1815;
 		--accent: #f472b6;
 		--m: clamp(16px, 2.6vw, 40px);
 		--face: 'Bricolage Grotesque Variable', system-ui, sans-serif;
@@ -923,7 +986,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 	body {
 		margin: 0;
-		background: var(--paper);
+		/* A sheet of washi: its fibres are there for whoever looks closely, and nobody else. */
+		background: var(--paper) url('../assets/paper.svg') 0 0 / 1080px;
 		color: var(--ink);
 		font-family: var(--face);
 		font-size: var(--step-body);
@@ -983,6 +1047,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 	.nav {
 		position: fixed;
+		view-transition-name: island;
 		z-index: 20;
 		top: 12px;
 		left: 50%;
@@ -994,7 +1059,10 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		background: var(--ink);
 		color: var(--paper);
 		border-radius: 24px;
-		box-shadow: 0 12px 32px rgb(11 11 15 / 0.24);
+		/* A hairline of light keeps its edge on a dark section; on paper it can't be seen. */
+		box-shadow:
+			0 0 0 1px rgb(244 241 234 / 0.2),
+			0 12px 32px rgb(11 11 15 / 0.24);
 		transition:
 			width var(--close-w),
 			height var(--close-h),
@@ -1092,7 +1160,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 	/* One button or the other: the file for Windows, or the page's address for the visitor's own PC. */
 	:root:not(.phone) .to-pc,
-	.phone a[href$='.exe'] {
+	.phone a[href$='.exe'],
+	.phone .on-pc {
 		display: none;
 	}
 	.next-in {
@@ -1365,17 +1434,9 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		align-self: center;
 		max-width: 40ch;
 		min-height: 1.4em;
-		margin: 40px 0 0;
+		margin: 40px 0 auto;
 		font-size: var(--step-lead);
 		text-align: center;
-	}
-	/* What it is, in one line that stays, under the one that changes. */
-	.what {
-		align-self: center;
-		margin: 12px 0 auto;
-		color: var(--muted);
-		text-align: center;
-		text-wrap: balance;
 	}
 	.step {
 		grid-area: 1 / 1;
@@ -1415,12 +1476,12 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 
 	/* The command bar, played by the app's own island at up to 4/3 of its size. */
-	.ask,
-	.clip,
-	.every,
-	.update,
-	.tune {
-		padding-top: 200px;
+	main > .wrap {
+		padding-block: clamp(112px, 11vw, 160px);
+	}
+	/* Two sections on the same paper share the air between them. */
+	main > .wrap:not(.night) + .wrap:not(.night, .ink) {
+		padding-top: 0;
 	}
 	.keys {
 		margin: 20px 0 0;
@@ -1436,7 +1497,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 	/* 32 px wider each side than the bar, for its shadow. */
 	.ask-stage iframe,
-	.clip-stage iframe {
+	.list-stage iframe {
 		position: absolute;
 		top: 0;
 		left: calc(-32px * var(--fit, 1));
@@ -1448,14 +1509,14 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		color-scheme: normal;
 		pointer-events: none;
 	}
-	/* The clipboard history, as tall as the list it opens: the bar's row, five rows and the inset. */
-	.clip-stage {
+	/* The list of every action, as tall as it opens: the bar's row, five rows and the inset. */
+	.list-stage {
 		position: relative;
 		max-width: 640px;
 		height: calc(258px * var(--fit, 1));
 		margin-top: 48px;
 	}
-	.clip-stage iframe {
+	.list-stage iframe {
 		height: 300px;
 	}
 	/* The keys, pressed under the island, before the list opens over them. */
@@ -1492,7 +1553,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		display: grid;
 		grid-template-columns: 4fr 8fr;
 		gap: 32px;
-		padding-top: 200px;
 	}
 	.quiet-head {
 		position: sticky;
@@ -1520,6 +1580,74 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		max-width: 34ch;
 		margin: 10px 0 0;
 		text-wrap: balance;
+	}
+	/* Day and night: dark where the island plays on the painting, which then lights up like a screen; light where the
+	   island lies on the page itself, since black on black it would vanish. */
+	.night {
+		--ink: #f4f1ea;
+		--paper: var(--night);
+		--paper-2: #2a2722;
+		--muted: #aba598;
+		background: var(--paper);
+		color: var(--ink);
+	}
+	/* Light on dark reads heavier than dark on light. */
+	.night p,
+	.end p {
+		font-weight: 370;
+	}
+	/* The need: each moment beside the island that answers it, on a wider screen than the rows further down. The bar is
+	   480 px wide and the call's card stands on its right, so the frame is larger than what it shows. */
+	.need .keys {
+		max-width: 56ch;
+		text-wrap: balance;
+	}
+	.need .quiet-rows {
+		gap: 72px;
+		margin-top: 72px;
+	}
+	.need .quiet-row {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 64px;
+	}
+	.need .quiet-copy h3 {
+		max-width: 24ch;
+		text-wrap: balance;
+	}
+	.need .quiet-copy p {
+		max-width: 40ch;
+	}
+	.need .quiet-copy .fine {
+		color: var(--muted);
+	}
+	.need .scene {
+		--size: min(1.2, calc(var(--fit, 1) * 0.8));
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 7;
+	}
+	.need .scene iframe {
+		width: 640px;
+		height: 360px;
+		scale: var(--size);
+		transform-origin: 50% 0;
+	}
+	.need [data-scene='call'] iframe {
+		left: calc(50% - 82px * var(--size));
+	}
+	.more {
+		margin: 16px 0 0;
+	}
+	.more a,
+	.ask-note a,
+	.quiet-note a {
+		text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
+		text-underline-offset: 0.2em;
+	}
+	.more a:hover,
+	.ask-note a:hover,
+	.quiet-note a:hover {
+		text-decoration-color: currentColor;
 	}
 	/* The settings window, the app's own, on the painting as on a desktop: at its 880 × 600, scaled down to fit. */
 	.tune-stage {
@@ -1619,9 +1747,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 
 	/* Roadmap: each line is the island it promises; hovering opens it. */
-	.roadmap {
-		padding-top: 200px;
-	}
 	/* Four groups in time order, along one ink stroke in the margin on the left: full on what's done, ending in the
 	   logo's drop on now, then diluted on next and later. The stroke is a single line under the groups; from now's drop
 	   down, paper lies over it, half opaque on next and three quarters on later, so it dilutes without a break and the
@@ -2005,26 +2130,26 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	/* Ink: the whole section is water; moving the pointer drops ink in it. */
 	.ink {
 		position: relative;
-		isolation: isolate;
 		display: grid;
 		align-content: center;
 		min-height: 100svh;
-		margin-top: 120px;
-		overflow: hidden;
 	}
+	/* The water runs over the two sections beside it and lets every click through. By difference, its ink is black on
+	   paper, white on the dark below, and turns the words it crosses. */
 	.ink-water {
+		--spill: 45svh;
 		position: absolute;
-		inset: 0;
-		z-index: 0;
+		inset: calc(-1 * var(--spill)) 0 auto;
+		z-index: 1;
 		display: block;
 		width: 100%;
-		height: 100%;
-		/* What the text inverts against when there is no simulation: reduced motion, no WebGL 2. */
-		background: var(--paper);
+		height: calc(100% + 2 * var(--spill));
+		mix-blend-mode: difference;
+		pointer-events: none;
 	}
 	.ink-body {
 		position: relative;
-		z-index: 1;
+		z-index: 2;
 		max-width: 34em;
 		color: var(--paper);
 		mix-blend-mode: difference;
@@ -2043,7 +2168,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		min-height: 100svh;
 		display: flex;
 		flex-direction: column;
-		background: var(--ink);
+		background: var(--night);
 		color: var(--paper);
 		padding-top: 160px;
 	}
@@ -2064,6 +2189,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		margin: 24px 0 0;
 		font-size: var(--step-lead);
 		color: #d9d5cc;
+		text-wrap: balance;
 	}
 	.btn {
 		display: inline-flex;
@@ -2080,8 +2206,46 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		transition: scale var(--release);
 	}
 	.end-address {
+		max-width: 52ch;
 		margin: 20px 0 0;
 		color: #a8a397;
+		text-wrap: pretty;
+	}
+	.on-pc + .on-pc {
+		margin-top: 8px;
+	}
+	/* A star, asked once and after the download: quieter than its button, for whoever likes Sumi already. */
+	.star {
+		margin-top: 56px;
+	}
+	.star p {
+		max-width: 44ch;
+		margin: 0;
+		color: #d9d5cc;
+		text-wrap: balance;
+	}
+	.star a {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		height: 44px;
+		margin-top: 16px;
+		padding: 0 20px;
+		border-radius: 22px;
+		background: rgb(255 255 255 / 0.1);
+		color: var(--paper);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.star a:hover {
+		background: rgb(255 255 255 / 0.16);
+	}
+	.star small {
+		display: block;
+		margin-top: 12px;
+		color: #a8a397;
+		font-size: 15px;
+		text-wrap: balance;
 	}
 	.btn:hover {
 		scale: 1.03;
@@ -2362,8 +2526,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		.half-b {
 			flex-basis: 100%;
 		}
-		.steps,
-		.what {
+		.steps {
 			align-self: flex-start;
 			text-align: left;
 		}
@@ -2427,6 +2590,14 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		}
 		.scene {
 			width: 100%;
+		}
+		.need .quiet-row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+		.need .scene {
+			--size: calc(var(--fit, 1) * 0.94);
+			aspect-ratio: 16 / 8.4;
 		}
 		.end-grid {
 			grid-template-columns: 1fr;

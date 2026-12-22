@@ -1,6 +1,9 @@
 // Ink in water: a small GPU fluid simulation (Jos Stam's "stable fluids") drawn in WebGL 2.
 // Moving the pointer pushes the water and drops black ink into it; on a touch screen, a tap drops it. The loop runs
-// only while something moves and the section is on screen.
+// only while something moves and the water is on screen.
+//
+// The water runs past its section, over the end of the one above and the start of the one below, and thins out there, so
+// no edge ever cuts the ink. The page blends the canvas by difference: black ink on paper, white ink on the dark.
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -57,19 +60,25 @@ const SHADERS = {
 	}`,
 	scale: `uniform sampler2D uTexture; uniform float value;
 	void main() { outColor = value * texture(uTexture, vUv); }`,
-	display: `uniform sampler2D uTexture; uniform vec3 paper, ink;
-	void main() { float d = 1.0 - exp(-texture(uTexture, vUv).r * 2.4); outColor = vec4(mix(paper, ink, clamp(d, 0.0, 1.0)), 1.0); }`,
+	display: `uniform sampler2D uTexture; uniform vec3 stain; uniform float spill;
+	void main() {
+		float d = clamp(1.0 - exp(-texture(uTexture, vUv).r * 2.4), 0.0, 1.0);
+		// White on dark needs more ink than black on paper to look as strong.
+		if (vUv.y < spill) d = 1.0 - pow(1.0 - d, 2.0);
+		d *= smoothstep(0.0, spill * 0.85, min(vUv.y, 1.0 - vUv.y));
+		outColor = vec4(stain * d, d);
+	}`,
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
 type Target = { texture: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number };
 type Double = { read: Target; write: Target; swap: () => void };
 
-const PAPER = [244 / 255, 241 / 255, 234 / 255];
-const INK = [11 / 255, 11 / 255, 15 / 255];
+// What turns paper (#f4f1ea) into ink (#0b0b0f) by difference, and the dark ground into near paper.
+const STAIN = [233 / 255, 230 / 255, 219 / 255];
 
 export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
-	const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+	const gl = canvas.getContext('webgl2', { antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
 	if (!gl || !gl.getExtension('EXT_color_buffer_float')) return;
 
 	const compile = (type: number, source: string) => {
@@ -130,9 +139,13 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 
 	const small = matchMedia('(max-width: 760px)').matches;
 	let velocity: Double, dye: Double, pressure: Double, divergence: Target, curl: Target;
+	// How much taller than its section the water is, and how far it runs past each of its edges.
+	const tall = () => canvas.clientHeight / section.clientHeight;
+	const spill = () => (1 - 1 / tall()) / 2;
+	// `res` cells along the section's shorter side, so the ink keeps its grain however far the water runs.
 	const size = (res: number) => {
-		const aspect = canvas.width / canvas.height;
-		return aspect > 1 ? [Math.round(res * aspect), res] : [res, Math.round(res / aspect)];
+		const cell = Math.min(canvas.width, canvas.height / tall()) / res;
+		return [Math.round(canvas.width / cell), Math.round(canvas.height / cell)];
 	};
 	let grid = '';
 	const free = (t: Target) => {
@@ -183,8 +196,10 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 	};
 	const texel = (prog: Program, t: Target) => gl.uniform2f(prog.uniforms.texelSize, 1 / t.w, 1 / t.h);
 
+	// `radius` as if the water were as tall as its section.
 	const splat = (x: number, y: number, dx: number, dy: number, amount: number, radius: number) => {
 		const aspect = canvas.width / canvas.height;
+		radius /= tall() ** 2;
 		let s = bind(p.splat);
 		tex(s, 'uTarget', velocity.read);
 		gl.uniform1f(s.uniforms.aspect, aspect);
@@ -269,8 +284,8 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 	const render = () => {
 		const s = bind(p.display);
 		tex(s, 'uTexture', dye.read);
-		gl.uniform3f(s.uniforms.paper, PAPER[0], PAPER[1], PAPER[2]);
-		gl.uniform3f(s.uniforms.ink, INK[0], INK[1], INK[2]);
+		gl.uniform3f(s.uniforms.stain, STAIN[0], STAIN[1], STAIN[2]);
+		gl.uniform1f(s.uniforms.spill, spill());
 		draw(null);
 	};
 
@@ -301,7 +316,7 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 		if (px >= 0) {
 			const dx = x - px;
 			const dy = y - py;
-			if (dx || dy) splat(x, y, dx * 6000, dy * 6000, 0.4, 0.0003);
+			if (dx || dy) splat(x, y, dx * 6000, dy * tall() * 6000, 0.4, 0.0003);
 		}
 		px = x;
 		py = y;
@@ -311,7 +326,7 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 
 	// A drop falls into the water at (x, y): `beads` splats in a short column, each `amount` of ink.
 	const drop = (x: number, y: number, beads: number, amount: number) => {
-		for (let i = 0; i < beads; i++) splat(x + (Math.random() - 0.5) * 0.01, y - i * 0.012, (Math.random() - 0.5) * 60, -380, amount, 0.0006);
+		for (let i = 0; i < beads; i++) splat(x + (Math.random() - 0.5) * 0.01, y - (i * 0.012) / tall(), (Math.random() - 0.5) * 60, -380, amount, 0.0006);
 	};
 	// A finger can't stir the water, the page scrolls instead, so a tap drops ink where it lands, less than the first drop.
 	section.addEventListener(
@@ -328,18 +343,23 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 	// The first time the section shows, a drop falls into the water.
 	let poured = false;
 	const pour = () => {
-		drop(0.72, 0.9, 6, 0.9);
+		drop(0.72, spill() + 0.9 / tall(), 6, 0.9);
 		wake(8000);
 	};
 
 	resize();
 	addEventListener('resize', resize);
-	new IntersectionObserver(([entry]) => {
-		visible = entry.isIntersecting;
-		if (!visible) return;
-		if (!poured) {
-			poured = true;
-			pour();
-		} else if (performance.now() < until && !raf) raf = requestAnimationFrame(frame);
-	}).observe(section);
+	const seen = new IntersectionObserver((entries) =>
+		entries.forEach(({ target, isIntersecting }) => {
+			if (target === canvas) {
+				visible = isIntersecting;
+				if (visible && performance.now() < until && !raf) raf = requestAnimationFrame(frame);
+			} else if (isIntersecting && !poured) {
+				poured = true;
+				pour();
+			}
+		}),
+	);
+	seen.observe(canvas);
+	seen.observe(section);
 }
