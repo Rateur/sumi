@@ -1,6 +1,9 @@
 ---
 title: Historique du presse-papiers
-description: Appuyez sur Win+Alt+V pour retrouver ce que vous avez copié, puis sur Entrée pour le coller là où vous étiez.
+description: "Appuyez sur Win+Alt+V, tapez pour retrouver ce que vous avez copié, Entrée le colle. Tab colle un lien sans ses traqueurs. 100 textes, chiffrés, sur votre PC."
+head:
+  - tag: title
+    content: "Historique du presse-papiers pour Windows | Sumi"
 ---
 
 Appuyez sur `Win+Alt+V` et la barre de commande s'ouvre sur l'historique du presse-papiers, le plus récent en haut. Choisissez un élément et appuyez sur Entrée. Sumi le colle dans l'app où vous étiez. Appuyez à nouveau sur le raccourci ou sur Échap pour refermer la liste. Si une autre app l'utilise déjà, le raccourci est `Alt+Maj+V`. Vous pouvez aussi taper `presse-papiers` ou `historique` dans la barre de commande.

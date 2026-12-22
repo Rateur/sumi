@@ -1,6 +1,9 @@
 ---
 title: Micro et caméra
-description: Un point à côté de l'île quand une app utilise votre micro ou votre caméra.
+description: "Un point orange s'affiche en haut de l'écran quand une app utilise votre micro, un vert pour la caméra. Passez dessus pour voir laquelle et couper le micro."
+head:
+  - tag: title
+    content: "Quelle application utilise votre micro sur Windows | Sumi"
 ---
 
 Quand une app utilise votre micro ou votre caméra, un petit disque noir se détache à côté de l'île, comme sur iPhone. Son point est orange pour le micro seul, et vert dès qu'une caméra est allumée, avec ou sans le micro. L'île et sa musique ne bougent jamais pour lui.

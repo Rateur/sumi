@@ -19,6 +19,7 @@ export default defineConfig({
 				ThemeSelect: './src/components/docs/Empty.astro',
 			},
 			favicon: '/favicon.svg',
+			head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://sumi-island.com/og.jpg' } }],
 			// The contributing and design pages get their table of contents from the files they import.
 			routeMiddleware: './src/routeData.ts',
 			defaultLocale: 'root',

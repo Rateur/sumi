@@ -1,6 +1,6 @@
 ---
 title: Confidentialité
-description: Sumi ne collecte rien.
+description: "Ni compte ni télémétrie. Sumi va en ligne pour les mises à jour, que vous pouvez couper, et pour la météo, après votre accord."
 ---
 
 Sumi n'a ni compte, ni télémétrie, ni statistiques d'usage. Ce qu'il affiche vient de Windows et reste sur votre PC : le titre, l'artiste et la pochette de la musique, les apps qui utilisent le micro ou la caméra, la batterie de votre PC et de vos appareils Bluetooth, son utilisation, et les températures de sa carte graphique et de ses SSD. Pour la batterie d'une enceinte JBL, Sumi se connecte un instant à votre propre enceinte en Bluetooth LE ; rien ne quitte le PC.

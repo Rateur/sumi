@@ -1,6 +1,9 @@
 ---
 title: Microphone and camera
-description: A dot beside the island while an app uses your microphone or your camera.
+description: "An orange dot shows at the top of your screen while an app uses your microphone, a green one for the camera. Rest the cursor on it for the app and a mute button."
+head:
+  - tag: title
+    content: "Which app is using your microphone on Windows | Sumi"
 ---
 
 While an app uses your microphone or your camera, a small black disc splits off beside the island, as on the iPhone. Its dot is orange for the microphone alone, and green while a camera is on, with or without the microphone. The island and its music never move for it.

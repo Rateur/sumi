@@ -1,6 +1,9 @@
 ---
 title: Utilisation et températures
-description: L'utilisation de votre PC, en direct, et les températures de sa carte graphique et de ses SSD, depuis la barre de commande, avec un coup d'œil quand une pièce chauffe trop.
+description: "Tapez temp pour la température de votre carte graphique et de vos SSD, ou cpu pour l'utilisation en direct. Pas de température du processeur."
+head:
+  - tag: title
+    content: "Température de la carte graphique et du SSD sur PC | Sumi"
 ---
 
 Tapez `processeur` ou `température` dans la barre de commande : la pastille donne la réponse, et Entrée ouvre un panneau avec l'utilisation de votre PC, en direct, à côté de ses températures. Un coup d'œil s'affiche quand une pièce chauffe trop.

@@ -1,6 +1,9 @@
 ---
 title: Barre de commande
-description: Appuyez sur Win+Alt+S et tapez un minuteur, un calcul, le nom d'une app ou une question.
+description: "Appuyez sur Win+Alt+S et tapez une app, un site, un calcul, un minuteur ou une question pour Claude ou ChatGPT. Gratuit, pour Windows 10 et 11."
+head:
+  - tag: title
+    content: "Barre de commande pour Windows : apps, fichiers, calculs | Sumi"
 ---
 
 Appuyez sur `Win+Alt+S` et l'île devient une barre. Tapez, regardez la pastille à droite, puis appuyez sur Entrée. Appuyez à nouveau sur le raccourci ou sur Échap pour la refermer. Si une autre app l'utilise déjà, le raccourci est `Alt+Maj+S`. Vous pouvez en choisir un autre dans les [réglages](../settings/).

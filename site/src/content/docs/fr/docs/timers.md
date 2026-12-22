@@ -1,6 +1,9 @@
 ---
 title: Minuteurs
-description: Tapez une durée dans la barre de commande et l'île lance le compte à rebours.
+description: "Appuyez sur Win+Alt+S, tapez 25m, et le compte à rebours démarre en haut de l'écran. Donnez-lui un nom, mettez-le en pause. Un carillon doux sonne à la fin."
+head:
+  - tag: title
+    content: "Minuteur à l'écran pour Windows | Sumi"
 ---
 
 Appuyez sur `Win+Alt+S`, tapez une durée, puis appuyez sur Entrée. La barre se replie en minuteur. Les minuteurs suivent l'horloge et restent justes quand le PC se met en veille.
