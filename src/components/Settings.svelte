@@ -588,10 +588,11 @@
   let resetButton = $state<HTMLButtonElement>()
 
   async function reset() {
-    const before = { settings: view.settings, startup: view.startup }
+    clearTimeout(undoTimer)
+    // The first press's: a second one would undo to the defaults.
+    undo ??= { settings: view.settings, startup: view.startup }
     await set(DEFAULTS)
     if (!view.startup) await call('settings_startup', { on: true })
-    undo = before
     clearTimeout(undoTimer)
     undoTimer = setTimeout(() => (undo = undefined), 6000)
   }

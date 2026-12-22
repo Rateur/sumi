@@ -30,7 +30,7 @@ For 4 seconds, a glyph, then "Paris · 12° · Cloudy" and below it the day's lo
 
 ## Privacy
 
-The weather is the only thing in Sumi that uses the network, and only after you allow it.
+Besides the check for [updates](../updates/), the weather is the only thing in Sumi that uses the network, and only after you allow it.
 
 - **What leaves your PC**, each time you ask: the city you typed goes to Open-Meteo's geocoding service, then its coordinates, never your own location, to its forecast service. Like any website, Open-Meteo sees your IP address, and keeps it in its logs for up to 90 days: see its [terms](https://open-meteo.com/en/terms).
 - **What Sumi keeps**: your yes and the city you last asked for, on this PC, encrypted by Windows for your account, until you pick **Forget the weather**. Nothing goes to a log, and the answers are never cached.

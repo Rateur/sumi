@@ -7,6 +7,7 @@ import cover from '../assets/cover.webp';
 import { home, type Lang } from '../i18n/home';
 import { motionVars } from '../../../src/lib/curves';
 import { BUBBLE, GAP, TAG, TAG_GAP } from '../../../src/lib/shapes';
+import Mark from './Mark.astro';
 
 interface Props {
 	lang: Lang;
@@ -20,8 +21,6 @@ const prefix = lang === 'fr' ? `${base}fr/` : base;
 const otherHome = lang === 'fr' ? base : `${base}fr/`;
 const download = 'https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe';
 const repo = 'https://github.com/Rateur/sumi';
-const mark =
-	'M292 330H732A80 80 0 0 1 732 490H566C540 490 522.5 525.3 553.1 551A64 64 0 1 1 470.9 551C501.5 525.3 484 490 458 490H292A80 80 0 0 1 292 330Z';
 const og = new URL(`${base}og.png`, Astro.site).href;
 // The app's own island, built by `npm run showcase`, in the page's language, with a made-up song. The tint is what the
 // app reads from the cover.
@@ -33,7 +32,9 @@ const send = `mailto:?subject=Sumi&body=${encodeURIComponent(new URL(prefix, Ast
 const settings = `${base}island/settings.html?lang=${lang}`;
 // The roadmap's done steps fold into one line that lists their versions; the later ones go without a number, and the
 // README, in the page's language, has the whole list.
-const doneTags = [...new Set(t.roadmap.flatMap((r) => (r.group === 'done' ? [r.tag] : [])))];
+const done = t.roadmap.filter((r) => r.group === 'done');
+const doneTags = [...new Set(done.map((r) => r.tag))];
+const now = t.roadmap.filter((r) => r.group === 'now');
 const later = t.roadmap.filter((r) => r.group === 'later');
 const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md#feuille-de-route` : `${repo}#roadmap`;
 ---
@@ -76,7 +77,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		<nav class="nav" data-ui aria-label={t.navLabel}>
 			<div class="nav-bar">
 				<a class="brand" href={prefix}>
-					<svg aria-hidden="true" width="18" height="18" viewBox="192 192 640 640"><path transform="translate(0 15)" fill="currentColor" d={mark}></path></svg>
+					<Mark />
 					<span>Sumi</span>
 				</a>
 				<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label={t.menu}>
@@ -145,7 +146,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="what">{t.what}</p>
 				<span class="cue" aria-hidden="true"></span>
 				<div class="band">
-					<Image src={painting} alt={t.paintingAlt} widths={[960, 1600, 2400]} sizes="100vw" loading="eager" />
+					<Image src={painting} alt={t.paintingAlt} widths={[960, 1600, 2400]} sizes="100vw" priority />
 				</div>
 			</section>
 
@@ -154,7 +155,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="keys" data-reveal style="--d: 1">{t.clipLine}</p>
 				<div class="clip-stage fits" data-ui data-reveal style="--d: 2" data-scene="clip" aria-hidden="true">
 					<span class="scene-keys">Win + Alt + V</span>
-					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.clipNote}</p>
 				<p class="ask-note" data-reveal style="--d: 3">{t.clipPrivacy}</p>
@@ -164,7 +165,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<h2 id="ask-title" class="h2" data-reveal>{t.askTitle}</h2>
 				<p class="keys" data-reveal style="--d: 1">{t.askLine}</p>
 				<div class="ask-stage fits" data-ui data-reveal style="--d: 2" data-app={t.askApp} data-question={t.askQuestion}>
-					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.askNote}</p>
 			</section>
@@ -174,7 +175,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="keys" data-reveal style="--d: 1">{t.everyLine}</p>
 				<div class="clip-stage fits" data-ui data-reveal style="--d: 2" data-scene="every" aria-hidden="true">
 					<span class="scene-keys">Win + Alt + A</span>
-					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.everyNote}</p>
 			</section>
@@ -183,7 +184,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<h2 id="update-title" class="h2" data-reveal>{t.updateTitle}</h2>
 				<p class="keys" data-reveal style="--d: 1">{t.updateLine}</p>
 				<div class="ask-stage fits" data-ui data-reveal style="--d: 2" data-scene="update" aria-hidden="true">
-					<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+					<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.updateNote}</p>
 			</section>
@@ -196,14 +197,14 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 						<div class="scene" data-ui data-scene="away" aria-hidden="true">
 							<Image class="scene-wall" src={painting} alt="" widths={[960, 1600, 2400]} sizes="100vw" />
 							<span class="scene-video"></span>
-							<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+							<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 						</div>
 					</article>
 					<article class="quiet-row" data-reveal>
 						<div class="quiet-copy"><h3>{t.quiet[1].title}</h3><p>{t.quiet[1].text}</p></div>
 						<div class="scene" data-ui data-scene="back" aria-hidden="true">
 							<Image class="scene-wall" src={painting} alt="" widths={[960, 1600, 2400]} sizes="100vw" />
-							<iframe src={island} title="" tabindex="-1" aria-hidden="true" loading="lazy"></iframe>
+							<iframe data-src={island} title="" tabindex="-1" aria-hidden="true"></iframe>
 							<svg class="cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l7 19 2.6-7.4L21 11z" fill="#fff" stroke="#0B0B0F" stroke-width="1.6" stroke-linejoin="round"></path></svg>
 						</div>
 					</article>
@@ -217,7 +218,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<div class="tune-stage" data-reveal style="--d: 2">
 					<Image class="scene-wall" src={painting} alt="" widths={[960, 1600, 2400]} sizes="100vw" />
 					<div class="tune-window">
-						<iframe src={settings} title={t.tuneFrame} loading="lazy"></iframe>
+						<iframe data-src={settings} title={t.tuneFrame}></iframe>
 					</div>
 				</div>
 				<p class="ask-note" data-reveal style="--d: 3">{t.tuneNote}</p>
@@ -234,53 +235,53 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 64px">
 									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 								</span>
-								<span class="rm-copy"><strong>{t.doneSummary}</strong></span>
+								<span class="rm-copy"><strong>{done.length} {t.doneSummary}</strong></span>
 								<span class="rm-tags" aria-hidden="true">{doneTags.map((tag) => <span class="rm-tag rm-done">{tag}</span>)}</span>
 							</summary>
 							<ol class="rm">
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[0].title}</strong><span>{t.roadmap[0].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[0].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="hover" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="hover" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[1].title}</strong><span>{t.roadmap[1].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[1].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="fullscreen" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="fullscreen" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[2].title}</strong><span>{t.roadmap[2].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[2].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
 									<span class="rm-live split" data-ui aria-hidden="true" style={`--split: ${(GAP + BUBBLE) / 2}px`}>
-										<iframe data-src={`${island}&${song}`} data-start="music" title="" tabindex="-1" loading="lazy"></iframe>
+										<iframe data-src={`${island}&${song}`} data-start="music" title="" tabindex="-1"></iframe>
 									</span>
 									<span class="rm-copy"><strong>{t.roadmap[3].title}</strong><span>{t.roadmap[3].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[3].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
 									<span class="rm-live split" data-ui aria-hidden="true" style={`--split: ${(TAG_GAP + TAG) / 2}px`}>
-										<iframe data-src={island} data-start="mic" data-hover="mute" title="" tabindex="-1" loading="lazy"></iframe>
+										<iframe data-src={island} data-start="mic" data-hover="mute" title="" tabindex="-1"></iframe>
 									</span>
 									<span class="rm-copy"><strong>{t.roadmap[4].title}</strong><span>{t.roadmap[4].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[4].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.askApp} title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.askApp} title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[5].title}</strong><span>{t.roadmap[5].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[5].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
 									<span class="rm-live split" data-ui aria-hidden="true" style={`--split: ${(GAP + BUBBLE) / 2}px`}>
-										<iframe data-src={island} data-start="pasta" data-hover="hover" title="" tabindex="-1" loading="lazy"></iframe>
+										<iframe data-src={island} data-start="pasta" data-hover="hover" title="" tabindex="-1"></iframe>
 									</span>
 									<span class="rm-copy"><strong>{t.roadmap[6].title}</strong><span>{t.roadmap[6].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[6].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="tuck" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="tuck" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[7].title}</strong><span>{t.roadmap[7].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[7].tag}</span>
 								</li>
@@ -293,27 +294,27 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 									<span class="rm-tag rm-done">{t.roadmap[8].tag}</span>
 								</li>
 								<li class="rm-row rm-tall" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-peek="weather" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-peek="weather" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[9].title}</strong><span>{t.roadmap[9].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[9].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-peek="device" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-peek="device" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[10].title}</strong><span>{t.roadmap[10].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[10].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="capture" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live" data-ui aria-hidden="true"><iframe data-src={island} data-hover="capture" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[11].title}</strong><span>{t.roadmap[11].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[11].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.settingsAsk} title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.settingsAsk} title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[12].title}</strong><span>{t.roadmap[12].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[12].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.gaugesAsk} title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type={t.gaugesAsk} title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[13].title}</strong><span>{t.roadmap[13].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[13].tag}</span>
 								</li>
@@ -334,7 +335,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 									<span class="rm-tag rm-done">{t.roadmap[15].tag}</span>
 								</li>
 								<li class="rm-row" data-reveal>
-									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type="12*7" title="" tabindex="-1" loading="lazy"></iframe></span>
+									<span class="rm-live fits" data-ui aria-hidden="true"><iframe data-src={island} data-start="bar" data-type="12*7" title="" tabindex="-1"></iframe></span>
 									<span class="rm-copy"><strong>{t.roadmap[16].title}</strong><span>{t.roadmap[16].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[16].tag}</span>
 								</li>
@@ -354,20 +355,33 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 									<span class="rm-copy"><strong>{t.roadmap[18].title}</strong><span>{t.roadmap[18].text}</span></span>
 									<span class="rm-tag rm-done">{t.roadmap[18].tag}</span>
 								</li>
+								{/* The steps without a live example yet, so a release never leaves one out. */}
+								{done.slice(19).map((r) => (
+									<li class="rm-row" data-reveal>
+										<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
+											<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+											<span class="rm-more rm-dim">{r.title}</span>
+										</span>
+										<span class="rm-copy"><strong>{r.title}</strong><span>{r.text}</span></span>
+										<span class="rm-tag rm-done">{r.tag}</span>
+									</li>
+								))}
 							</ol>
 						</details>
 					</div>
 					<div class="rm-group rm-g-now">
 						<h3 class="rm-h" data-reveal>{t.groups.now}</h3>
 						<ol class="rm">
-							<li class="rm-row" data-reveal>
-								<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
-									<span class="rm-more rm-dim">{t.roadmap[19].title}</span>
-								</span>
-								<span class="rm-copy"><strong>{t.roadmap[19].title}</strong><span>{t.roadmap[19].text}</span></span>
-								<span class="rm-tag rm-next">{t.roadmap[19].tag}</span>
-							</li>
+							{now.map((r) => (
+								<li class="rm-row" data-reveal>
+									<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
+										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+										<span class="rm-more rm-dim">{r.title}</span>
+									</span>
+									<span class="rm-copy"><strong>{r.title}</strong><span>{r.text}</span></span>
+									<span class="rm-tag rm-next">{r.tag}</span>
+								</li>
+							))}
 						</ol>
 					</div>
 					<div class="rm-group rm-g-later">
@@ -418,7 +432,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		</footer>
 
 		<script>
-			import { inkWater } from '../scripts/fluid';
 			import { bloom } from '../scripts/bloom';
 			import { formatTime, msUntilNextMinute } from '../../../src/lib/clock';
 
@@ -565,6 +578,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			}, reduce ? 0 : 450);
 			new IntersectionObserver(([e]) => {
 				seen = e.isIntersecting;
+				hero.classList.toggle('seen', seen);
 				play();
 			}, { threshold: 0.5 }).observe(hero);
 			document.addEventListener('visibilitychange', play);
@@ -579,22 +593,24 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				});
 			});
 
-			// A frame that loaded before this script ran has already said it's ready: its demo is there.
-			const loaded = (frame: HTMLIFrameElement) => !!frame.contentWindow && '__sumiDemo' in frame.contentWindow;
 			// A line typed into a frame's command bar, a key every 70 ms: each step waits its own delay.
 			const typing = (text: string, first = 70) =>
 				[...text].map((_, i): [number, string] => [i ? 70 : first, `type:${text.slice(0, i + 1)}`]);
 
-			// The done steps are folded: their islands load the first time the fold opens, so none runs before.
-			document.querySelectorAll<HTMLDetailsElement>('.rm-fold').forEach((fold) =>
-				fold.addEventListener('toggle', () => {
-					if (!fold.open) return;
-					fold.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((frame) => {
+			// A frame is the whole app: it loads once the page has, as it comes within a quarter of a screen of the view, so a
+			// visit that stays at the top loads none. The browser's own lazy loading starts four of them with the page. The
+			// roadmap's folded ones wait for their fold to open.
+			const near = new IntersectionObserver(
+				(entries) =>
+					entries.forEach(({ isIntersecting, target }) => {
+						if (!isIntersecting) return;
+						near.unobserve(target);
+						const frame = target as HTMLIFrameElement;
 						frame.src = frame.dataset.src!;
-						delete frame.dataset.src;
-					});
-				}),
+					}),
+				{ rootMargin: '25% 0px' },
 			);
+			addEventListener('load', () => document.querySelectorAll('iframe[data-src]').forEach((frame) => near.observe(frame)));
 
 			// The roadmap's lines already out run the app's own island. Each plays while in view and undoes what it
 			// started when it leaves; hovering the line, or tapping it on a touch screen, plays what that version brought.
@@ -602,7 +618,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				const row = frame.closest<HTMLElement>('.rm-row')!;
 				const say = (name?: string) => name && frame.contentWindow?.postMessage(name, location.origin);
 				const list = (key: string) => frame.dataset[key]?.split(' ').filter(Boolean) ?? [];
-				let [ready, seen, started, on] = [loaded(frame), false, false, false];
+				let [ready, seen, started, on] = [false, false, false, false];
 				let keys: number[] = [];
 				const type = (text: string) => {
 					keys.forEach(clearTimeout);
@@ -760,7 +776,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					start();
 				};
 				addEventListener('message', (e) => e.source === frame.contentWindow && e.data === 'sumi:ready' && greet());
-				if (loaded(frame)) greet();
 				new IntersectionObserver(([e]) => {
 					seen = e.isIntersecting;
 					start();
@@ -811,7 +826,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 						[700, 'bar'],
 						...typing(stage.dataset.question ?? '', 400),
 					];
-			let [askReady, askSeen, askHeld, step, wait] = [loaded(askFrame), false, false, 0, 0];
+			let [askReady, askSeen, askHeld, step, wait] = [false, false, false, 0, 0];
 			const advance = () => {
 				clearTimeout(wait);
 				if (!askReady || !askSeen || askHeld || document.hidden || step >= script.length) return;
@@ -830,6 +845,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			new IntersectionObserver(
 				([e]) => {
 					askSeen = e.isIntersecting;
+					// Left on its timer, the island would count down out of view: the step that clears it comes now.
+					if (!askSeen && script[step]?.[1] === 'clear') {
+						tell('clear');
+						step += 1;
+					}
 					advance();
 				},
 				{ threshold: 0.6 },
@@ -857,9 +877,17 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			document.documentElement.classList.add('js');
 			document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-			const water = document.querySelector<HTMLElement>('.ink');
-			const waterCanvas = document.querySelector<HTMLCanvasElement>('.ink-water');
-			if (water && waterCanvas) inkWater(water, waterCanvas, reduce);
+			// The ink water's script and shaders come with its section, not with the page.
+			const water = document.querySelector<HTMLElement>('.ink')!;
+			if (!reduce)
+				new IntersectionObserver(
+					async (entries, io) => {
+						if (!entries.some((e) => e.isIntersecting)) return;
+						io.disconnect();
+						(await import('../scripts/fluid')).inkWater(water, water.querySelector('canvas')!);
+					},
+					{ rootMargin: '100% 0px' },
+				).observe(water);
 			bloom(document.querySelectorAll<HTMLElement>('.btn, .nav-download'), reduce);
 		</script>
 	</body>
@@ -1304,7 +1332,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	.eq i:nth-child(4) {
 		animation-delay: -0.85s;
 	}
-	.isle[data-state='music'] .eq i {
+	/* Only while the hero is in view: left on the music, the bars would bounce for the whole visit. */
+	.hero.seen .isle[data-state='music'] .eq i {
 		animation-play-state: running;
 	}
 	@keyframes eq {
@@ -2391,6 +2420,14 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		}
 		.end-links {
 			justify-self: start;
+		}
+	}
+	/* Between a phone and a desktop, the versions go under the sentence: beside it, they covered it. */
+	@media (min-width: 761px) and (max-width: 1080px) {
+		.rm-sum .rm-tags {
+			grid-column: 2 / -1;
+			justify-content: flex-start;
+			max-width: none;
 		}
 	}
 	@media (max-width: 1080px) {

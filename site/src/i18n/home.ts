@@ -50,7 +50,7 @@ export const home = {
 		roadmapTitle: 'Roadmap',
 		groups: { done: 'Already here', now: 'Now', next: 'Next', later: 'And after' },
 		roadmapAll: 'The whole roadmap',
-		doneSummary: '17 steps, from the time to calculations',
+		doneSummary: 'steps, from the time to your files',
 		roadmap: [
 			{ title: 'The time', text: 'Centred at the top of your main screen.', tag: '0.1.0', group: 'done' },
 			{ title: 'Spring animations', text: 'The island widens on hover and opens on click.', tag: '0.2.0', group: 'done' },
@@ -112,7 +112,7 @@ export const home = {
 		discussions: 'Discussions',
 		otherLang: 'Français',
 		legalLink: 'Legal notice',
-		credit: 'Painting: Kanō Sanraku, Jinshan Island and West Lake, 1630, The Met (CC0).',
+		credit: 'Painting: Kano Sanraku, Jinshan Island and West Lake, 1630, The Met (CC0).',
 	},
 	fr: {
 		title: 'Sumi, une île pour Windows',
@@ -165,7 +165,7 @@ export const home = {
 		roadmapTitle: 'Feuille de route',
 		groups: { done: 'Déjà là', now: 'En ce moment', next: 'Ensuite', later: 'Et après' },
 		roadmapAll: 'Toute la feuille de route',
-		doneSummary: '17 étapes, de l’heure aux calculs',
+		doneSummary: 'étapes, de l’heure à vos fichiers',
 		roadmap: [
 			{ title: 'L’heure', text: 'Centrée en haut de votre écran principal.', tag: '0.1.0', group: 'done' },
 			{ title: 'Animations à ressort', text: 'L’île s’élargit au survol et s’ouvre au clic.', tag: '0.2.0', group: 'done' },
@@ -227,7 +227,7 @@ export const home = {
 		discussions: 'Discussions',
 		otherLang: 'English',
 		legalLink: 'Mentions légales',
-		credit: 'Peinture : Kanō Sanraku, L’île de Jinshan et le lac de l’Ouest, 1630, The Met (CC0).',
+		credit: 'Peinture : Kano Sanraku, L’île de Jinshan et le lac de l’Ouest, 1630, The Met (CC0).',
 	},
 } as const;
 

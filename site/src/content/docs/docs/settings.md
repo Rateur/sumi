@@ -55,7 +55,7 @@ The page shows what the version brings, each item shown on the island above it, 
 
 ## About
 
-The version, the source code and a bug report on GitHub. **Updates** says whether Sumi is up to date, with **Check now**, or **Install** once a new version is ready. **Check every day**, on from the start, lets Sumi ask GitHub at launch and when the settings open, once a day at most. See [Updates](../updates/). **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
+The version, the source code and a bug report on GitHub. **Updates** says whether Sumi is up to date, with **Check now**, or **Install** once a new version is ready. **Check every day**, on from the start, lets Sumi ask GitHub at launch, and when the settings open a day or more after the last check. See [Updates](../updates/). **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
 
 ## Where they are kept
 
