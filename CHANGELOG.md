@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-22
+
+Security and privacy fixes for the command bar and the clipboard history. If you have 0.15.0, please update.
+
 ### Security
 
 - **A folder opens as a folder, always.** From the command bar, a folder with a program or a script of the same name beside it, such as `setup` next to `setup.exe`, could run that program instead of opening. Only 0.15.0 had this.
@@ -19,6 +23,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 - One value Sumi doesn't know in its settings file no longer resets all the others.
 - Pasting from the clipboard history, or capturing, just as Sumi read a new copy could close Sumi.
 - A screen reader hears a copied link without its login, as the row shows it.
+
+### Changed
+
+- **A new home page** at [sumi-island.com](https://sumi-island.com). It starts from three questions everyone at a PC knows, loads about twice as fast on a phone, tells you what Windows will ask after a download, and on a phone sends the page to your PC.
 
 ## [0.15.0] - 2026-12-21
 
@@ -441,7 +449,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/Rateur/sumi/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Rateur/sumi/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Rateur/sumi/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Rateur/sumi/compare/v0.12.0...v0.13.0
