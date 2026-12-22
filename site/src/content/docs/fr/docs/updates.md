@@ -16,7 +16,7 @@ Pour arrêter ces vérifications, désactivez **Vérifier chaque jour** à la pa
 
 ## Ce que montre l'île
 
-- **Sumi 0.15 est là : cliquez pour l'installer.**, une fois, quand rien d'autre n'occupe l'île : ni barre de commande, ni panneau, ni capture, ni appel, ni minuteur. Si vous la manquez, la page À propos et la barre de commande proposent toujours la mise à jour.
+- **Sumi 0.15 est là : cliquez pour l'installer.**, une fois, quand rien d'autre n'occupe l'île : ni barre de commande, ni panneau, ni capture, ni appel, ni minuteur. Rangée, l'île revient pour la dire. Si vous la manquez, la page À propos et la barre de commande proposent toujours la mise à jour.
 - **Mise à jour… 42 %** pendant le téléchargement.
 - Puis Sumi se ferme, l'installateur tourne sans fenêtre, pour votre compte Windows seulement, et Sumi redémarre quelques secondes plus tard. L'île annonce alors les nouveautés, une fois.
 - **Échec de la mise à jour** si le téléchargement ou sa vérification échoue. Sumi reste comme avant.
