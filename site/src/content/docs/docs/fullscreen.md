@@ -10,7 +10,7 @@ It hides when:
 - a window covers the island's whole screen without a frame, like a video in fullscreen or a game in borderless mode;
 - Windows reports a game in exclusive fullscreen or a presentation.
 
-A maximized window, Alt+Tab and Task View leave it in place, and so does a video filling another screen. A click on another screen while a video plays keeps it hidden.
+A maximized window, Alt+Tab and Task View leave it in place, and so does a video filling another screen. While a video plays, a click on another screen or its desktop, Alt+Tab and Task View keep it hidden.
 
 ## Limits
 
