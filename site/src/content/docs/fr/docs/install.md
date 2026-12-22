@@ -25,7 +25,7 @@ Clic droit sur l'icône Sumi dans la zone de notification, puis **Quitter Sumi**
 
 **Paramètres** › **Applications** › **Applications installées** (sous Windows 10 et la première version de Windows 11 : **Applications et fonctionnalités**) › **Sumi** › **Désinstaller**.
 
-Vos réglages, l'historique du presse-papiers et ce que la barre de commande a appris restent sur le PC. Pour les effacer aussi, cochez **Delete the application data** dans le programme de désinstallation, qui est en anglais.
+Vos réglages, l'historique du presse-papiers, votre oui à la météo avec sa dernière ville et ce que la barre de commande a appris restent sur le PC. Pour les effacer aussi, cochez **Delete the application data** dans le programme de désinstallation, qui est en anglais.
 
 ## Configuration requise
 

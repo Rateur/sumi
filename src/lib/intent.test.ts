@@ -355,11 +355,19 @@ describe('choices', () => {
       expect(top(line, en), line).toMatchObject({ kind: 'none', label: 'Type the path alone' })
     for (const line of ['open file:///C:/Users/me', 'file:///C:/Users/me', 'folder C:\\Users\\me', 'open folder:C:\\Users', 'can you open D:\\a'])
       expect(top(line, en), line).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    // However it's asked.
+    for (const line of ['open up C:\\Users\\me', 'pls open C:\\a', 'launch the app C:\\a\\x.exe', 'i want to open the folder C:\\a', 'go to D:\\a'])
+      expect(top(line, en), line).toMatchObject({ kind: 'none', label: 'Type the path alone' })
+    for (const line of ['je veux ouvrir C:\\a', 'ouvre le programme C:\\a\\x.exe', 'j’aimerais ouvrir le dossier C:\\a', 'va dans C:\\a'])
+      expect(top(line), line).toMatchObject({ kind: 'none', label: 'Tapez le chemin seul' })
     // A question about a path is still a question.
     for (const line of ['montre-moi comment vider %TEMP%', 'ouvre un terminal dans C:\\dev', 'montre-moi comment taper ~ au clavier'])
       expect(top(line), line).toMatchObject({ kind: 'ask' })
     for (const line of ['show me how to delete C:\\Windows.old', 'run a virus scan on C:\\', 'show me ~ 10 pasta recipes'])
       expect(top(line, en), line).toMatchObject({ kind: 'ask' })
+    for (const line of ['my C:\\ drive is full, what should I do?', 'the %PATH% variable is broken', '%PATH% variable windows', '10 // 3'])
+      expect(top(line, en), line).not.toMatchObject({ kind: 'none' })
+    expect(top('mon C:\\ est plein, que faire ?')).toMatchObject({ kind: 'ask' })
     // The chip names the site a browser would open, not the one the address claims.
     for (const url of ['https://evil.example\\@bank.com/a', 'www.bank.com@evil.example', 'https://bank.com:x@evil.example?b'])
       expect(hostOf(url), url).toBe('evil.example')

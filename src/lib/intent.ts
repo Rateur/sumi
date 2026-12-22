@@ -1176,19 +1176,29 @@ const NETWORK = /^"?(?:\\\\|\/\/)(?![?.][\\/])[^\\/]/
 export const isPath = (line: string) => PATH.test(line.trim())
 
 // A path anywhere in a line, network paths and `file:` addresses included.
-const PATH_IN = /(?<![^\s"'‘“«(:])(?:[a-z]:[\\/]|~(?:[\\/]|"?$)|%[\w()]+%|[\\/]{2}(?![?.][\\/])[^\\/]|file:[\\/])/i
-// What stands before a path in a line that only opens or shows it, folded: 'can you open the folder', « affiche-moi ».
-const TO_PATH = new Set(
-  [...OPEN, ...DETS.split(/[|' ]/), 'affiche', 'affiches', 'affichez', 'afficher', 'montre', 'montres', 'montrez']
-    .concat(['montrer', 'show', 'run', 'moi', 'me', 'm', 'ce', 'cet', 'cette', 'this', 'dossier', 'fichier'])
-    .concat(['repertoire', 'folder', 'file', 'directory', 'document', 'please', 'stp', 'svp', 's', 'il', 'te', 'vous'])
-    .concat(['plait', 'peux', 'tu', 'pouvez', 'can', 'could', 'you']),
+const PATH_IN = /(?<![^\s"'‘“«(:])(?:[a-z]:[\\/]|~(?:[\\/]|"?$)|%[\w()]+%|[\\/]{2}(?![?.][\\/])[^\\/\s]|file:[\\/])/i
+// What asks for a path to be opened or shown, folded: a verb, or the word for a file or a folder.
+const SHOWS = new Set(
+  [...OPEN, 'affiche', 'affiches', 'affichez', 'afficher', 'montre', 'montres', 'montrez', 'montrer', 'show', 'run']
+    .concat(['fire', 'boot', 'go', 'browse', 'explore', 'va', 'aller', 'parcours', 'parcourir', 'dossier', 'fichier'])
+    .concat(['repertoire', 'dossiers', 'fichiers', 'folder', 'folders', 'file', 'files', 'directory', 'document', 'cd']),
+)
+// What may stand around it: 'can you open up the', « je voudrais que tu m'ouvres le ».
+const AROUND = new Set(
+  [...DETS.split(/[|' ]/), 'moi', 'me', 'm', 'ce', 'cet', 'cette', 'this', 'please', 'pls', 'plz', 'stp', 'svp', 's']
+    .concat(['il', 'te', 'vous', 'plait', 'peux', 'tu', 'pouvez', 'can', 'could', 'would', 'you', 'u', 'up', 'to', 'in'])
+    .concat(['i', 'want', 'like', 'je', 'j', 'veux', 'voudrais', 'aimerais', 'pourrais', 'pourriez', 'est', 'que', 'dans'])
+    .concat(['hey', 'hi', 'ok', 'sumi', 'path', 'chemin', 'emplacement', 'logiciel'])
+    .concat(['app', 'appli', 'application', 'program', 'programme']),
 )
 
 /** Whether a line only opens or shows a path: « ouvre le dossier C:\Users ». « comment vider %TEMP% » is a question. */
 const opensPath = (line: string) => {
   const at = line.search(PATH_IN)
-  return at >= 0 && fold(line.slice(0, at)).split(/[^a-z]+/).every((word) => !word || TO_PATH.has(word))
+  if (at < 0) return false
+  const words = fold(line.slice(0, at)).split(/[^a-z]+/).filter(Boolean)
+  if (!words.length) return /^file:/i.test(line.slice(at))
+  return words.some((word) => SHOWS.has(word)) && words.every((word) => SHOWS.has(word) || AROUND.has(word))
 }
 
 // The endings a web address is typed with. A file's own, as `.md`, `.rs`, `.py` or `.sh`, never reads as one.
@@ -1673,6 +1683,7 @@ export function choices<A extends App>(line: string, options: Options<A>): Choic
       const object = typed.slice(read.at[from], read.at[to - 1] + 1)
       const url = siteOf(object)
       if (url) return [{ kind: 'site', url, label: `${WORDS[lang].open} ${hostOf(url)}` }, typed]
+      if (isPath(object) || NETWORK.test(object)) return [{ kind: 'none', label: WORDS[lang].alone }, typed]
       const none = WORDS[lang].none(object)
       if (verb[1] && !KEYWORDS.has(verb[3].split(' ')[0])) return [ask(order[0], typed, claudeApp, lang, none), typed]
     }

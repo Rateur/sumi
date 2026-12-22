@@ -25,7 +25,7 @@ Right-click the Sumi icon in the notification area, then select **Quit Sumi**.
 
 **Settings** › **Apps** › **Installed apps** (on Windows 10 and early versions of Windows 11: **Apps & features**) › **Sumi** › **Uninstall**.
 
-Your settings, your clipboard history and what the command bar learned stay on the PC. To erase them too, tick **Delete the application data** in the uninstaller.
+Your settings, your clipboard history, your yes to the weather with its last city and what the command bar learned stay on the PC. To erase them too, tick **Delete the application data** in the uninstaller.
 
 ## Requirements
 
