@@ -13,7 +13,6 @@ export default defineConfig({
 		starlight({
 			title: 'Sumi',
 			description: 'A free, open-source island for the top of your Windows screen.',
-			logo: { src: './src/assets/mark-paper.svg' },
 			components: {
 				Header: './src/components/docs/Header.astro',
 				ThemeProvider: './src/components/docs/ThemeProvider.astro',
