@@ -4,11 +4,19 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-22
+
+The island tells you about a new version more reliably, and stays away from a fullscreen video.
+
 ### Fixed
 
 - With two screens, a click on the desktop of the other one no longer brings the island back over a fullscreen video when the cursor returns to it. Alt+Tab and Task View no longer do either.
 - The island no longer misses a new version when GitHub answers just as Sumi starts or while it is tucked. Found while something else has the island, it is said at the next check.
 - As Sumi started, a click on **click to install** could open the clock. It installs the update.
+
+### Changed
+
+- The licences of the open source code Sumi is built with come with the app, in `THIRD_PARTY_NOTICES.md`, and are [on the site](https://sumi-island.com/licences.txt).
 
 ## [0.15.1] - 2026-12-22
 
@@ -455,7 +463,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.1...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.2...HEAD
+[0.15.2]: https://github.com/Rateur/sumi/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/Rateur/sumi/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Rateur/sumi/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Rateur/sumi/compare/v0.13.0...v0.14.0
