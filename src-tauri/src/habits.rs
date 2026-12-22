@@ -9,7 +9,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
-use crate::{clipboard, settings};
+use crate::{clipboard, settings, weather};
 
 /// The sealed habits, in the app's local data folder.
 const KEPT: &str = "habits";
@@ -75,16 +75,32 @@ fn delete(dir: &Path) {
     }
 }
 
-/// The habits kept from an earlier start, or none while the settings don't allow them.
+/// `habits` without the weather's, by the name the page gives them (`habitKey` in src/lib/habits.ts).
+fn dry(mut habits: Vec<Habit>) -> Vec<Habit> {
+    habits.retain(|habit| !habit.k.starts_with("weather"));
+    habits
+}
+
+/// The habits kept from an earlier start, or none while the settings don't allow them. Up to 0.15.0 the bar learned a
+/// city before the weather's yes, and kept it after a forget: without a yes, those go.
 #[tauri::command]
 pub fn habits_kept(app: AppHandle) -> Vec<Habit> {
     if !settings::get(&app).habits {
         return Vec::new();
     }
-    app.path()
-        .app_local_data_dir()
-        .map(|dir| load(&dir))
-        .unwrap_or_default()
+    let Ok(dir) = app.path().app_local_data_dir() else {
+        return Vec::new();
+    };
+    let kept = load(&dir);
+    if weather::kept(&app) {
+        return kept;
+    }
+    let all = kept.len();
+    let left = dry(kept);
+    if left.len() < all {
+        let _ = save(&dir, &left);
+    }
+    left
 }
 
 /// The habits after an Enter, kept while the settings allow them. Not async, so on the main thread and in order with
@@ -124,6 +140,21 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sumi-habits-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
+    }
+
+    #[test]
+    fn without_a_yes_the_weather_s_cities_go_alone() {
+        let named = |k: &str| Habit {
+            k: k.into(),
+            ..spotify()
+        };
+        let left = dry(vec![
+            named("weather:paris"),
+            named("app:Spotify"),
+            named("weather"),
+        ]);
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].k, "app:Spotify");
     }
 
     #[test]

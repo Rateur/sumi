@@ -334,8 +334,9 @@ export function untracked(url: string): string {
  */
 export function linkParts(url: string, clean = false): { domain: string; rest: { text: string; tracker: boolean }[] } {
   const { head, params, hash } = split(url.trim())
-  const authority = head.replace(/^https?:\/\//i, '')
-  const slash = authority.indexOf('/')
+  // A browser reads `\` as `/`: `https://evil.example\@bank.com` opens evil.example.
+  const authority = head.replace(/^https?:\/\/[\\/]*/i, '')
+  const slash = authority.search(/[\\/]/)
   const [domain, path] = slash < 0 ? [authority, ''] : [authority.slice(0, slash), authority.slice(slash)]
   const lead = clean ? params.findIndex((param) => !isTracker(param)) : 0
   const query = params.map((param, i) => ({ text: (i === lead ? '?' : '&') + param, tracker: isTracker(param) }))
