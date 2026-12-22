@@ -1,6 +1,6 @@
 ---
 title: Historique du presse-papiers
-description: "Appuyez sur Win+Alt+V, tapez pour retrouver ce que vous avez copié, Entrée le colle. Tab colle un lien sans ses traqueurs. 100 textes, chiffrés, sur votre PC."
+description: "Appuyez sur Win+Alt+V, tapez pour retrouver ce que vous avez copié, Entrée le colle. Tab propose de coller un lien sans ses traqueurs. 100 textes, chiffrés, sur votre PC."
 head:
   - tag: title
     content: "Historique du presse-papiers pour Windows | Sumi"

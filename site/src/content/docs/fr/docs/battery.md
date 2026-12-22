@@ -1,6 +1,6 @@
 ---
 title: Batterie
-description: "La batterie de votre PC, casque, enceinte, manette et souris dans un panneau, avec une alerte à 20 %. Même celle de certains appareils que Windows ne lit pas."
+description: "La batterie de votre PC, de votre casque, de votre enceinte, de votre manette et de votre souris dans un panneau, avec une alerte à 20 %. Même celle de certains appareils que Windows ne lit pas."
 head:
   - tag: title
     content: "Voir la batterie de votre casque Bluetooth sur PC | Sumi"

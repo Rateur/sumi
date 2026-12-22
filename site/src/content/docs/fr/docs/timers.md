@@ -1,6 +1,6 @@
 ---
 title: Minuteurs
-description: "Appuyez sur Win+Alt+S, tapez 25m, et le compte à rebours démarre en haut de l'écran. Donnez-lui un nom, mettez-le en pause. Un carillon doux sonne à la fin."
+description: "Appuyez sur Win+Alt+S, tapez 25m, puis Entrée : le compte à rebours démarre en haut de l'écran. Donnez-lui un nom, mettez-le en pause, lancez-en plusieurs. Un carillon doux sonne à la fin."
 head:
   - tag: title
     content: "Minuteur à l'écran pour Windows | Sumi"

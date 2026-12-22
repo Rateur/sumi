@@ -1,6 +1,6 @@
 ---
 title: Timers
-description: "Press Win+Alt+S, type 25m, and the countdown starts at the top of your screen. Name it, pause it, run several. A soft chime rings when it ends."
+description: "Press Win+Alt+S, type 25m, press Enter: the countdown starts at the top of your screen. Name it, pause it, run several. A soft chime rings when it ends."
 head:
   - tag: title
     content: "On-screen countdown timer for Windows | Sumi"
