@@ -1273,10 +1273,14 @@
       listen<Device>('power://device-low', ({ payload }) => notice({ kind: 'deviceLow', device: payload })),
       listen<Device>('power://device-gone', ({ payload }) => notice({ kind: 'deviceGone', device: payload }, connects)),
       listen<Part>('thermal://hot', ({ payload }) => notice({ kind: 'hot', part: payload })),
-      // The tray's forget: the next weather asks for the yes again, and a bare « météo » for a city.
+      // The tray's forget: the next weather asks for the yes again, a bare « météo » for a city, and what the bar
+      // learned of the weather goes too.
       listen('weather://forget', () => {
         consented = false
         here = undefined
+        if (!habits.some((h) => h.k.startsWith('weather'))) return
+        habits = habits.filter((h) => !h.k.startsWith('weather'))
+        invoke('habits_keep', { habits }).catch(console.error)
       }),
       listen<Settings>('settings://changed', ({ payload }) => {
         apply(payload)
@@ -2314,7 +2318,8 @@
       (choice.kind === 'battery' && !opens(battery)) ||
       (choice.kind === 'temperature' && !readable(thermal))
     if (!barOpen || empty) return
-    if (!asking && !allowing && !locate) learn(choice)
+    // Before the yes to the weather, a city is not learned: a no keeps nothing.
+    if (!asking && !allowing && !locate && (choice.kind !== 'weather' || consented)) learn(choice)
     if (choice.kind === 'weather') return weather(choice)
     if (choice.kind === 'clipboard') return allowing ? allow() : read().then(shows)
     // The bar folds into the capture's pill, and keeps the focus for its keys.
@@ -2680,17 +2685,13 @@
 
   // The list never shows in a screenshot or a shared screen. The island comes back to them once the list has left,
   // unless a capture started over it: that one keeps the island out until it ends, and Rust brings it back then.
-  let unhide: ReturnType<typeof setTimeout> | undefined
+  const listShown = $derived(parts.bar && !!history)
   $effect(() => {
-    if (!tauri || !history) return
-    clearTimeout(unhide)
-    invoke('clipboard_hide', { hidden: true }).catch(console.error)
-    return () => {
-      unhide = setTimeout(() => {
-        if (!capturing) invoke('clipboard_hide', { hidden: false }).catch(console.error)
-      }, EXIT.duration)
-    }
+    if (tauri && listShown) invoke('clipboard_hide', { hidden: true }).catch(console.error)
   })
+  const listLeft = () => {
+    if (tauri && !listShown && !capturing) invoke('clipboard_hide', { hidden: false }).catch(console.error)
+  }
 
   // --- Screen capture ---
 
@@ -3628,6 +3629,7 @@
         {paths}
         onrun={act}
         onclose={() => closeBar()}
+        onleft={listLeft}
       />
     {:else if parts.bar && helping}
       <Actions

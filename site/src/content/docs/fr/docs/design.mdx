@@ -153,7 +153,7 @@ Deux colonnes de jauges : l'utilisation à gauche, voir [Utilisation](#utilisat
 
 ## Météo
 
-Demandée dans la barre de commande seulement : pas de météo au repos, pas d'alerte et rien au lancement. C'est la seule requête réseau de Sumi, et elle attend un oui.
+Demandée dans la barre de commande seulement : pas de météo au repos, pas d'alerte et rien au lancement. Elle attend un oui. La seule autre requête réseau de Sumi est la recherche de mises à jour.
 
 - **Mots** : `météo`, `meteo` ou `weather` seuls sur la ligne, avec une ville ou non (`météo Lyon`, `météo à Lyon`, `weather in Paris`), finis par `demain` ou `tomorrow` ou non. Une ville n'a que des lettres, 4 mots au plus. `temps` n'est pas un mot de la météo : seul, il donne les températures. La pastille est calculée sur le PC pendant la frappe : « Météo Lyon », « Météo Lyon demain ». Ces mots passent avant le nom exact d'une app, car l'app météo de Windows s'appelle « Météo » ; Tab la propose toujours.
 - **Sans ville tapée** : la dernière ville trouvée, gardée d'un lancement à l'autre. Avant, la pastille dit « Météo · tapez une ville » et Entrée ne fait rien.

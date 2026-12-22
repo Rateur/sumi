@@ -252,6 +252,13 @@ describe('links', () => {
     expect(linkParts('https://a.fr/@me').domain).toBe('a.fr')
   })
 
+  it('names the site a link opens, not the one it claims', () => {
+    for (const url of ['https://evil.example\\@bank.com/login', 'https://bank.com@evil.example', 'https://\\evil.example/a']) {
+      expect(linkParts(url).domain, url).toBe('evil.example')
+      expect(new URL(url).host, url).toBe('evil.example')
+    }
+  })
+
   it('shows the link without its trackers as it pastes', () => {
     const shown = (url: string) => {
       const { domain, rest } = linkParts(url, true)
