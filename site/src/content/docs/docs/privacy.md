@@ -1,6 +1,6 @@
 ---
 title: Privacy
-description: Sumi collects nothing.
+description: "No account, no telemetry. Sumi goes online for updates, which you can turn off, and for the weather, after your yes."
 ---
 
 Sumi has no account, no telemetry and no analytics. What it shows comes from Windows and stays on your PC: the music's title, artist and artwork, which apps use the microphone or the camera, the battery of your PC and of your Bluetooth devices, its usage, and the temperatures of its graphics card and drives. For a JBL speaker's battery, Sumi connects to your own speaker over Bluetooth LE for a moment; nothing leaves the PC.

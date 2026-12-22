@@ -1,6 +1,9 @@
 ---
 title: Install
-description: Download and install Sumi on Windows 10 or 11.
+description: "Download Sumi-setup.exe: free, under 2 MB. Why Windows warns you, what to click, and how to uninstall it."
+head:
+  - tag: title
+    content: "Install Sumi on Windows 10 and 11"
 ---
 
 Sumi runs on Windows 10 and 11, 64-bit.

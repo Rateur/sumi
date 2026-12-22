@@ -1,6 +1,9 @@
 ---
 title: Command bar
-description: Press Win+Alt+S and type a timer, a calculation, an app or a question.
+description: "Press Win+Alt+S and type an app, a website, a sum, a timer or a question for Claude or ChatGPT. Free, for Windows 10 and 11."
+head:
+  - tag: title
+    content: "Command bar for Windows: apps, files, sums, questions | Sumi"
 ---
 
 Press `Win+Alt+S` and the island becomes a bar. Type, check the chip on the right, then press Enter. Press the shortcut again or Esc to close it. If another app already uses it, the shortcut is `Alt+Shift+S`. You can pick another in [Settings](../settings/).

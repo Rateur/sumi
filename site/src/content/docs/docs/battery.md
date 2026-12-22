@@ -1,6 +1,9 @@
 ---
 title: Battery
-description: Every battery in one panel, and a peek as you plug in, when the battery runs low, and when a headset connects.
+description: "The battery of your laptop, headphones, speaker, controller and mouse in one panel, with a warning at 20 %. Even some devices Windows shows no level for."
+head:
+  - tag: title
+    content: "Bluetooth headphones battery level on Windows | Sumi"
 ---
 
 The island shows your laptop's battery and the Bluetooth devices that report theirs to Windows, such as headsets, speakers, controllers, mice and keyboards. The island shows no battery at rest. Type `battery` for the batteries panel, and a peek shows when you plug in, run low or connect a headset.

@@ -1,6 +1,9 @@
 ---
 title: Installer
-description: Télécharger et installer Sumi sur Windows 10 ou 11.
+description: "Téléchargez Sumi-setup.exe : gratuit, moins de 2 Mo. Pourquoi Windows vous avertit, où cliquer, et comment désinstaller Sumi."
+head:
+  - tag: title
+    content: "Installer Sumi sur Windows 10 et 11"
 ---
 
 Sumi fonctionne sur Windows 10 et 11, 64 bits.
