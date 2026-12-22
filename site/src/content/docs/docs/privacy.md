@@ -17,7 +17,7 @@ Sumi makes two kinds of requests, and nothing else.
 
 **Updates**, on from the start:
 
-- At launch and when you open the settings, at most once a day, Sumi asks GitHub for its latest version. GitHub sees your IP address and Sumi's version. Installing an update downloads it from GitHub.
+- At launch, and when you open the settings a day or more after the last check, Sumi asks GitHub for its latest version. GitHub sees your IP address. Installing an update downloads it from GitHub.
 - Turn off **Check every day** in Settings, on the About page, and Sumi asks only when you do.
 
 See [Weather](../weather/) and [Updates](../updates/).

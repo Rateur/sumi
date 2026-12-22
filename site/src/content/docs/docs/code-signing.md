@@ -28,4 +28,4 @@ Every member uses two-factor authentication on GitHub.
 
 ## Privacy
 
-Sumi doesn't send any information to another computer unless you ask it to. See the [privacy page](../privacy/).
+Sumi makes two kinds of requests: the check for updates, which you can turn off, and the weather, once you allow it. See the [privacy page](../privacy/).

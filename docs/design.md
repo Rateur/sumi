@@ -147,7 +147,7 @@ Two columns of gauges: the usage on the left, see [Usage](#usage), and the tempe
 
 ## Weather
 
-Asked in the command bar only: no weather at rest, no alert and nothing at launch. It is Sumi's only network request, and it waits for a yes.
+Asked in the command bar only: no weather at rest, no alert and nothing at launch. It waits for a yes. Sumi's only other network request is the check for updates.
 
 - **Words**: `météo`, `meteo` or `weather` on a line of their own, with a city or not (`météo Lyon`, `météo à Lyon`, `weather in Paris`), ending with `demain` or `tomorrow` or not. A city is letters only, 4 words at most. `temps` is no weather word: alone, it gives the temperatures. The chip is worked out on the PC as you type: "Weather Paris", "Weather Paris tomorrow". These words come before an app's exact name, since Windows' own weather app is called "Weather"; Tab still offers it.
 - **No city typed**: the city last found, kept across restarts. Before one, the chip reads "Weather · type a city" and Enter does nothing.
