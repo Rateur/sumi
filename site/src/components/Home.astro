@@ -358,7 +358,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 								{/* The steps without a live example yet, so a release never leaves one out. */}
 								{done.slice(19).map((r) => (
 									<li class="rm-row" data-reveal>
-										<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 170px">
+										<span class="rm-pill" data-ui aria-hidden="true" style="--w0: 64px; --w1: 208px">
 											<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 											<span class="rm-more rm-dim">{r.title}</span>
 										</span>
@@ -452,7 +452,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				nav.style.width = `${width}px`;
 				// The panel takes its final width at once, so its height is measured there, not at the width the island grows from.
 				if (open) panel.style.width = `${width}px`;
-				nav.style.height = `${bar.offsetHeight + (open ? panel.scrollHeight : 0)}px`;
+				nav.style.height = `${bar.offsetHeight + (open ? panel.offsetHeight : 0)}px`;
 			};
 			let closing = 0;
 			const setOpen = (open: boolean, on = panel) => {
@@ -485,7 +485,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					a.addEventListener('click', (e) => {
 						e.preventDefault();
 						navigator.share({ title: 'Sumi', url: location.origin + location.pathname }).catch((error: DOMException) => {
-							if (error.name !== 'AbortError') location.href = a.href;
+							if (!['AbortError', 'InvalidStateError'].includes(error.name)) location.href = a.href;
 						});
 					}),
 				);
@@ -597,7 +597,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			const typing = (text: string, first = 70) =>
 				[...text].map((_, i): [number, string] => [i ? 70 : first, `type:${text.slice(0, i + 1)}`]);
 
-			// A frame is the whole app: it loads once the page has, as it comes within a quarter of a screen of the view, so a
+			// A frame is the whole app: it loads once the page is ready, as it comes within a quarter of a screen of the view, so a
 			// visit that stays at the top loads none. The browser's own lazy loading starts four of them with the page. The
 			// roadmap's folded ones wait for their fold to open.
 			const near = new IntersectionObserver(
@@ -610,7 +610,12 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					}),
 				{ rootMargin: '25% 0px' },
 			);
-			addEventListener('load', () => document.querySelectorAll('iframe[data-src]').forEach((frame) => near.observe(frame)));
+			// Not on `load`: a press on Download before it ends the page's loading, and `load` never comes.
+			const watch = () => {
+				if (document.readyState === 'complete') document.querySelectorAll('iframe[data-src]').forEach((frame) => near.observe(frame));
+			};
+			document.addEventListener('readystatechange', watch);
+			watch();
 
 			// The roadmap's lines already out run the app's own island. Each plays while in view and undoes what it
 			// started when it leaves; hovering the line, or tapping it on a touch screen, plays what that version brought.
@@ -982,7 +987,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		top: 12px;
 		left: 50%;
 		translate: -50% 0;
-		width: 280px;
+		/* Its content's, until the script measures it to animate. */
+		width: max-content;
 		height: 48px;
 		overflow: hidden;
 		background: var(--ink);
@@ -1122,6 +1128,13 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	.next b {
 		color: #fff;
 		font-weight: 600;
+	}
+	/* On a short window, or zoomed in, what doesn't fit scrolls inside the island. */
+	.menu,
+	.next-in {
+		max-height: calc(100svh - 72px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.menu-cols {
 		display: grid;
