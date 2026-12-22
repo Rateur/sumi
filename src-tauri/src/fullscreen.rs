@@ -55,6 +55,21 @@ pub fn fills(window: Bounds, monitor: Bounds, style: u32, ex_style: u32, class: 
         && !SHELL.contains(&class)
 }
 
+/// In front, these say nothing about the island's screen, so what fills it stays in charge. The desktop spans every
+/// screen. Alt+Tab and Task View pass over a video: Windows 11's, then Windows 10's and the window shown as it switches.
+const ELSEWHERE: [&str; 5] = [
+    "Progman",
+    "WorkerW",
+    "XamlExplorerHostIslandWindow",
+    "MultitaskingViewFrame",
+    "ForegroundStaging",
+];
+
+/// Whether the window in front is one on the island's screen.
+fn on_screen(class: &str, same_screen: bool) -> bool {
+    same_screen && !ELSEWHERE.contains(&class)
+}
+
 /// The window in front, as the check sees it. `window` is 0 when no window is in front.
 #[derive(Clone, Copy, Debug)]
 pub struct Front {
@@ -244,14 +259,12 @@ pub fn check(own: usize, current: Option<usize>) -> (Option<usize>, Presence) {
     use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows_sys::Win32::Graphics::Gdi::{
-        GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromPoint,
-        MonitorFromWindow,
+        GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONULL, MONITORINFO, MonitorFromWindow,
     };
     use windows_sys::Win32::UI::Shell::SHQueryUserNotificationState;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GA_ROOT, GWL_EXSTYLE, GWL_STYLE, GetAncestor, GetClassNameW, GetCursorPos,
-        GetForegroundWindow, GetWindowLongW, GetWindowRect, IsIconic, IsWindowVisible,
-        WindowFromPoint,
+        GA_ROOT, GWL_EXSTYLE, GWL_STYLE, GetAncestor, GetClassNameW, GetForegroundWindow,
+        GetWindowLongW, GetWindowRect, IsIconic, IsWindowVisible, WindowFromPoint,
     };
 
     unsafe {
@@ -295,18 +308,11 @@ pub fn check(own: usize, current: Option<usize>) -> (Option<usize>, Presence) {
         };
 
         let window = GetForegroundWindow();
-        // The desktop spans every screen, so the one it is on is the one under the cursor.
-        let mut cursor = POINT { x: 0, y: 0 };
-        let monitor_of_front =
-            if SHELL.contains(&class_of(window).as_str()) && GetCursorPos(&mut cursor) != 0 {
-                MonitorFromPoint(cursor, MONITOR_DEFAULTTONULL)
-            } else {
-                MonitorFromWindow(window, MONITOR_DEFAULTTONULL)
-            };
+        let same_screen = MonitorFromWindow(window, MONITOR_DEFAULTTONULL) == screen;
         let front = Front {
             window: window as usize,
             fills: fills_screen(window),
-            on_screen: !window.is_null() && monitor_of_front == screen,
+            on_screen: !window.is_null() && on_screen(&class_of(window), same_screen),
         };
         let center = POINT {
             x: (monitor[0] + monitor[2]) / 2,
@@ -437,6 +443,32 @@ mod tests {
             trigger(Some(7), true, front(0, false, false), None),
             Some(7)
         );
+    }
+
+    #[test]
+    fn the_desktop_and_the_app_switcher_are_on_no_screen() {
+        for class in [
+            "Progman",
+            "WorkerW",
+            "XamlExplorerHostIslandWindow",
+            "MultitaskingViewFrame",
+        ] {
+            assert!(!on_screen(class, true), "{class}");
+        }
+        assert!(on_screen("Chrome_WidgetWin_1", true));
+        assert!(!on_screen("Chrome_WidgetWin_1", false));
+        // Each taskbar is on its own screen.
+        assert!(on_screen("Shell_TrayWnd", true));
+    }
+
+    #[test]
+    fn the_desktop_or_alt_tab_in_front_keeps_it_hidden() {
+        for class in ["WorkerW", "XamlExplorerHostIslandWindow"] {
+            let front = front(9, false, on_screen(class, true));
+            assert_eq!(trigger(Some(7), true, front, Some(7)), Some(7), "{class}");
+            // The video gone, the island is back.
+            assert_eq!(trigger(Some(7), false, front, None), None, "{class}");
+        }
     }
 
     #[test]
