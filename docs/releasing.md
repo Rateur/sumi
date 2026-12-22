@@ -8,7 +8,7 @@ For maintainers. A release goes from `dev` to `main`, then a tag on `main` build
    npm version 0.2.0 --no-git-tag-version
    ```
 
-   Set the same version in `src-tauri/Cargo.toml`, then run `cargo update -p sumi --offline` in `src-tauri`. Add a section to `CHANGELOG.md`, written for users, not developers. Then bring everything users read up to date, in English and French:
+   Set the same version in `src-tauri/Cargo.toml`, then run `cargo update -p sumi --offline` in `src-tauri`. Run `npm run notices`, which brings the crates' licences in `THIRD_PARTY_NOTICES.md` up to date. Add a section to `CHANGELOG.md`, written for users, not developers. Then bring everything users read up to date, in English and French:
 
    - the README: the note on what the current version does, and the roadmap's box for this version;
    - the site: the roadmap in `site/src/i18n/home.ts`, in both languages (the line's tag, and its live preview if the feature has one), the home page if it shows the feature, and the feature's page in the docs;

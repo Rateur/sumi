@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "notices": "node scripts/notices.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

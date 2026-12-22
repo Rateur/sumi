@@ -14,7 +14,7 @@ export type Row = { title: string; section: string; url: string; excerpt: string
 /** Pagefind's options as its own UI sets them with sections: 12-word excerpts keep the words found in a short row. */
 export const searchOptions = (config: object, baseUrl: string) => ({ ...config, baseUrl, excerptLength: 12 })
 
-/** The page's row, then its sections, as Pagefind's own UI picks them (`result_with_subs.svelte`). */
+/** The page's row, then its sections, as Pagefind's own UI picks them (`result_with_subs.svelte`, MIT, see THIRD_PARTY_NOTICES.md). */
 export function rowsFor(data: PagefindData): Row[] {
   const url = data.meta.url || data.url
   const root = data.sub_results[0]?.url === url

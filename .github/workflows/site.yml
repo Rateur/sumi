@@ -5,7 +5,7 @@ name: Site
 on:
   pull_request:
     # The site embeds the app's own island (npm run showcase), so the app's page and code count too.
-    paths: ['site/**', 'src/**', 'index.html', 'vite.config.ts', 'package.json', 'docs/design.md', '.github/CONTRIBUTING.md', '.github/workflows/site.yml']
+    paths: ['site/**', 'src/**', 'index.html', 'vite.config.ts', 'package.json', 'THIRD_PARTY_NOTICES.md', 'docs/design.md', '.github/CONTRIBUTING.md', '.github/workflows/site.yml']
   push:
     branches: [main]
   workflow_dispatch:
