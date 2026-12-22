@@ -1,9 +1,9 @@
 //! Sumi's updates, through Tauri's updater. GitHub's latest release says its version in `latest.json`, and an
 //! update's installer is checked against the public key built into Sumi (tauri.conf.json) before it runs, whatever
-//! the download went through. Asked at launch and as the settings open, at most once a day, while the settings'
-//! « Check every day » is on, which it is from the start; and whenever the user asks, from the settings or the command
-//! bar. GitHub sees the address the request comes from and Sumi's version. Nothing runs between two asks. Installing
-//! runs the installer quietly, for this Windows user only, and Sumi starts again.
+//! the download went through. Asked at launch, and as the settings open a day or more after the last ask, while the
+//! settings' « Check every day » is on, which it is from the start; and whenever the user asks, from the settings or the
+//! command bar. GitHub sees the address the request comes from. Nothing runs between two asks. Installing runs the
+//! installer quietly, for this Windows user only, and Sumi starts again.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};

@@ -98,7 +98,7 @@ export const home = {
 		discussions: 'Discussions',
 		otherLang: 'Français',
 		legalLink: 'Legal notice',
-		credit: 'Painting: Kanō Sanraku, Jinshan Island and West Lake, 1630, The Met (CC0).',
+		credit: 'Painting: Kano Sanraku, Jinshan Island and West Lake, 1630, The Met (CC0).',
 	},
 	fr: {
 		title: 'Sumi, une île pour Windows',
@@ -199,7 +199,7 @@ export const home = {
 		discussions: 'Discussions',
 		otherLang: 'English',
 		legalLink: 'Mentions légales',
-		credit: 'Peinture : Kanō Sanraku, L’île de Jinshan et le lac de l’Ouest, 1630, The Met (CC0).',
+		credit: 'Peinture : Kano Sanraku, L’île de Jinshan et le lac de l’Ouest, 1630, The Met (CC0).',
 	},
 } as const;
 

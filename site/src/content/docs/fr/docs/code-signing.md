@@ -28,4 +28,4 @@ Chaque membre utilise la double authentification sur GitHub.
 
 ## Confidentialité
 
-Sumi n'envoie aucune information à un autre ordinateur sans que vous le demandiez. Voir la [page Confidentialité](../privacy/).
+Sumi fait deux sortes de requêtes : la recherche de mises à jour, que vous pouvez désactiver, et la météo, une fois que vous l'avez autorisée. Voir la [page Confidentialité](../privacy/).

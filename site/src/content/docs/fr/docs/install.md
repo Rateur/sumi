@@ -9,7 +9,7 @@ Sumi fonctionne sur Windows 10 et 11, 64 bits.
 2. Lancez-le. Windows signale un éditeur inconnu : sélectionnez **Informations complémentaires**, puis **Exécuter quand même**.
 3. Ouvrez Sumi depuis le menu Démarrer. L'île apparaît en haut de votre écran principal.
 
-Au premier lancement, l'île dit bonjour et montre le raccourci de la barre de commande. Elle montre ensuite comment ouvrir les réglages, puis l'heure. Un clic dessus passe directement à l'heure. Le raccourci reste dans l'info-bulle de l'icône Sumi, dans la zone de notification.
+Au premier lancement, l'île dit bonjour et montre le raccourci de la barre de commande. Elle montre ensuite comment ouvrir les réglages, puis l'heure. Un clic dessus passe directement à l'heure. Après 10 secondes au repos, elle se range en un trait fin en haut : posez le curseur dessus et elle revient. Le raccourci reste dans l'info-bulle de l'icône Sumi, dans la zone de notification.
 
 Ensuite, Sumi se lance avec Windows. Pour l'éviter, désactivez **Lancer avec Windows** dans ses [réglages](../settings/). Elle se met à jour toute seule : voir [Mises à jour](../updates/).
 
@@ -24,6 +24,8 @@ Clic droit sur l'icône Sumi dans la zone de notification, puis **Quitter Sumi**
 ## Désinstaller
 
 **Paramètres** › **Applications** › **Applications installées** (sous Windows 10 et la première version de Windows 11 : **Applications et fonctionnalités**) › **Sumi** › **Désinstaller**.
+
+Vos réglages, l'historique du presse-papiers, votre oui à la météo avec sa dernière ville et ce que la barre de commande a appris restent sur le PC. Pour les effacer aussi, cochez **Delete the application data** dans le programme de désinstallation, qui est en anglais.
 
 ## Configuration requise
 

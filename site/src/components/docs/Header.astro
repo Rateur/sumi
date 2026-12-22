@@ -1,11 +1,11 @@
 ---
 import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
-import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import Mark from '../Mark.astro';
 import Search from './Search.astro';
 import { ENTER, EXIT, MERGE, PRESS, SPLIT } from '../../../../src/lib/motion';
 import { bezier, spring } from '../../../../src/lib/curves';
 
-const { lang } = Astro.locals.starlightRoute;
+const { lang, siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 const download = lang === 'fr' ? 'Télécharger' : 'Download';
 // The app's press, the bubble's split and merge, and how content comes and goes, for the docs' buttons and Copy.
 const vars = {
@@ -29,7 +29,10 @@ const root = Object.entries(vars)
 
 <div class="island-header">
 	<div class="island">
-		<SiteTitle />
+		<a class="brand" href={siteTitleHref}>
+			<Mark />
+			<span translate="no">{siteTitle}</span>
+		</a>
 		<Search />
 		<div class="island-end sl-hidden md:sl-flex">
 			<LanguageSelect />
@@ -71,15 +74,14 @@ const root = Object.entries(vars)
 		color: #f4f1ea;
 		box-shadow: 0 12px 32px rgb(11 11 15 / 0.2);
 	}
-	.island :global(.site-title) {
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 8px;
 		color: #f4f1ea;
 		font-size: 15px;
 		font-weight: 600;
-		gap: 8px;
-	}
-	.island :global(.site-title img) {
-		height: 18px;
-		width: auto;
+		text-decoration: none;
 	}
 	.island-end {
 		align-items: center;

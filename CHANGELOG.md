@@ -4,6 +4,22 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Security
+
+- **A folder opens as a folder, always.** From the command bar, a folder with a program or a script of the same name beside it, such as `setup` next to `setup.exe`, could run that program instead of opening. Only 0.15.0 had this.
+- **What you type is no longer kept by WebView2.** Windows' WebView2, which draws the island, saved the lines typed in the command bar and in the lists' searches for its own autofill, in clear, on your PC. Sumi never sent them anywhere. Autofill is off now, and what it saved is erased when Sumi starts.
+- A copied link or a typed address shows the site it really opens: a login or a backslash before the `@` could show another name.
+- Asking to open, show or go to a path, such as `open the folder C:\Users`, `show me D:\Photos` or `go to C:\Users`, no longer sends it to an assistant on Enter: the chip asks you to type the path alone, as it did for `open C:\Users`.
+- After a no to the weather, or **Forget the weather**, the city no longer stays in what the command bar has learned.
+- The clipboard history has left the screen before the island shows again in a shared screen or a recording.
+
+### Fixed
+
+- Pressing **Reset** twice in the settings, then **Undo**, gives your settings back rather than the defaults.
+- One value Sumi doesn't know in its settings file no longer resets all the others.
+- Pasting from the clipboard history, or capturing, just as Sumi read a new copy could close Sumi.
+- A screen reader hears a copied link without its login, as the row shows it.
+
 ## [0.15.0] - 2026-12-21
 
 The command bar opens websites, folders, files and Windows' Settings pages, and finds your files by name.
