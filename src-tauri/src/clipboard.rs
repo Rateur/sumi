@@ -541,7 +541,7 @@ fn menu(app: &AppHandle) {
 
 #[cfg(windows)]
 mod os {
-    use std::sync::OnceLock;
+    use std::sync::{Mutex, OnceLock};
     use std::time::{Duration, Instant};
 
     use tauri::{AppHandle, Manager};
@@ -703,6 +703,10 @@ mod os {
         unsafe { RegisterClipboardFormatW(name.as_ptr()) }
     }
 
+    /// Held while Sumi reads or writes the clipboard. Windows lets a window that has it open it again, so a paste from
+    /// one thread would free the memory another one is reading.
+    static BUSY: Mutex<()> = Mutex::new(());
+
     /// Opens the clipboard as `owner`, three tries 20 ms apart while another app holds it.
     fn open(owner: usize) -> bool {
         for attempt in 0..3 {
@@ -742,6 +746,10 @@ mod os {
     /// The clipboard's text, unless the app that copied it marked it private or it is too big to keep.
     // shortcut: text only, so copied files and images aren't kept; add them with a preview of their own.
     pub fn read(owner: usize) -> Option<String> {
+        // Never waited for: emptying the clipboard sends this thread a message, and Sumi's write brings its own news.
+        let Ok(_busy) = BUSY.try_lock() else {
+            return None;
+        };
         if !open(owner) {
             return None;
         }
@@ -779,6 +787,7 @@ mod os {
             .chain([0])
             .flat_map(u16::to_le_bytes)
             .collect();
+        let _busy = BUSY.lock();
         if !open(owner) {
             return false;
         }

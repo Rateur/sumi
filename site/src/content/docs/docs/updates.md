@@ -7,12 +7,12 @@ Sumi updates itself. When a new version is out, the island says so once: **Sumi 
 
 ## When it checks
 
-At launch and when you open the settings, at most once a day. Nothing runs in between. You can also check at any time:
+At launch, and when you open the settings a day or more after the last check. Nothing runs in between. You can also check at any time:
 
 - Type `updates` in the command bar, or pick **Updates** in the list of every action (`Win+Alt+A`).
 - In [Settings](../settings/), on the About page, select **Check now**.
 
-To stop the daily check, turn off **Check every day** on the About page. Sumi then checks only when you ask.
+To stop these checks, turn off **Check every day** on the About page. Sumi then checks only when you ask.
 
 ## What the island shows
 
@@ -31,7 +31,7 @@ A running timer stops when Sumi restarts: let it end first.
 
 ## What GitHub sees
 
-Each check asks GitHub for the latest version, in a small file, `latest.json`. GitHub sees your IP address and Sumi's version, as for any download: see GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Nothing else is sent. See [Privacy](../privacy/).
+Each check asks GitHub for the latest version, in a small file, `latest.json`. GitHub sees your IP address, as for any download: see GitHub's [privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Nothing else is sent. See [Privacy](../privacy/).
 
 ## Before 0.14
 

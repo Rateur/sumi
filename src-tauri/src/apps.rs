@@ -348,6 +348,12 @@ fn opens(path: &str) -> bool {
     ext.is_some_and(|ext| OPENS.contains(&ext.as_str())) && !os::dangerous(path)
 }
 
+/// A folder's path as the Shell must get it, ending in `\`. Without it, the Shell runs a program or a script of the same
+/// name beside the folder: `setup.exe` for `setup`. In Windows' usual form only: with a `/` in it, it still does.
+fn folder(path: &str) -> String {
+    format!(r"{}\", path.trim_end_matches('\\'))
+}
+
 /// The file or the folder a typed path names: `C:\…`, `~\Downloads` or `%APPDATA%`. Off the main thread, as a
 /// sleeping disk may take seconds to answer; a mapped network drive is never asked.
 #[tauri::command]
@@ -448,14 +454,22 @@ pub async fn place_open(window: WebviewWindow, path: String, reveal: bool) -> bo
             return None;
         }
         let path = clipboard::path(&checked).filter(|path| clipboard::on_this_pc(path))?;
-        Some(!reveal && (std::path::Path::new(path).is_dir() || opens(path)))
+        let path = std::path::absolute(path).ok()?;
+        let text = path.to_str()?;
+        Some(if reveal {
+            None
+        } else if path.is_dir() {
+            Some(folder(text))
+        } else {
+            opens(text).then(|| text.to_owned())
+        })
     })
     .await
     .ok()
     .flatten();
     match opening {
-        Some(true) => hand_off(&window, move || os::open(&path)).await,
-        Some(false) => self::reveal(&window, path).await,
+        Some(Some(target)) => hand_off(&window, move || os::open(&target)).await,
+        Some(None) => self::reveal(&window, path).await,
         None => {
             bar::give_back(&window);
             false
@@ -615,6 +629,7 @@ mod os {
             SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW,
         };
         use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+        use windows_sys::w;
 
         let file: Vec<u16> = target.encode_utf16().chain([0]).collect();
         with_com(|| {
@@ -624,6 +639,10 @@ mod os {
                 info.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
                 info.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC;
                 info.lpFile = file.as_ptr();
+                // A folder is only ever opened: a disc's own default may be to run what its autorun.inf names.
+                if target.ends_with('\\') {
+                    info.lpVerb = w!("open");
+                }
                 info.nShow = SW_SHOWNORMAL;
                 ShellExecuteExW(&mut info) != 0
             }
@@ -1041,6 +1060,13 @@ mod tests {
         assert_eq!(read("~bob").as_deref(), Some("~bob"));
         assert_eq!(read(r"%NOPE%\a"), None);
         assert_eq!(expand("~", None, var), None);
+    }
+
+    #[test]
+    fn a_folder_reaches_the_shell_as_a_folder_never_as_the_program_beside_it() {
+        assert_eq!(folder(r"C:\x\setup"), r"C:\x\setup\");
+        assert_eq!(folder(r"C:\x\setup\"), r"C:\x\setup\");
+        assert_eq!(folder(r"C:\"), r"C:\");
     }
 
     #[cfg(windows)]

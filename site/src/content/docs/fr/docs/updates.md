@@ -7,12 +7,12 @@ Sumi se met à jour toute seule. Quand une nouvelle version sort, l'île le dit 
 
 ## Quand elle vérifie
 
-Au lancement et quand vous ouvrez les réglages, au plus une fois par jour. Rien ne tourne entre les deux. Vous pouvez aussi vérifier à tout moment :
+Au lancement, et quand vous ouvrez les réglages un jour ou plus après la dernière vérification. Rien ne tourne entre les deux. Vous pouvez aussi vérifier à tout moment :
 
 - Tapez `mises à jour` dans la barre de commande, ou choisissez **Mises à jour** dans la liste de toutes les actions (`Win+Alt+A`).
 - Dans les [réglages](../settings/), à la page À propos, choisissez **Rechercher**.
 
-Pour arrêter la vérification quotidienne, désactivez **Vérifier chaque jour** à la page À propos. Sumi ne vérifie alors que quand vous le demandez.
+Pour arrêter ces vérifications, désactivez **Vérifier chaque jour** à la page À propos. Sumi ne vérifie alors que quand vous le demandez.
 
 ## Ce que montre l'île
 
@@ -31,7 +31,7 @@ Un minuteur en cours s'arrête quand Sumi redémarre : laissez-le finir d'abord
 
 ## Ce que voit GitHub
 
-Chaque vérification demande à GitHub la dernière version, dans un petit fichier, `latest.json`. GitHub voit votre adresse IP et la version de Sumi, comme pour tout téléchargement : voir sa [déclaration de confidentialité](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement). Rien d'autre n'est envoyé. Voir [Confidentialité](../privacy/).
+Chaque vérification demande à GitHub la dernière version, dans un petit fichier, `latest.json`. GitHub voit votre adresse IP, comme pour tout téléchargement : voir sa [déclaration de confidentialité](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement). Rien d'autre n'est envoyé. Voir [Confidentialité](../privacy/).
 
 ## Avant la 0.14
 
