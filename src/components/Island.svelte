@@ -1400,6 +1400,8 @@
   let version = $state('')
   // A newer Sumi GitHub gave, which the same line offers once: a click installs it.
   let offering = $state<string>()
+  // Found before the island launched, it is offered as it does.
+  let early: string | undefined
   const newsText = $derived(offering ? updateLine(offering, lang) : newsLine(version, lang))
 
   const ask = <T>(command: string, fallback: T) =>
@@ -1441,6 +1443,7 @@
       if (!presenceHeard) presence = state
       greeting = pending ? 'waiting' : 'over'
       launched = true
+      if (early) offer(early)
       // Hidden at launch, the island comes in with the return drop once the fullscreen app ends.
       if (presence === 'hidden') hidden = true
       if (hidden) return
@@ -2432,9 +2435,9 @@
 
   // GitHub's newer version, as Rust heard it at launch, as the settings opened or from the bar: the island says it once,
   // as the news line, when nothing else has it: no bar, panel, capture, call or timer, which a restart would end.
+  // Otherwise the next ask offers it.
   function offer(next: string) {
-    const told = offering === next
-    offering = next
+    if (!launched) return void (early = next)
     const calm =
       greeting === 'over' &&
       presence === 'shown' &&
@@ -2443,11 +2446,14 @@
       !expanded &&
       !capturing &&
       !captureView &&
+      // While a window is moved, Snap layouts has the top.
+      !(away() && tucker === 'move') &&
       !activities.some((a) => a.kind === 'call' || a.kind === 'timer')
-    if (told || !calm) return
+    if (offering === next || !calm) return
+    offering = next
     news = true
-    // The hidden copy measures the new line first.
-    flushed().then(() => play(false))
+    // Played as the welcome is: once the hidden copy holds the new line, and a tucked island is back.
+    greeting = 'waiting'
   }
   if (tauri) ask<string | null>('updates_found', null).then((found) => found && offer(found))
 

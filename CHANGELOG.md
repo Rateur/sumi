@@ -7,6 +7,8 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 ### Fixed
 
 - With two screens, a click on the desktop of the other one no longer brings the island back over a fullscreen video when the cursor returns to it. Alt+Tab and Task View no longer do either.
+- The island always says when a new version is out. It could say nothing when GitHub answered just as Sumi started, while the island was tucked, or after it had been busy.
+- A click on **click to install** always installs the update. As Sumi started, it could open the clock instead.
 
 ## [0.15.1] - 2026-12-22
 
