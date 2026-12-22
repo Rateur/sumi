@@ -1,6 +1,6 @@
 ---
 title: Barre de commande
-description: "Appuyez sur Win+Alt+S et tapez une app, un site, un calcul, un minuteur ou une question pour Claude ou ChatGPT. Gratuit, pour Windows 10 et 11."
+description: "Appuyez sur Win+Alt+S et tapez une app, un site, un calcul, un minuteur ou une question pour Claude ou ChatGPT. Gratuite, pour Windows 10 et 11."
 head:
   - tag: title
     content: "Barre de commande pour Windows : apps, fichiers, calculs | Sumi"

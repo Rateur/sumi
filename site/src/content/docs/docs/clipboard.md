@@ -1,6 +1,6 @@
 ---
 title: Clipboard history
-description: "Press Win+Alt+V, type to find what you copied, Enter to paste it. Tab pastes a link without its trackers. 100 texts, encrypted, on your PC only."
+description: "Press Win+Alt+V, type to find what you copied, Enter to paste it. Tab offers to paste a link without its trackers. 100 texts, encrypted, on your PC only."
 head:
   - tag: title
     content: "Open-source clipboard history for Windows | Sumi"
