@@ -1258,14 +1258,17 @@
       listen('clipboard://toggle', toggleHistory),
       listen('capture://toggle', toggleCapture),
       listen('actions://toggle', toggleActions),
-      listen<string>('updates://found', ({ payload }) => offer(payload)),
       listen<number>('updates://progress', ({ payload }) => installing && showInstalling(payload)),
       listen<string>('capture://pixel', ({ payload }) => pixel(payload)),
       listen('capture://box', boxed),
       listen('island://tuck', toggleTuck),
       listen('island://elsewhere', elsewhere),
       // A window moved or resized: the island makes room for Snap layouts, and comes back unless it was tucked.
-      listen<boolean>('island://moving', ({ payload }) => (payload ? tuckIn('move') : tucker === 'move' && untuck())),
+      listen<boolean>('island://moving', ({ payload }) => {
+        windowMoving = payload
+        if (payload) tuckIn('move')
+        else if (tucker === 'move') untuck()
+      }),
       listen<number>('power://plugged', ({ payload }) => notice({ kind: 'plugged', percent: payload })),
       listen<Low>('power://low', ({ payload }) => notice({ kind: 'low', ...payload })),
       listen<Device>('power://device', ({ payload }) => notice({ kind: 'device', device: payload }, connects)),
@@ -1402,6 +1405,8 @@
   let offering = $state<string>()
   // Found before the island launched, it is offered as it does.
   let early: string | undefined
+  // The version whose line was seen: a line cut before that comes back with the next ask.
+  let told: string | undefined
   const newsText = $derived(offering ? updateLine(offering, lang) : newsLine(version, lang))
 
   const ask = <T>(command: string, fallback: T) =>
@@ -1468,6 +1473,7 @@
   // The welcome plays only while the island is shown and nothing else holds it, and waits until then.
   $effect(() => {
     if (!launched || greeting !== 'waiting' || presence !== 'shown' || hidden || barOpen || expanded || card) return
+    if (offering && withheld) return
     // Tucked, the island comes back first, and plays once it is there.
     if (tuck !== 'shown') return untrack(untuck)
     // Coming back from fullscreen, the return drop is its drop.
@@ -1541,7 +1547,7 @@
     if (spoken) setTimeout(() => (spoken = ''), 1500)
   }
 
-  // A click on the news opens them in the settings window, and counts as seen.
+  // A click on the news, once their line shows, opens them in the settings window, and counts as seen.
   function seeNews() {
     skip()
     if (offering) install()
@@ -1551,7 +1557,8 @@
   function save() {
     if (saved) return
     saved = true
-    if (tauri) invoke('welcome_done').catch(console.error)
+    if (offering) told = offering
+    else if (tauri) invoke('welcome_done').catch(console.error)
   }
 
   // A call, a timer or a song that starts ends the welcome and takes the island. A song already playing may reach
@@ -1805,6 +1812,8 @@
   let notches: Notch[] = []
   let pull: number | undefined
   let armed = true
+  // A window is being moved: Snap layouts has the top.
+  let windowMoving = $state(false)
   // A press on the island, while it is held: where it began, and whether it has gone past a click's square.
   let grip: { x: number; y: number; far: boolean } | undefined
   // A swipe's press doesn't also click the island or its panel as it is released.
@@ -2433,29 +2442,31 @@
 
   // --- Updates ---
 
+  // What an update's line never plays over: a window being moved, a capture, and a call or a timer, which a restart
+  // would end.
+  const withheld = $derived(
+    windowMoving || capturing || !!captureView || activities.some((a) => a.kind === 'call' || a.kind === 'timer'),
+  )
+
   // GitHub's newer version, as Rust heard it at launch, as the settings opened or from the bar: the island says it once,
-  // as the news line, when nothing else has it: no bar, panel, capture, call or timer, which a restart would end.
-  // Otherwise the next ask offers it.
+  // as the news line, when nothing else has it. Otherwise the next ask offers it.
   function offer(next: string) {
     if (!launched) return void (early = next)
-    const calm =
-      greeting === 'over' &&
-      presence === 'shown' &&
-      !hidden &&
-      !barOpen &&
-      !expanded &&
-      !capturing &&
-      !captureView &&
-      // While a window is moved, Snap layouts has the top.
-      !(away() && tucker === 'move') &&
-      !activities.some((a) => a.kind === 'call' || a.kind === 'timer')
-    if (offering === next || !calm) return
+    const calm = greeting === 'over' && presence === 'shown' && !hidden && !barOpen && !expanded && !withheld
+    if (told === next || !calm) return
     offering = next
     news = true
+    saved = false
     // Played as the welcome is: once the hidden copy holds the new line, and a tucked island is back.
     greeting = 'waiting'
   }
-  if (tauri) ask<string | null>('updates_found', null).then((found) => found && offer(found))
+  $effect(() => {
+    if (!tauri) return
+    const stop = listen<string>('updates://found', ({ payload }) => offer(payload))
+    // What Rust heard before this listener existed.
+    stop.then(() => ask<string | null>('updates_found', null)).then((found) => found && offer(found))
+    return () => stop.then((unlisten) => unlisten())
+  })
 
   // A click on that line, or Enter on the bar's: the island says how far the download got, then the installer runs
   // and Sumi starts again. An error says so, and Sumi stays as it was.
@@ -2483,7 +2494,7 @@
     if (!found) return show({ text: words.current, drawing: UPDATE }, 2000)
     clearTimeout(launchTimer)
     launch = undefined
-    offering = undefined
+    told = undefined
     offer(found)
   }
 
@@ -3064,7 +3075,7 @@
         clipboard: toggleHistory,
         list: toggleActions,
         offer: (next: string) => {
-          offering = undefined
+          told = undefined
           installing = false
           offer(next)
         },
@@ -3417,7 +3428,7 @@
       aria-expanded={done ? undefined : expanded}
       lang={done ? lang : undefined}
       onpointerdown={(event) => event.button === 0 && event.currentTarget.setPointerCapture(event.pointerId)}
-      onclick={() => (greeting === 'playing' ? (news ? seeNews() : skip()) : expanded ? (expanded = false) : open())}
+      onclick={() => (greeting === 'playing' ? (news ? welcome && seeNews() : skip()) : expanded ? (expanded = false) : open())}
     ></button>
   {/if}
   <!-- Laid out at the size it is headed for, and revealed by the shape as it grows. The page is in English, like the
