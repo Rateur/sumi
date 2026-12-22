@@ -388,7 +388,7 @@ With reduced motion, the island fades in where it is, already the logo, and each
 ## Updates
 
 - **Asked**: at launch and as the settings open, at most once a day, while **Check every day** is on, which it is from the start; and whenever the user asks, from `updates` or `mises à jour` in the bar, its list of actions, or **Check now** in Settings › About. Rust asks GitHub for `releases/latest/download/latest.json`, 15 s at most, and nothing runs between two asks.
-- **Told**: a newer version is said once, as the welcome's news line, in its shape and words' place: "Sumi 0.15 is here: click to install." It plays only when nothing else has the island: shown, no bar, panel, capture, call or timer. Otherwise it waits for the next ask; Settings › About and the bar still offer it.
+- **Told**: a newer version is said once, as the welcome's news line, in its shape and words' place: "Sumi 0.15 is here: click to install." It plays only when nothing else has the island: shown, no bar, panel, capture, call or timer. Tucked, the island comes back for it, except while a window is moved. Otherwise it waits for the next ask; Settings › About and the bar still offer it.
 - **Installing**: a click on the line, or **Install** in Settings, folds the island into the launch shape with the updates' arrow into a tray and "Updating… 42%", from the download's own count. The installer is checked against the public key in `tauri.conf.json`, then runs quietly, for this Windows user only, and starts Sumi again, whose island drops in and says what's new. A failed download or check says "Update failed" for 3 s, and Sumi stays as it was.
 
 ## Look

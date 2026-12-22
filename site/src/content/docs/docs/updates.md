@@ -16,7 +16,7 @@ To stop these checks, turn off **Check every day** on the About page. Sumi then 
 
 ## What the island shows
 
-- **Sumi 0.15 is here: click to install.**, once, when nothing else has the island: no command bar, panel, capture, call or timer. If you miss it, the About page and the command bar still offer the update.
+- **Sumi 0.15 is here: click to install.**, once, when nothing else has the island: no command bar, panel, capture, call or timer. Tucked, the island comes back to say it. If you miss it, the About page and the command bar still offer the update.
 - **Updating… 42%** while the update downloads.
 - Then Sumi closes, the installer runs without a window, for your Windows account only, and Sumi starts again a few seconds later. The island then says what's new, once.
 - **Update failed** if the download or its check fails. Sumi stays as it was.
