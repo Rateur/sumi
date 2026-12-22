@@ -68,8 +68,7 @@ type Double = { read: Target; write: Target; swap: () => void };
 const PAPER = [244 / 255, 241 / 255, 234 / 255];
 const INK = [11 / 255, 11 / 255, 15 / 255];
 
-export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement, reduce: boolean) {
-	if (reduce) return;
+export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement) {
 	const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
 	if (!gl || !gl.getExtension('EXT_color_buffer_float')) return;
 
@@ -80,12 +79,16 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement, reduce
 		return shader;
 	};
 	const vertex = compile(gl.VERTEX_SHADER, VERTEX);
-	const make = (body: string): Program => {
+	const make = (body: string) => {
 		const program = gl.createProgram()!;
 		gl.attachShader(program, vertex);
 		gl.attachShader(program, compile(gl.FRAGMENT_SHADER, HEAD + body));
 		gl.bindAttribLocation(program, 0, 'aPosition');
 		gl.linkProgram(program);
+		return program;
+	};
+	// Asked once all nine are linking: each question waits for the driver's compiler, which works on them side by side.
+	const ask = (program: WebGLProgram): Program => {
 		const uniforms: Program['uniforms'] = {};
 		const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
 		for (let i = 0; i < count; i++) {
@@ -94,7 +97,8 @@ export function inkWater(section: HTMLElement, canvas: HTMLCanvasElement, reduce
 		}
 		return { program, uniforms };
 	};
-	const p = Object.fromEntries(Object.entries(SHADERS).map(([k, v]) => [k, make(v)])) as Record<keyof typeof SHADERS, Program>;
+	const linking = Object.entries(SHADERS).map(([k, v]) => [k, make(v)] as const);
+	const p = Object.fromEntries(linking.map(([k, program]) => [k, ask(program)])) as Record<keyof typeof SHADERS, Program>;
 	if (!gl.getProgramParameter(p.display.program, gl.LINK_STATUS)) return;
 
 	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
