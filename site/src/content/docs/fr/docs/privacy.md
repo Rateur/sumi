@@ -17,7 +17,7 @@ Sumi fait deux sortes de requêtes, et rien d'autre.
 
 **Les mises à jour**, activées d'office :
 
-- Au lancement et quand vous ouvrez les réglages, au plus une fois par jour, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP et la version de Sumi. Installer une mise à jour la télécharge depuis GitHub.
+- Au lancement, et quand vous ouvrez les réglages un jour ou plus après la dernière vérification, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP. Installer une mise à jour la télécharge depuis GitHub.
 - Désactivez **Vérifier chaque jour** dans les réglages, à la page À propos, et Sumi ne demande que quand vous le faites.
 
 Voir [Météo](../weather/) et [Mises à jour](../updates/).

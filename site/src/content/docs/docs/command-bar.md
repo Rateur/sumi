@@ -61,7 +61,7 @@ After Enter, the island shows what opens for a moment. If nothing can open, it s
 
 ## Privacy
 
-Sumi sends nothing, except the weather once you allow it: the city goes to Open-Meteo, see [Weather](../weather/). The list of apps is read from Start and stays in memory. A path is looked up on this PC as you type, never on a network drive. With **Search my files** on, Sumi keeps the names in your own folders in memory, never in a file, and drops them when you turn it off: see [Privacy](../privacy/). What you type is never saved, except the weather's last city and, while **Learn from your habits** is on, the lines whose answer the bar learns (see [Your habits](#your-habits)), and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
+Sumi sends nothing of what you type, except a city to Open-Meteo once you allow the weather: see [Weather](../weather/). The list of apps is read from Start and stays in memory. A path is looked up on this PC as you type, never on a network drive. With **Search my files** on, Sumi keeps the names in your own folders in memory, never in a file, and drops them when you turn it off: see [Privacy](../privacy/). What you type is never saved, except the weather's last city and, while **Learn from your habits** is on, the lines whose answer the bar learns (see [Your habits](#your-habits)), and the line is cleared when the bar closes. Your question only leaves your PC through the app or site you picked, after Enter.
 
 ## Limits
 
