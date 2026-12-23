@@ -10,7 +10,7 @@ Elle se masque quand :
 - une fenêtre sans bordure couvre tout l'écran de l'île, comme une vidéo en plein écran ou un jeu en mode fenêtré sans bordure ;
 - Windows signale un jeu en plein écran exclusif ou une présentation.
 
-Une fenêtre agrandie, Alt+Tab et la vue des tâches la laissent en place, tout comme une vidéo qui occupe un autre écran. Un clic sur un autre écran pendant une vidéo la garde masquée.
+Une fenêtre agrandie, Alt+Tab et la vue des tâches la laissent en place, tout comme une vidéo qui occupe un autre écran. Pendant une vidéo, un clic sur un autre écran ou sur son bureau, Alt+Tab et la vue des tâches la gardent masquée.
 
 ## Limites
 

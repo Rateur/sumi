@@ -244,7 +244,7 @@ If another app already holds `Win+Alt+S`, Sumi takes `Alt+Shift+S`. If both are 
 - It grows only after the cursor rests on it for the Windows hover time, and shrinks 300 ms after the cursor leaves. A click opens it at once.
 - It stays above your windows, with no button in the taskbar.
 - It is put on top once and never pushed back up, so menus, tooltips, Start and Alt+Tab can cover it. Only the capture raises it again, over its frozen screen. Moving it never takes focus.
-- It hides while a window fills its screen, or while Windows reports a fullscreen game or a presentation: it slides up off the screen, then its window hides, so nothing sits over the game. A click on another screen keeps it hidden. It comes back without taking focus.
+- It hides while a window fills its screen, or while Windows reports a fullscreen game or a presentation: it slides up off the screen, then its window hides, so nothing sits over the game. A click on another screen or on the desktop, Alt+Tab and Task View keep it hidden. It comes back without taking focus.
 - It sits on the screen the settings pick, the main one by default. Moving to another, it slides up off its screen, its window moves while hidden, and it drops on the new one, as for fullscreen; with reduced motion, it disappears and appears. When that screen is unplugged, Windows moves the window and the island centres on the main screen at once, with no slide. It goes back with the slide when the screen returns.
 - With **Hide from screen sharing** on in the settings, it stays out of screen shares, recordings and screenshots (`WDA_EXCLUDEFROMCAPTURE`). The clipboard history's list and the capture leave that as they found it.
 - While Windows says you're busy, such as a fullscreen app on another screen, news changes in place with no peek, and a new song doesn't swell. A call still peeks.
@@ -388,7 +388,7 @@ With reduced motion, the island fades in where it is, already the logo, and each
 ## Updates
 
 - **Asked**: at launch and as the settings open, at most once a day, while **Check every day** is on, which it is from the start; and whenever the user asks, from `updates` or `mises à jour` in the bar, its list of actions, or **Check now** in Settings › About. Rust asks GitHub for `releases/latest/download/latest.json`, 15 s at most, and nothing runs between two asks.
-- **Told**: a newer version is said once, as the welcome's news line, in its shape and words' place: "Sumi 0.15 is here: click to install." It plays only when nothing else has the island: shown, no bar, panel, capture, call or timer. Otherwise it waits for the next ask; Settings › About and the bar still offer it.
+- **Told**: a newer version is said once, as the welcome's news line, in its shape and words' place: "Sumi 0.15 is here: click to install." It plays only when nothing else has the island: shown, no bar, panel, capture, call or timer. Tucked, the island comes back for it, except while a window is moved. Otherwise it waits for the next ask; Settings › About and the bar still offer it.
 - **Installing**: a click on the line, or **Install** in Settings, folds the island into the launch shape with the updates' arrow into a tray and "Updating… 42%", from the download's own count. The installer is checked against the public key in `tauri.conf.json`, then runs quietly, for this Windows user only, and starts Sumi again, whose island drops in and says what's new. A failed download or check says "Update failed" for 3 s, and Sumi stays as it was.
 
 ## Look

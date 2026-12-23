@@ -1,4 +1,5 @@
-// Ink in water: a small GPU fluid simulation (Jos Stam's "stable fluids") drawn in WebGL 2.
+// Ink in water: a small GPU fluid simulation (Jos Stam's "stable fluids") drawn in WebGL 2. Its shaders and the order of
+// its passes are adapted from Pavel Dobryakov's WebGL-Fluid-Simulation (MIT, see THIRD_PARTY_NOTICES.md).
 // Moving the pointer pushes the water and drops black ink into it; on a touch screen, a tap drops it. The loop runs
 // only while something moves and the water is on screen.
 //
