@@ -16,6 +16,7 @@ $layout = "$out\layout"
 Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$layout\assets" | Out-Null
 Copy-Item $exe "$layout\Sumi.exe"
+Copy-Item "$root\THIRD_PARTY_NOTICES.md" $layout
 Copy-Item "$PSScriptRoot\assets\*" "$layout\assets"
 (Get-Content "$PSScriptRoot\AppxManifest.xml" -Raw).Replace('{VERSION}', $version) |
   Set-Content "$layout\AppxManifest.xml" -Encoding utf8

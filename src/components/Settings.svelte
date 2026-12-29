@@ -30,6 +30,7 @@
     clipboard: [true, true],
     weather: true,
     update: null,
+    store: false,
     version: import.meta.env.VITE_VERSION,
     // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
     screens: [
@@ -1145,32 +1146,36 @@
                     <span class="text">
                       <span class="title">{words.updates.title}</span>
                       <span class="caption" role="status">
-                        {updating === 'installing'
-                          ? words.updates.installing(got)
-                          : updating && updating !== 'checking'
-                            ? words.updates[updating]
-                            : view.update
-                              ? words.updates.found(view.update)
-                              : updating === 'checking'
-                                ? words.updates.checking
-                                : view.settings.updates
-                                  ? words.updates.daily
-                                  : words.updates.asked}
+                        {view.store
+                          ? words.updates.store
+                          : updating === 'installing'
+                            ? words.updates.installing(got)
+                            : updating && updating !== 'checking'
+                              ? words.updates[updating]
+                              : view.update
+                                ? words.updates.found(view.update)
+                                : updating === 'checking'
+                                  ? words.updates.checking
+                                  : view.settings.updates
+                                    ? words.updates.daily
+                                    : words.updates.asked}
                       </span>
                     </span>
                     {#if view.update && updating !== 'installing'}
                       <button type="button" class="button" onclick={installNow}>{words.updates.install}</button>
-                    {:else if !view.update}
+                    {:else if !view.update && !view.store}
                       <button type="button" class="button" disabled={updating === 'checking'} onclick={checkNow}>{words.updates.check}</button>
                     {/if}
                   </div>
-                  <div class="row">
-                    <span class="text">
-                      <span id="updates" class="title">{words.updates.auto}</span>
-                      <span class="caption">{words.updates.autoFor}</span>
-                    </span>
-                    {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
-                  </div>
+                  {#if !view.store}
+                    <div class="row">
+                      <span class="text">
+                        <span id="updates" class="title">{words.updates.auto}</span>
+                        <span class="caption">{words.updates.autoFor}</span>
+                      </span>
+                      {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
+                    </div>
+                  {/if}
                 </div>
                 <div class="panel links">
                   {#each LINKS as act (act)}

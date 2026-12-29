@@ -80,7 +80,8 @@ export interface Screen {
 /**
  * What the window shows (`View` in settings.rs): the settings, the shortcut each one got in `SHORTCUTS`' order,
  * whether Sumi starts with Windows, whether the clipboard history is on and whether one is kept, whether the
- * weather's yes is kept, the newer version GitHub gave if any, every screen, and the path of the one the settings
+ * weather's yes is kept, the newer version GitHub gave if any, whether the Microsoft Store
+ * installed this Sumi and updates it, every screen, and the path of the one the settings
  * pick while it is there.
  */
 export interface View {
@@ -90,6 +91,7 @@ export interface View {
   clipboard: [boolean, boolean]
   weather: boolean
   update: string | null
+  store: boolean
   version: string
   screens: Screen[]
   chosen: string | null

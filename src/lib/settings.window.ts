@@ -213,6 +213,7 @@ export const WORDS = {
     updates: {
       title: 'Updates',
       daily: 'Sumi checks GitHub once a day.',
+      store: 'The Microsoft Store updates Sumi by itself.',
       asked: 'Checked only when you ask.',
       checking: 'Checking…',
       current: 'Sumi is up to date.',
@@ -327,6 +328,7 @@ export const WORDS = {
     updates: {
       title: 'Mises à jour',
       daily: 'Sumi vérifie sur GitHub une fois par jour.',
+      store: 'Le Microsoft Store met Sumi à jour tout seul.',
       asked: 'Vérifiées seulement quand vous le demandez.',
       checking: 'Recherche…',
       current: 'Sumi est à jour.',

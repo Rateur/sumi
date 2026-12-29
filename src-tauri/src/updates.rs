@@ -3,7 +3,8 @@
 //! the download went through. Asked at launch, and as the settings open a day or more after the last ask, while the
 //! settings' « Check every day » is on, which it is from the start; and whenever the user asks, from the settings or the
 //! command bar. GitHub sees the address the request comes from. Nothing runs between two asks. Installing runs the
-//! installer quietly, for this Windows user only, and Sumi starts again.
+//! installer quietly, for this Windows user only, and Sumi starts again. The Microsoft Store's Sumi asks
+//! GitHub nothing: the Store updates it.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -11,12 +12,14 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use crate::settings;
+use crate::{settings, store};
 
 /// The asks on their own come at most this often.
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 /// A GitHub that doesn't answer by then is no answer.
 const TIMEOUT: Duration = Duration::from_secs(15);
+/// The answer of the Store's Sumi to any ask. Mirrored in src/components/Island.svelte.
+const STORE: &str = "store";
 
 #[derive(Default)]
 pub struct Updates {
@@ -27,6 +30,9 @@ pub struct Updates {
 
 /// The latest release, when it is newer than this Sumi.
 async fn latest(app: &AppHandle) -> Result<Option<Update>, String> {
+    if store::packaged() {
+        return Err(STORE.into());
+    }
     let updater = app
         .updater_builder()
         .timeout(TIMEOUT)

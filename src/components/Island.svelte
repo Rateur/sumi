@@ -2489,8 +2489,15 @@
   async function checkUpdates() {
     const words = UPDATE_WORDS[lang]
     show({ text: words.checking, drawing: UPDATE }, 20_000)
-    const found = tauri ? await invoke<string | null>('updates_check').catch(() => undefined) : null
-    if (found === undefined) return show({ text: words.offline, drawing: UPDATE }, 2000)
+    let failed: 'store' | 'offline' = 'offline'
+    const found = tauri
+      ? await invoke<string | null>('updates_check').catch((error) => {
+          // The Store's Sumi never asks GitHub (updates.rs).
+          if (error === 'store') failed = 'store'
+          return undefined
+        })
+      : null
+    if (found === undefined) return show({ text: words[failed], drawing: UPDATE }, 2000)
     if (!found) return show({ text: words.current, drawing: UPDATE }, 2000)
     clearTimeout(launchTimer)
     launch = undefined

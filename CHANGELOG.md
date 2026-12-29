@@ -4,6 +4,10 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- **A Microsoft Store package.** The same Sumi, signed by Microsoft: no warning from the browser or from Windows. It starts with Windows as the other does, and the Store updates it, so it never asks GitHub.
+
 ## [0.15.2] - 2026-12-22
 
 The island tells you about a new version more reliably, and stays away from a fullscreen video.

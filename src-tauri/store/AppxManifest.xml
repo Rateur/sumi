@@ -3,8 +3,9 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap desktop rescap">
   <Identity Name="Rateur.Sumi" Publisher="CN=Rateur" Version="{VERSION}" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Sumi</DisplayName>
@@ -26,6 +27,12 @@
         BackgroundColor="transparent"
         Square150x150Logo="assets\Square150x150Logo.png"
         Square44x44Logo="assets\Square44x44Logo.png" />
+      <!-- Starts Sumi with Windows. Its settings and Task Manager turn it off (src-tauri/src/store.rs). -->
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="Sumi.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="Sumi" Enabled="true" DisplayName="Sumi" />
+        </desktop:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

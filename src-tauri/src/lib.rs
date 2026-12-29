@@ -14,7 +14,7 @@
 //! only answer the page: the first plays the timers' chime, the second keeps the welcome's flag, which also says when a release's news are due, the last
 //! the weather's yes and city, and emits weather://forget from the tray's forget. `settings` keeps the settings file
 //! and opens the settings window, and emits settings://changed as it changes them; `startup` writes the `Run` value
-//! that starts Sumi with Windows. `thermal` reads the temperatures as the page asks, and while the hot warning is on,
+//! that starts Sumi with Windows, or turns the Store package's startup task on and off (`store`). `thermal` reads the temperatures as the page asks, and while the hot warning is on,
 //! every minute on a thread of its own, which emits thermal://hot. `usage` samples the PC's usage once as the page
 //! asks, and once a second on a thread that runs only while the gauges panel is open, which emits usage://tick.
 
@@ -34,6 +34,7 @@ mod privacy;
 mod razer;
 mod settings;
 mod startup;
+mod store;
 mod thermal;
 mod timers;
 mod tray;
