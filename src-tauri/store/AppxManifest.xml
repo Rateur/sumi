@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Microsoft Store package. pack.ps1 fills in {VERSION}; the identity comes from Partner Center (Product identity). -->
+<!-- The Microsoft Store package. pack.ps1 fills in {VERSION}; the identity comes from Partner Center (Product identity).
+     It is Sumi Island there: another app has the name Sumi. -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap desktop rescap">
-  <Identity Name="Rateur.Sumi" Publisher="CN=Rateur" Version="{VERSION}" ProcessorArchitecture="x64" />
+  <Identity Name="Rateur.SumiIsland" Publisher="CN=0C2EC722-33D6-46EE-B0F0-0B9A8EA7D9E7" Version="{VERSION}" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Sumi</DisplayName>
+    <DisplayName>Sumi Island</DisplayName>
     <PublisherDisplayName>Rateur</PublisherDisplayName>
     <Logo>assets\StoreLogo.png</Logo>
   </Properties>
@@ -22,7 +23,7 @@
   <Applications>
     <Application Id="Sumi" Executable="Sumi.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Sumi"
+        DisplayName="Sumi Island"
         Description="A free, open-source island for the top of your Windows screen."
         BackgroundColor="transparent"
         Square150x150Logo="assets\Square150x150Logo.png"
@@ -30,7 +31,7 @@
       <!-- Starts Sumi with Windows. Its settings and Task Manager turn it off (src-tauri/src/store.rs). -->
       <Extensions>
         <desktop:Extension Category="windows.startupTask" Executable="Sumi.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="Sumi" Enabled="true" DisplayName="Sumi" />
+          <desktop:StartupTask TaskId="Sumi" Enabled="true" DisplayName="Sumi Island" />
         </desktop:Extension>
       </Extensions>
     </Application>

@@ -195,7 +195,7 @@ export const WORDS = {
     nothing: 'Nothing kept.',
     forget: 'Forget',
     news: {
-      title: (release: string) => `New in ${release}`,
+      title: (release: string) => `New since ${release}`,
       start: 'Getting started',
       try: 'Try it',
       items: {
@@ -310,7 +310,7 @@ export const WORDS = {
     nothing: 'Rien n’est gardé.',
     forget: 'Oublier',
     news: {
-      title: (release: string) => `Nouveautés de la ${release}`,
+      title: (release: string) => `Nouveautés depuis la ${release}`,
       start: 'Prise en main',
       try: 'Essayer',
       items: {

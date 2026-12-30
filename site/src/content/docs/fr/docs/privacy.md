@@ -15,7 +15,7 @@ Sumi fait deux sortes de requêtes, et rien d'autre.
 - À chaque demande, [Open-Meteo](https://open-meteo.com) reçoit la ville tapée, ses coordonnées et, comme tout site, votre adresse IP, qu'il garde dans ses journaux jusqu'à 90 jours : voir ses [conditions](https://open-meteo.com/en/terms). Jamais votre propre position.
 - Votre oui et la dernière ville demandée restent sur ce PC, chiffrés par Windows pour votre compte, jusqu'à ce que vous choisissiez **Oublier la météo** dans le menu de l'icône ou dans les réglages. Les réponses ne sont jamais mises en cache ni écrites sur le disque.
 
-**Les mises à jour**, activées d'office , sauf si Sumi vient du Microsoft Store, qui la met alors à jour:
+**Les mises à jour**, activées d'office, sauf si Sumi vient du Microsoft Store, qui la met alors à jour :
 
 - Au lancement, et quand vous ouvrez les réglages un jour ou plus après la dernière vérification, Sumi demande sa dernière version à GitHub. GitHub voit votre adresse IP. Installer une mise à jour la télécharge depuis GitHub.
 - Désactivez **Vérifier chaque jour** dans les réglages, à la page À propos, et Sumi ne demande que quand vous le faites.

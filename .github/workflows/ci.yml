@@ -91,7 +91,7 @@ jobs:
           New-Item $unlock -Force | Out-Null
           Set-ItemProperty $unlock AllowDevelopmentWithoutDevLicense 1 -Type DWord
           Add-AppxPackage -Register src-tauri/target/store/layout/AppxManifest.xml
-          $family = (Get-AppxPackage Rateur.Sumi).PackageFamilyName
+          $family = (Get-AppxPackage Rateur.SumiIsland).PackageFamilyName
           Start-Process "shell:AppsFolder\$family!Sumi"
           Start-Sleep 20
           $running = Get-Process Sumi -ErrorAction SilentlyContinue
