@@ -30,6 +30,7 @@
     clipboard: [true, true],
     weather: true,
     update: null,
+    store: false,
     version: import.meta.env.VITE_VERSION,
     // A laptop, a 27" on its right and a portrait screen on its left, whose taskbar hides itself.
     screens: [
@@ -370,9 +371,11 @@
   const hintOf = (e: PointerEvent) => (e.target as HTMLElement).closest<HTMLElement>('[data-screen],[data-id]')
   const hint = (e: PointerEvent) => (hinted = hintOf(e)?.dataset.screen ?? hintOf(e)?.dataset.id ?? '')
   // Started with Windows: the island drops in from above its screen, as at every start.
+  // Turned off in Task Manager, the Store's Sumi can't turn itself on again: it says where to.
+  let refused = $state(false)
   function startup() {
     const on = !view.startup
-    call('settings_startup', { on })
+    call('settings_startup', { on }).then(() => (refused = on && view.store && !view.startup))
     if (on)
       play(isleEl, [{ transform: 'translateY(-26px)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 640, easing: SPRING })
   }
@@ -905,7 +908,10 @@
                     {/if}
                   </div>
                   <div class="row">
-                    <span id="startup" class="title">{words.startup}</span>
+                    <span class="text">
+                      <span id="startup" class="title">{words.startup}</span>
+                      <span class="caption" role="status">{refused ? words.startupRefused : ''}</span>
+                    </span>
                     {@render toggle(view.startup, 'startup', startup)}
                   </div>
                   <div class="row">
@@ -1090,7 +1096,7 @@
                   </div>
                 </div>
               {:else if page === 'news'}
-                <h2>{words.news.title(NEWS.release)}</h2>
+                <h2>{words.news.title(NEWS.release[lang])}</h2>
                 <div class="panel">
                   {#each NEWS.items as item (item)}
                     {@const [title, line] = words.news.items[item]}
@@ -1145,32 +1151,36 @@
                     <span class="text">
                       <span class="title">{words.updates.title}</span>
                       <span class="caption" role="status">
-                        {updating === 'installing'
-                          ? words.updates.installing(got)
-                          : updating && updating !== 'checking'
-                            ? words.updates[updating]
-                            : view.update
-                              ? words.updates.found(view.update)
-                              : updating === 'checking'
-                                ? words.updates.checking
-                                : view.settings.updates
-                                  ? words.updates.daily
-                                  : words.updates.asked}
+                        {view.store
+                          ? words.updates.store
+                          : updating === 'installing'
+                            ? words.updates.installing(got)
+                            : updating && updating !== 'checking'
+                              ? words.updates[updating]
+                              : view.update
+                                ? words.updates.found(view.update)
+                                : updating === 'checking'
+                                  ? words.updates.checking
+                                  : view.settings.updates
+                                    ? words.updates.daily
+                                    : words.updates.asked}
                       </span>
                     </span>
                     {#if view.update && updating !== 'installing'}
                       <button type="button" class="button" onclick={installNow}>{words.updates.install}</button>
-                    {:else if !view.update}
+                    {:else if !view.update && !view.store}
                       <button type="button" class="button" disabled={updating === 'checking'} onclick={checkNow}>{words.updates.check}</button>
                     {/if}
                   </div>
-                  <div class="row">
-                    <span class="text">
-                      <span id="updates" class="title">{words.updates.auto}</span>
-                      <span class="caption">{words.updates.autoFor}</span>
-                    </span>
-                    {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
-                  </div>
+                  {#if !view.store}
+                    <div class="row">
+                      <span class="text">
+                        <span id="updates" class="title">{words.updates.auto}</span>
+                        <span class="caption">{words.updates.autoFor}</span>
+                      </span>
+                      {@render toggle(view.settings.updates, 'updates', () => set({ updates: !view.settings.updates }))}
+                    </div>
+                  {/if}
                 </div>
                 <div class="panel links">
                   {#each LINKS as act (act)}

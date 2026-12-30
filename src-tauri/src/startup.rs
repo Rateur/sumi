@@ -2,9 +2,11 @@
 //! identifier, with `.dev` for a dev build, so a test build never touches the installed Sumi's. Task Manager's Startup
 //! apps turns it off without deleting it, through a mark in `StartupApproved\Run`: Sumi then shows it off and never
 //! writes it back, until the settings window turns it on again. The uninstaller deletes both
-//! (src-tauri/windows/hooks.nsh).
+//! (src-tauri/windows/hooks.nsh). The Microsoft Store's Sumi has a startup task instead (store.rs).
 
 use tauri::AppHandle;
+
+use crate::store;
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
@@ -46,7 +48,8 @@ fn command() -> Option<String> {
 /// At each start. `first` is Sumi's first start with settings.
 pub fn at_start(app: &AppHandle, first: bool) {
     // A dev build writes it only from the settings window: it would start a debug console at each login.
-    if cfg!(debug_assertions) {
+    // The Store's package is on from the install, by its manifest.
+    if cfg!(debug_assertions) || store::packaged() {
         return;
     }
     let (name, Some(command)) = (name(app), command()) else {
@@ -62,12 +65,19 @@ pub fn at_start(app: &AppHandle, first: bool) {
 
 /// Whether Sumi starts with Windows: the value is there, and Task Manager didn't turn it off.
 pub fn is_on(app: &AppHandle) -> bool {
+    if store::packaged() {
+        return store::startup(None);
+    }
     let name = name(app);
     os::read(RUN, &name).is_some() && !disabled(&os::mark(APPROVED, &name))
 }
 
 /// Turned on from the settings window: the value, and no Task Manager mark. Turned off: no value.
 pub fn set(app: &AppHandle, on: bool) {
+    if store::packaged() {
+        store::startup(Some(on));
+        return;
+    }
     let name = name(app);
     if !on {
         os::delete(RUN, &name);

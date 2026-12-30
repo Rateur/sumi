@@ -3,7 +3,7 @@ title: Politique de signature du code
 description: Comment l'installateur Windows de Sumi est construit, vérifié et signé.
 ---
 
-Chaque version Windows de Sumi est construite à partir du code public de [ce dépôt](https://github.com/Rateur/sumi) par son workflow de publication, sur les machines de GitHub. Rien n'est construit ni déposé à la main, et chaque installateur porte une attestation de build de GitHub qui le relie au commit dont il vient.
+Chaque version Windows de Sumi est construite à partir du code public de [ce dépôt](https://github.com/Rateur/sumi) par son workflow de publication, sur les machines de GitHub. Rien n'est construit à la main, et chaque installateur porte une attestation de build de GitHub qui le relie au commit dont il vient.
 
 ## Signature
 

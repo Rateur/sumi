@@ -3,7 +3,7 @@ title: Code signing policy
 description: How Sumi's Windows installer is built, checked and signed.
 ---
 
-Every Windows release of Sumi is built from the public source of [this repository](https://github.com/Rateur/sumi) by its release workflow, on GitHub's own runners. Nothing is built or uploaded by hand, and each installer carries a build attestation from GitHub that ties it to the commit it came from.
+Every Windows release of Sumi is built from the public source of [this repository](https://github.com/Rateur/sumi) by its release workflow, on GitHub's own runners. Nothing is built by hand, and each installer carries a build attestation from GitHub that ties it to the commit it came from.
 
 ## Signing
 

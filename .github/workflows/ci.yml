@@ -80,6 +80,24 @@ jobs:
           save-if: ${{ github.event_name == 'push' }}
       # Only the Release workflow holds the update key: here the installer is built without its update signature.
       - run: npm run tauri build -- --no-sign
+      # Packing checks the Microsoft Store manifest on every change.
+      - run: src-tauri/store/pack.ps1
+        shell: pwsh
+      # The Store refuses an app that doesn't start from its package.
+      - name: Start Sumi from its package
+        shell: pwsh
+        run: |
+          $unlock = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
+          New-Item $unlock -Force | Out-Null
+          Set-ItemProperty $unlock AllowDevelopmentWithoutDevLicense 1 -Type DWord
+          Add-AppxPackage -Register src-tauri/target/store/layout/AppxManifest.xml
+          $family = (Get-AppxPackage Rateur.SumiIsland).PackageFamilyName
+          Start-Process "shell:AppsFolder\$family!Sumi"
+          Start-Sleep 20
+          $running = Get-Process Sumi -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'Sumi stopped, or never started.' }
+          if ($running[0].Path -notlike '*\store\layout\*') { throw "Started from $($running[0].Path)" }
+          Get-ChildItem "$env:LOCALAPPDATA\Packages\$family\LocalCache" -Recurse -Depth 3 | Select-Object -ExpandProperty FullName
       # An installer built from a fork's code is never offered for download from this repository.
       - if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

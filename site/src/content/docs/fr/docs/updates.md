@@ -14,6 +14,10 @@ Au lancement, et quand vous ouvrez les réglages un jour ou plus après la derni
 
 Pour arrêter ces vérifications, désactivez **Vérifier chaque jour** à la page À propos. Sumi ne vérifie alors que quand vous le demandez.
 
+## Depuis le Microsoft Store
+
+Le Store met à jour la Sumi qu'il a installée. Cette Sumi ne demande jamais rien à GitHub, et sa page À propos n'a pas de vérification à désactiver. Le reste de cette page concerne Sumi-setup.exe.
+
 ## Ce que montre l'île
 
 - **Sumi 0.15 est là : cliquez pour l'installer.**, une fois, quand rien d'autre n'occupe l'île : ni barre de commande, ni panneau, ni capture, ni appel, ni minuteur. Rangée, l'île revient pour la dire. Si vous la manquez, la page À propos et la barre de commande proposent toujours la mise à jour.

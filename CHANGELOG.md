@@ -4,6 +4,14 @@ What changed in each release, in plain words. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+The first full release, ready for the Microsoft Store, where it is called Sumi Island.
+
+### Added
+
+- **A Microsoft Store package.** Once Microsoft has certified it, Sumi Island installs from the Store with no warning from the browser or from Windows, starts with Windows as this one does, and leaves updates to the Store. Until then, use `Sumi-setup.exe`: the `.msix` file below is for the Store, and Windows won't open it.
+
 ## [0.15.2] - 2026-12-22
 
 The island tells you about a new version more reliably, and stays away from a fullscreen video.
@@ -463,7 +471,8 @@ The first build. It does one thing: a black island at the top of your screen tha
 - No settings and no automatic updates yet: install new versions by hand.
 - Windows warns about an unknown publisher, because the installer isn't signed yet.
 
-[Unreleased]: https://github.com/Rateur/sumi/compare/v0.15.2...HEAD
+[Unreleased]: https://github.com/Rateur/sumi/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Rateur/sumi/compare/v0.15.2...v1.0.0
 [0.15.2]: https://github.com/Rateur/sumi/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/Rateur/sumi/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Rateur/sumi/compare/v0.14.0...v0.15.0

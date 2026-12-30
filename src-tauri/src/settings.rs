@@ -13,7 +13,7 @@ use tauri::{
 };
 
 use crate::{
-    apps, bar, clipboard, files, habits, island, power, startup, thermal, updates, weather,
+    apps, bar, clipboard, files, habits, island, power, startup, store, thermal, updates, weather,
 };
 
 /// The file, in the app's data folder, and the next one written beside it before it takes its place.
@@ -246,6 +246,8 @@ pub struct View {
     weather: bool,
     /// The newer version GitHub gave, if any.
     update: Option<String>,
+    /// Whether the Microsoft Store installed this Sumi, and updates it.
+    store: bool,
     version: &'static str,
     /// Every screen, and the one the settings pick while it is there, by its path now.
     screens: Vec<island::Screen>,
@@ -263,6 +265,7 @@ fn view(app: &AppHandle) -> View {
         clipboard: clipboard::state(app),
         weather: weather::kept(app),
         update: updates::found(app),
+        store: store::packaged(),
         version: env!("CARGO_PKG_VERSION"),
         screens,
         chosen,

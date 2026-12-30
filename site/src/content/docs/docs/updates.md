@@ -14,6 +14,10 @@ At launch, and when you open the settings a day or more after the last check. No
 
 To stop these checks, turn off **Check every day** on the About page. Sumi then checks only when you ask.
 
+## From the Microsoft Store
+
+The Store updates the Sumi it installed. That Sumi never asks GitHub, and its About page has no check to turn off. The rest of this page is about Sumi-setup.exe.
+
 ## What the island shows
 
 - **Sumi 0.15 is here: click to install.**, once, when nothing else has the island: no command bar, panel, capture, call or timer. Tucked, the island comes back to say it. If you miss it, the About page and the command bar still offer the update.

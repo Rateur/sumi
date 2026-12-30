@@ -16,7 +16,7 @@
 Sumi puts a small black pill at the top of your screen. It shows the time, then changes when something happens: a song starts, an app turns on your microphone, a timer runs out. Click it for controls.
 
 > [!NOTE]
-> Sumi is in early development. Version 0.15.2 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, a calculation, a unit conversion, an app, a website, a folder or a file, a page of Windows' Settings, the weather or a question, which learns your habits, finds your files by name and lists every action with `Win+Alt+A`, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, drawn in Sumi's ink, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, keep it out of screen sharing, and see what's new after each update. It updates itself: the island says when a new version is out, and a click installs it.
+> Version 1.0.0 shows the time, adds the date when you rest the cursor on it, opens into a panel when you click it, hides while a game or video is fullscreen, shows your music with its controls and the volume, puts a dot beside the island while an app uses your microphone or camera, opens a command bar for a timer, a calculation, a unit conversion, an app, a website, a folder or a file, a page of Windows' Settings, the weather or a question, which learns your habits, finds your files by name and lists every action with `Win+Alt+A`, tucks into a line at the top when you swipe it away or leave it at rest, shows the batteries of your PC and your devices, even ones Windows doesn't show, gives your PC's usage and temperatures, with a warning when a part runs too hot, opens your clipboard history in the command bar, and copies a color, text or a QR code from the screen. In its settings, drawn in Sumi's ink, you pick the screen it sits on, the language, the shortcuts and what tucks itself away, keep it out of screen sharing, and see what's new after each update. It updates itself: the island says when a new version is out, and a click installs it.
 
 ## Download
 
@@ -26,7 +26,7 @@ The installer isn't signed yet. Your browser may hold it as rarely downloaded: k
 
 ## Roadmap
 
-Each step ships as its own version. 0.16 is under way. Steps further out don't have a number yet. Version 1.0 can come before every box is checked, and what's left comes after it.
+Each step ships as its own version. 1.1 is under way. Steps further out don't have a number yet. Version 1.0 came before every box was checked: what's left comes after it.
 
 - [x] The island at the top of the screen, with the time (0.1.0)
 - [x] Spring animations: rest the cursor on the island and it widens, click it and it opens (0.2.0)
@@ -44,7 +44,7 @@ Each step ships as its own version. 0.16 is under way. Steps further out don't h
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [x] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands; Sumi updates itself from the island (0.14.0)
 - [x] Websites, folders and files from the command bar: `github.com`, `~\Downloads`; Windows' Settings pages by name: `bluetooth`, `sound settings`; Ctrl+Enter shows where an app or a file lives; files and folders by name, from an index Sumi keeps in memory: `f report` (0.15.0)
-- [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (0.16)
+- [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (1.1)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
 - [ ] Images in the clipboard history: paste them anywhere, copy their text or save them ([#146](https://github.com/Rateur/sumi/issues/146))

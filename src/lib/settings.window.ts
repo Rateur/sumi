@@ -106,7 +106,7 @@ export const GLYPHS = {
 export type Page = keyof typeof GLYPHS
 
 /** The release the What's new page tells, and what it brings, each shown on the island above it. */
-export const NEWS = { release: '0.15', items: ['sites', 'pages', 'folder', 'files'] } as const
+export const NEWS = { release: { en: '0.15 and 1.0', fr: '0.15 et de la 1.0' }, items: ['sites', 'pages', 'folder', 'files'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 /** The list of actions' glyph, for the same preview: three dotted lines. */
@@ -130,6 +130,7 @@ export const WORDS = {
     minimize: 'Minimize',
     close: 'Close',
     startup: 'Start with Windows',
+    startupRefused: 'Turned off in Windows. Turn it on in Task Manager, under Startup apps.',
     language: 'Language',
     languages: { system: 'System', en: 'English', fr: 'Français' },
     screen: 'Screen',
@@ -213,6 +214,7 @@ export const WORDS = {
     updates: {
       title: 'Updates',
       daily: 'Sumi checks GitHub once a day.',
+      store: 'The Microsoft Store updates Sumi by itself.',
       asked: 'Checked only when you ask.',
       checking: 'Checking…',
       current: 'Sumi is up to date.',
@@ -244,6 +246,7 @@ export const WORDS = {
     minimize: 'Réduire',
     close: 'Fermer',
     startup: 'Lancer avec Windows',
+    startupRefused: 'Désactivé dans Windows. Réactivez-le dans le Gestionnaire des tâches, sous Applications de démarrage.',
     language: 'Langue',
     languages: { system: 'Système', en: 'English', fr: 'Français' },
     screen: 'Écran',
@@ -327,6 +330,7 @@ export const WORDS = {
     updates: {
       title: 'Mises à jour',
       daily: 'Sumi vérifie sur GitHub une fois par jour.',
+      store: 'Le Microsoft Store met Sumi à jour tout seul.',
       asked: 'Vérifiées seulement quand vous le demandez.',
       checking: 'Recherche…',
       current: 'Sumi est à jour.',
