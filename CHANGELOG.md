@@ -10,7 +10,7 @@ The first full release, ready for the Microsoft Store, where it is called Sumi I
 
 ### Added
 
-- **A Microsoft Store package.** The same Sumi, signed by Microsoft: no warning from the browser or from Windows. It starts with Windows as the other does, and the Store updates it, so it never asks GitHub.
+- **A Microsoft Store package.** Once Microsoft has certified it, Sumi Island installs from the Store with no warning from the browser or from Windows, starts with Windows as this one does, and leaves updates to the Store. Until then, use `Sumi-setup.exe`: the `.msix` file below is for the Store, and Windows won't open it.
 
 ## [0.15.2] - 2026-12-22
 

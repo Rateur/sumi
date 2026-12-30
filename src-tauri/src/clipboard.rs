@@ -84,8 +84,16 @@ impl History {
     /// Deletes the kept history, and the next one a crash or a refused rename left beside it.
     fn forget(dir: &Path) {
         for name in [KEPT, NEXT] {
-            let _ = std::fs::remove_file(dir.join(name));
+            erase(&dir.join(name));
         }
+    }
+}
+
+/// Deletes a kept file, twice over: in the Store's package, Windows gives Sumi its own copy of what the installer's
+/// Sumi kept, and once that copy is gone the first one shows through again.
+pub fn erase(path: &Path) {
+    for _ in 0..2 {
+        let _ = std::fs::remove_file(path);
     }
 }
 
@@ -503,7 +511,7 @@ pub fn pause(app: &AppHandle) {
     state.on.store(false, Ordering::SeqCst);
     os::listening(state.window.load(Ordering::SeqCst), false);
     if let Ok(dir) = app.path().app_local_data_dir() {
-        let _ = std::fs::remove_file(dir.join(ALLOWED));
+        erase(&dir.join(ALLOWED));
     }
     if let Ok(mut history) = state.history.lock() {
         *history = History::default();

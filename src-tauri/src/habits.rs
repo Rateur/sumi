@@ -71,7 +71,7 @@ fn save(dir: &Path, habits: &[Habit]) -> std::io::Result<()> {
 /// Deletes the kept habits, and the next ones a crash or a refused rename left beside them.
 fn delete(dir: &Path) {
     for name in [KEPT, NEXT] {
-        let _ = std::fs::remove_file(dir.join(name));
+        clipboard::erase(&dir.join(name));
     }
 }
 

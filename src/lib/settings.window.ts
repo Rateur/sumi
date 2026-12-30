@@ -106,7 +106,7 @@ export const GLYPHS = {
 export type Page = keyof typeof GLYPHS
 
 /** The release the What's new page tells, and what it brings, each shown on the island above it. */
-export const NEWS = { release: '0.15', items: ['sites', 'pages', 'folder', 'files'] } as const
+export const NEWS = { release: { en: '0.15 and 1.0', fr: '0.15 et de la 1.0' }, items: ['sites', 'pages', 'folder', 'files'] } as const
 
 /** The capture's glyph, for the command bar page's preview of its shortcut: a frame and a cross. */
 /** The list of actions' glyph, for the same preview: three dotted lines. */
@@ -130,6 +130,7 @@ export const WORDS = {
     minimize: 'Minimize',
     close: 'Close',
     startup: 'Start with Windows',
+    startupRefused: 'Turned off in Windows. Turn it on in Task Manager, under Startup apps.',
     language: 'Language',
     languages: { system: 'System', en: 'English', fr: 'Français' },
     screen: 'Screen',
@@ -195,7 +196,7 @@ export const WORDS = {
     nothing: 'Nothing kept.',
     forget: 'Forget',
     news: {
-      title: (release: string) => `New since ${release}`,
+      title: (release: string) => `New in ${release}`,
       start: 'Getting started',
       try: 'Try it',
       items: {
@@ -245,6 +246,7 @@ export const WORDS = {
     minimize: 'Réduire',
     close: 'Fermer',
     startup: 'Lancer avec Windows',
+    startupRefused: 'Désactivé dans Windows. Réactivez-le dans le Gestionnaire des tâches, sous Applications de démarrage.',
     language: 'Langue',
     languages: { system: 'Système', en: 'English', fr: 'Français' },
     screen: 'Écran',
@@ -310,7 +312,7 @@ export const WORDS = {
     nothing: 'Rien n’est gardé.',
     forget: 'Oublier',
     news: {
-      title: (release: string) => `Nouveautés depuis la ${release}`,
+      title: (release: string) => `Nouveautés de la ${release}`,
       start: 'Prise en main',
       try: 'Essayer',
       items: {

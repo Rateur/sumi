@@ -16,7 +16,7 @@ To stop these checks, turn off **Check every day** on the About page. Sumi then 
 
 ## From the Microsoft Store
 
-The Store updates the Sumi it installed, and Windows restarts it. That Sumi never asks GitHub, and its About page has no check to turn off. The rest of this page is about Sumi-setup.exe.
+The Store updates the Sumi it installed. That Sumi never asks GitHub, and its About page has no check to turn off. The rest of this page is about Sumi-setup.exe.
 
 ## What the island shows
 

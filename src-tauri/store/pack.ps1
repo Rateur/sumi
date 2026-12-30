@@ -6,8 +6,8 @@ param([switch]$LayoutOnly)
 $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path "$PSScriptRoot\..\.."
-# The Store wants four numbers and keeps the last one for itself.
-$version = (Get-Content "$root\package.json" -Raw | ConvertFrom-Json).version + '.0'
+# The Store wants four numbers and keeps the last one for itself: a test build's `-beta.1` goes.
+$version = ((Get-Content "$root\package.json" -Raw | ConvertFrom-Json).version -replace '-.*') + '.0'
 $exe = "$root\src-tauri\target\release\sumi.exe"
 if (-not (Test-Path $exe)) { throw "No release build at ${exe}: run npm run tauri build first." }
 

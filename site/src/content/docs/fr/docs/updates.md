@@ -16,7 +16,7 @@ Pour arrêter ces vérifications, désactivez **Vérifier chaque jour** à la pa
 
 ## Depuis le Microsoft Store
 
-Le Store met à jour la Sumi qu'il a installée, et Windows la relance. Cette Sumi ne demande jamais rien à GitHub, et sa page À propos n'a pas de vérification à désactiver. Le reste de cette page concerne Sumi-setup.exe.
+Le Store met à jour la Sumi qu'il a installée. Cette Sumi ne demande jamais rien à GitHub, et sa page À propos n'a pas de vérification à désactiver. Le reste de cette page concerne Sumi-setup.exe.
 
 ## Ce que montre l'île
 

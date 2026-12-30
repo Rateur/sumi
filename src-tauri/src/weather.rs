@@ -78,7 +78,7 @@ fn found(dir: &Path, city: &City) -> std::io::Result<()> {
 /// Deletes the kept yes, and the next one a crash or a refused rename left beside it.
 fn delete(dir: &Path) {
     for name in [KEPT, NEXT] {
-        let _ = std::fs::remove_file(dir.join(name));
+        clipboard::erase(&dir.join(name));
     }
 }
 

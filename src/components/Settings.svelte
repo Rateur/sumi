@@ -371,9 +371,11 @@
   const hintOf = (e: PointerEvent) => (e.target as HTMLElement).closest<HTMLElement>('[data-screen],[data-id]')
   const hint = (e: PointerEvent) => (hinted = hintOf(e)?.dataset.screen ?? hintOf(e)?.dataset.id ?? '')
   // Started with Windows: the island drops in from above its screen, as at every start.
+  // Turned off in Task Manager, the Store's Sumi can't turn itself on again: it says where to.
+  let refused = $state(false)
   function startup() {
     const on = !view.startup
-    call('settings_startup', { on })
+    call('settings_startup', { on }).then(() => (refused = on && view.store && !view.startup))
     if (on)
       play(isleEl, [{ transform: 'translateY(-26px)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 640, easing: SPRING })
   }
@@ -906,7 +908,10 @@
                     {/if}
                   </div>
                   <div class="row">
-                    <span id="startup" class="title">{words.startup}</span>
+                    <span class="text">
+                      <span id="startup" class="title">{words.startup}</span>
+                      <span class="caption" role="status">{refused ? words.startupRefused : ''}</span>
+                    </span>
                     {@render toggle(view.startup, 'startup', startup)}
                   </div>
                   <div class="row">
@@ -1091,7 +1096,7 @@
                   </div>
                 </div>
               {:else if page === 'news'}
-                <h2>{words.news.title(NEWS.release)}</h2>
+                <h2>{words.news.title(NEWS.release[lang])}</h2>
                 <div class="panel">
                   {#each NEWS.items as item (item)}
                     {@const [title, line] = words.news.items[item]}
