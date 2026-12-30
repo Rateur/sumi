@@ -15,7 +15,7 @@ Sumi makes two kinds of requests, and nothing else.
 - Each time you ask, [Open-Meteo](https://open-meteo.com) gets the city you typed, its coordinates and, like any website, your IP address, which it keeps in its logs for up to 90 days: see its [terms](https://open-meteo.com/en/terms). Never your own location.
 - Your yes and the city you last asked for stay on this PC, encrypted by Windows for your account, until you pick **Forget the weather** in the tray icon's menu or in Settings. The answers are never cached or written to disk.
 
-**Updates**, on from the start:
+**Updates**, on from the start, unless Sumi comes from the Microsoft Store, which then updates it:
 
 - At launch, and when you open the settings a day or more after the last check, Sumi asks GitHub for its latest version. GitHub sees your IP address. Installing an update downloads it from GitHub.
 - Turn off **Check every day** in Settings, on the About page, and Sumi asks only when you do.

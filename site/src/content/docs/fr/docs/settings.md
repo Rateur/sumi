@@ -16,7 +16,7 @@ Les pages sont des icônes dans une pilule en haut ; la page ouverte dit son n
 
 ## Général
 
-- **Lancer avec Windows** : activé dès le premier lancement, pour que Sumi démarre quand vous ouvrez votre session. Les **Applications de démarrage** du Gestionnaire des tâches peuvent aussi le désactiver, et l'interrupteur s'affiche alors désactivé. L'activer ici le réactive dans le Gestionnaire des tâches.
+- **Lancer avec Windows** : activé dès le premier lancement, pour que Sumi démarre quand vous ouvrez votre session. Les **Applications de démarrage** du Gestionnaire des tâches peuvent aussi le désactiver, et l'interrupteur s'affiche alors désactivé. L'activer ici le réactive dans le Gestionnaire des tâches, sauf pour la Sumi du Microsoft Store : Windows veut alors qu'on le réactive dans le Gestionnaire des tâches.
 - **Langue** : Système, English ou Français. Système suit la langue d'affichage de Windows. L'île, le menu de l'icône et cette fenêtre la suivent.
 - **Écran** : cliquez dans le plan sur l'écran où vous voulez l'île, ou choisissez-le par son nom et sa taille. Le plan montre vos écrans comme Windows les dispose, leurs barres des tâches, et où se trouve l'île. Par défaut, et quand vous choisissez à nouveau l'écran principal, l'île suit votre écran principal. Quand l'écran choisi est débranché, l'île passe sur l'écran principal. Elle y revient dès qu'il est rebranché. Avec un seul écran, il n'y a rien à choisir.
 - **Masquer lors du partage d'écran** : désactivé par défaut. Activé, l'île n'apparaît ni dans les partages d'écran, ni dans les enregistrements, ni sur les captures d'écran, dans Teams, Discord, OBS ou l'Outil Capture. Vous la voyez toujours.
@@ -55,11 +55,11 @@ La page montre ce qu'apporte la version, chaque nouveauté avec son aperçu sur 
 
 ## À propos
 
-La version, le code source et un rapport de bug sur GitHub. **Mises à jour** dit si Sumi est à jour, avec **Rechercher**, ou **Installer** quand une nouvelle version est prête. **Vérifier chaque jour**, activé d'office, laisse Sumi demander à GitHub au lancement, et à l'ouverture des réglages un jour ou plus après la dernière vérification. Voir [Mises à jour](../updates/). **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
+La version, le code source et un rapport de bug sur GitHub. **Mises à jour** dit si Sumi est à jour, avec **Rechercher**, ou **Installer** quand une nouvelle version est prête. **Vérifier chaque jour**, activé d'office, laisse Sumi demander à GitHub au lancement, et à l'ouverture des réglages un jour ou plus après la dernière vérification. La Sumi du Microsoft Store n'a ni l'un ni l'autre : le Store la met à jour. Voir [Mises à jour](../updates/). **Réinitialiser** remet chaque choix comme à l'installation, Lancer avec Windows compris. Pendant 6 secondes, **Annuler** dans le message en bas ramène les vôtres.
 
 ## Où ils sont gardés
 
-Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. Ce qu'apprend la barre de commande de vos habitudes est dans un fichier à part, `habits`, dans `%LOCALAPPDATA%\io.github.rateur.sumi`, chiffré par Windows pour votre compte. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface.
+Vos choix sont dans `settings.json`, dans le dossier de données de Sumi : `%APPDATA%\io.github.rateur.sumi`. C'est du texte brut, qui ne contient rien d'autre. Ce qu'apprend la barre de commande de vos habitudes est dans un fichier à part, `habits`, dans `%LOCALAPPDATA%\io.github.rateur.sumi`, chiffré par Windows pour votre compte. L'écran choisi y est gardé par son identifiant Windows, qui nomme le modèle de l'écran. Si le fichier est abîmé, Sumi prend les valeurs par défaut. Lancer avec Windows est une valeur dans la clé `Run` de votre compte, que la désinstallation de Sumi efface. Pour la Sumi du Microsoft Store, Windows garde tout cela avec l'app et l'efface à la désinstallation.
 
 ## Limites
 

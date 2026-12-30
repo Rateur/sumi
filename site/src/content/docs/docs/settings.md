@@ -16,7 +16,7 @@ The pages are icons in a pill at the top; the page you're on says its name. Rest
 
 ## General
 
-- **Start with Windows**: on from the first launch, so Sumi starts when you sign in. Task Manager's **Startup apps** can turn it off too, and the switch then shows it off. Turning it on here turns it back on in Task Manager.
+- **Start with Windows**: on from the first launch, so Sumi starts when you sign in. Task Manager's **Startup apps** can turn it off too, and the switch then shows it off. Turning it on here turns it back on in Task Manager, except for the Sumi of the Microsoft Store: Windows then wants it turned on in Task Manager.
 - **Language**: System, English or Français. System follows the language Windows shows. The island, the tray icon's menu and this window follow it.
 - **Screen**: click the screen the island sits on in the map, or pick it by its name and its size. The map shows your screens as Windows arranges them, their taskbars, and where the island is. By default, and when you pick the main screen again, the island follows your main screen. When the screen you chose is unplugged, the island moves to the main screen. The island comes back with that screen. With one screen, there is nothing to pick.
 - **Hide from screen sharing**: off by default. On, the island stays out of screen shares, recordings and screenshots, in Teams, Discord, OBS or the Snipping Tool. You still see it.
@@ -55,11 +55,11 @@ The page shows what the version brings, each item shown on the island above it, 
 
 ## About
 
-The version, the source code and a bug report on GitHub. **Updates** says whether Sumi is up to date, with **Check now**, or **Install** once a new version is ready. **Check every day**, on from the start, lets Sumi ask GitHub at launch, and when the settings open a day or more after the last check. See [Updates](../updates/). **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
+The version, the source code and a bug report on GitHub. **Updates** says whether Sumi is up to date, with **Check now**, or **Install** once a new version is ready. **Check every day**, on from the start, lets Sumi ask GitHub at launch, and when the settings open a day or more after the last check. The Sumi of the Microsoft Store has neither: the Store updates it. See [Updates](../updates/). **Reset** puts every choice back as at install, Start with Windows included. For 6 seconds, **Undo** in the message at the bottom brings yours back.
 
 ## Where they are kept
 
-Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. What the command bar learns from your habits is a separate file, `habits`, in `%LOCALAPPDATA%\io.github.rateur.sumi`, encrypted by Windows for your account. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes.
+Your choices are in `settings.json`, in Sumi's data folder: `%APPDATA%\io.github.rateur.sumi`. It's plain text and holds nothing else. What the command bar learns from your habits is a separate file, `habits`, in `%LOCALAPPDATA%\io.github.rateur.sumi`, encrypted by Windows for your account. The screen you chose is kept by its Windows ID, which names the monitor's model. If the file is damaged, Sumi uses the defaults. Start with Windows is a value in your account's `Run` key, which uninstalling Sumi deletes. For the Sumi of the Microsoft Store, Windows keeps all of this with the app and deletes it as you uninstall.
 
 ## Limits
 

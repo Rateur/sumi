@@ -30,6 +30,8 @@ Clic droit sur l'icône Sumi dans la zone de notification, puis **Quitter Sumi**
 
 Vos réglages, l'historique du presse-papiers, votre oui à la météo avec sa dernière ville et ce que la barre de commande a appris restent sur le PC. Pour les effacer aussi, cochez **Delete the application data** dans le programme de désinstallation, qui est en anglais.
 
+Vous passez à la Sumi du Microsoft Store, qui s'y appelle Sumi Island ? Désinstallez d'abord celle-ci, sans cocher cette case : une seule tourne à la fois.
+
 ## Configuration requise
 
 - Windows 10 ou 11, 64 bits.
