@@ -20,9 +20,13 @@ Sumi affiche une petite pilule noire en haut de l'écran. Elle donne l'heure, pu
 
 ## Télécharger
 
-[**Télécharger Sumi pour Windows**](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe) (10 et 11, 64 bits), ou choisissez une version sur la [page des releases](https://github.com/Rateur/sumi/releases).
+[**Installer Sumi depuis le Microsoft Store**](https://apps.microsoft.com/detail/9P4NNPQ8RQT4), où elle s'appelle Sumi Island (Windows 10 et 11, 64 bits). Microsoft la signe : Windows n'affiche aucun avertissement, et le Store la met à jour.
 
-L'installateur n'est pas encore signé. Votre navigateur peut le retenir comme peu téléchargé : conservez-le depuis sa liste de téléchargements. Windows signale ensuite un éditeur inconnu : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Une version Microsoft Store, signée par Microsoft, arrive : voir la [politique de signature du code](https://sumi-island.com/fr/docs/code-signing/). Sumi se lance avec Windows. Faites un clic droit sur l'île ou sur son icône dans la zone de notification pour ouvrir ses [réglages](https://sumi-island.com/fr/docs/settings/) ou le quitter.
+Ou [téléchargez Sumi-setup.exe](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe), ou choisissez une version sur la [page des releases](https://github.com/Rateur/sumi/releases).
+
+`Sumi-setup.exe` n'est pas encore signé. Votre navigateur peut le retenir comme peu téléchargé : conservez-le depuis sa liste de téléchargements. Windows signale ensuite un éditeur inconnu : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Voir la [politique de signature du code](https://sumi-island.com/fr/docs/code-signing/).
+
+Sumi se lance avec Windows. Faites un clic droit sur l'île ou sur son icône dans la zone de notification pour ouvrir ses [réglages](https://sumi-island.com/fr/docs/settings/) ou le quitter.
 
 ## Feuille de route
 
@@ -44,6 +48,7 @@ Chaque étape sort dans sa propre version. La 1.1 est en cours. Les étapes plus
 - [x] Calculs et conversions dans la barre : `12*7`, `5 km en mi` ; `grand` montre une réponse en très gros (0.13.0)
 - [x] La barre apprend de vos choix, sans IA : ce que vous choisissez passe en premier, et la barre vide propose ce que vous utilisez à cette heure-ci ; `Win+Alt+A`, ou `?` dans la barre, liste toutes les actions qu'elle comprend ; Sumi se met à jour depuis l'île (0.14.0)
 - [x] Sites, dossiers et fichiers depuis la barre : `github.com`, `~\Téléchargements` ; les pages des Paramètres de Windows par leur nom : `bluetooth`, `paramètres du son` ; Ctrl+Entrée montre où se trouve une app ou un fichier ; fichiers et dossiers par leur nom, depuis un index que Sumi garde en mémoire : `f rapport` (0.15.0)
+- [x] Le [Microsoft Store](https://apps.microsoft.com/detail/9P4NNPQ8RQT4), sans avertissement de Windows (1.0.0)
 - [ ] Windows depuis la barre : `volume 30`, `muet`, `luminosité 60`, Bluetooth, Wi-Fi, mode sombre ; le volume s'affiche sur l'île (1.1)
 - [ ] Masquer l'île quand une app de votre choix est au premier plan : un contributeur s'en occupe, et elle arrivera dans la version en cours quand elle sera prête ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Verrouiller, mettre en veille, redémarrer ou éteindre depuis la barre, et les outils de Windows par leur nom : `emoji`, `dictée`, `capture d'écran`
@@ -54,7 +59,6 @@ Chaque étape sort dans sa propre version. La 1.1 est en cours. Les étapes plus
 - [ ] Dans une boîte Ouvrir ou Enregistrer, nommez un dossier dans la barre pour y aller
 - [ ] Une étagère : déposez des fichiers sur l'île, ressortez-les ou partagez-les plus tard
 - [ ] Plus de batteries : les claviers et souris sur un récepteur Logitech, et les enceintes JBL au protocole plus récent, comme la Go 5 et la Xtreme 5
-- [ ] Le Microsoft Store (1.0)
 
 ## Comment c'est fait
 
