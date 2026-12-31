@@ -30,7 +30,7 @@ export const home = {
 		releases: 'What’s new',
 		h1a: 'An island',
 		h1b: 'for Windows.',
-		steps: ['The time.', 'Your music.', 'Which app uses your microphone or camera.'],
+		steps: ['The time.', 'Your music.', 'Which app uses your microphone or camera.', 'On the Microsoft Store.'],
 		needTitle: 'Without leaving your window.',
 		needLine: 'To skip a song or mute your microphone, you often have to switch windows. With Sumi, it’s in a small black pill at the top of your screen, like the Dynamic Island on an iPhone.',
 		// Each moment: the question, the answer, a grey line if it needs one, and the page that says more.
@@ -178,7 +178,7 @@ export const home = {
 		releases: 'Nouveautés',
 		h1a: 'Une île',
 		h1b: 'pour Windows.',
-		steps: ['L’heure.', 'Votre musique.', 'Quelle app utilise votre micro ou votre caméra.'],
+		steps: ['L’heure.', 'Votre musique.', 'Quelle app utilise votre micro ou votre caméra.', 'Sur le Microsoft Store.'],
 		needTitle: 'Sans quitter votre fenêtre.',
 		needLine: 'Pour changer de chanson ou couper votre micro, il faut souvent changer de fenêtre. Avec Sumi, c’est dans une petite pilule noire en haut de votre écran, comme la Dynamic Island de l’iPhone.',
 		need: [
