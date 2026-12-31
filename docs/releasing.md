@@ -52,8 +52,8 @@ Leave **Set as a pre-release** unchecked, except for test builds like `0.2.0-bet
 The Store workflow stores no password: Microsoft Entra trusts the token GitHub gives to its `microsoft-store` environment. It is set up once:
 
 1. In Partner Center, **Account settings** › **Tenants**: create a Microsoft Entra ID, or associate one.
-2. In [Entra](https://entra.microsoft.com), **App registrations** › **New registration**. In the app, **Certificates & secrets** › **Federated credentials** › **Add credential** › **GitHub Actions deploying Azure resources**: organization `Rateur`, repository `sumi`, entity type **Environment**, environment `microsoft-store`.
-3. In Partner Center, **Account settings** › **User management** › **Microsoft Entra applications**: add that app with the **Manager** role.
-4. In the repository's **Settings** › **Secrets and variables** › **Actions** › **Variables**: `STORE_TENANT_ID`, `STORE_CLIENT_ID` and `STORE_SELLER_ID`. None is a secret.
+2. In [Entra](https://entra.microsoft.com), **App registrations** › **New registration**. In the app, **Certificates & secrets** › **Federated credentials** › **Add credential** › **GitHub Actions deploying Azure resources**: organization `Rateur` (`71567353`), repository `sumi` (`1455775137`), entity type **Environment**, environment `microsoft-store`.
+3. In Partner Center, **Account settings** › **User management** › **Microsoft Entra applications**: add that app with the **Developer** role: it can submit apps, and nothing else in the account.
+4. In the repository's **Settings** › **Secrets and variables** › **Actions** › **Variables**: `STORE_TENANT_ID`, `STORE_CLIENT_ID` and `STORE_SELLER_ID` (the Seller ID, in Partner Center's **Legal info**). None is a secret.
 
 To check it, run the Store workflow by hand from the **Actions** tab: it signs in, finds Sumi and sends nothing.
