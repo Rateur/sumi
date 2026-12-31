@@ -37,7 +37,7 @@ For maintainers. A release goes from `dev` to `main`, then a tag on `main` build
 
 Leave **Set as a pre-release** unchecked, except for test builds like `0.2.0-beta.1`: GitHub skips pre-releases when it resolves `releases/latest`, and the download links point there.
 
-5. **Send it to the Microsoft Store.** The release also carries `Sumi_<version>.0_x64.msix`, built from the same commit. In [Partner Center](https://partner.microsoft.com/dashboard), open Sumi Island, start an update, drop the `.msix` into **Packages**, and submit. Microsoft certifies it, signs it and updates every Store install, usually within three business days.
+5. **The Microsoft Store follows.** The release also carries `Sumi_<version>.0_x64.msix`, built from the same commit. **Publish release** starts the Store workflow, which sends that package to [Partner Center](https://partner.microsoft.com/dashboard); a pre-release stays on GitHub. Microsoft certifies it, signs it and updates every Store install, usually within three business days. The Store page's texts and images stay as they are: change them in Partner Center. If the workflow fails because the version before is still in certification, run it again once that one is out.
 
    The package's identity lives in `src-tauri/store/AppxManifest.xml` and must match Partner Center's **Product identity** page. To try the package before a release, lay it out from a local build and register it (Windows **Developer Mode** must be on):
 
@@ -46,3 +46,14 @@ Leave **Set as a pre-release** unchecked, except for test builds like `0.2.0-bet
    src-tauri/store/pack.ps1 -LayoutOnly
    Add-AppxPackage -Register src-tauri\target\store\layout\AppxManifest.xml
    ```
+
+## The sign-in to the Store
+
+The Store workflow stores no password: Microsoft Entra trusts the token GitHub gives to its `microsoft-store` environment. It is set up once:
+
+1. In Partner Center, **Account settings** › **Tenants**: create a Microsoft Entra ID, or associate one.
+2. In [Entra](https://entra.microsoft.com), **App registrations** › **New registration**. In the app, **Certificates & secrets** › **Federated credentials** › **Add credential** › **GitHub Actions deploying Azure resources**: organization `Rateur`, repository `sumi`, entity type **Environment**, environment `microsoft-store`.
+3. In Partner Center, **Account settings** › **User management** › **Microsoft Entra applications**: add that app with the **Manager** role.
+4. In the repository's **Settings** › **Secrets and variables** › **Actions** › **Variables**: `STORE_TENANT_ID`, `STORE_CLIENT_ID` and `STORE_SELLER_ID`. None is a secret.
+
+To check it, run the Store workflow by hand from the **Actions** tab: it signs in, finds Sumi and sends nothing.
