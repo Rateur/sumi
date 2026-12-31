@@ -173,6 +173,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 							<span class="eq"><i></i><i></i><i></i><i></i></span>
 						</span>
 						<span class="layer layer-mic" data-time>00:00</span>
+						<span class="layer layer-store">Microsoft Store</span>
 						<span class="isle-tag"><i></i></span>
 					</span>
 					<span class="half half-b">{t.h1b}</span>
@@ -604,7 +605,9 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			const isle = hero.querySelector<HTMLElement>('.isle')!;
 			const stepsEl = hero.querySelector<HTMLElement>('.steps')!;
 			const steps = [...stepsEl.querySelectorAll<HTMLElement>('.step')];
-			const states = ['time', 'music', 'mic'];
+			const states = ['time', 'music', 'mic', 'store'];
+			// The Store plays second, so a short visit sees it; read as one sentence, it comes last.
+			const after = [3, 2, 0, 1];
 			let current = -1;
 			const show = (i: number) => {
 				current = i;
@@ -623,7 +626,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				if (current < 0 || !left || !seen || held || document.hidden) return;
 				next = window.setTimeout(() => {
 					left -= 1;
-					show((current + 1) % states.length);
+					show(after[current]);
 					play();
 				}, 2200);
 			};
@@ -1256,7 +1259,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		font-size: 14px;
 	}
 
-	/* Hero: the island takes the place of a word and plays through three states. One screen, no pinning. */
+	/* Hero: the island takes the place of a word and plays through four states. One screen, no pinning. */
 	.hero {
 		min-height: 100svh;
 		display: flex;
@@ -1304,8 +1307,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 			width var(--grow-w),
 			margin-right var(--grow-w);
 	}
-	/* Music is the widest state, and the microphone's tag makes room for itself: the steps down from them shrink,
-	   without a bounce. */
+	/* Music and the Store are the widest states, and the microphone's tag makes room for itself: the steps down from
+	   music and the microphone shrink, without a bounce. */
 	.isle[data-from='music'],
 	.isle[data-from='mic'] {
 		transition:
@@ -1315,7 +1318,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	.isle[data-state='time'] {
 		width: 2.15em;
 	}
-	.isle[data-state='music'] {
+	.isle[data-state='music'],
+	.isle[data-state='store'] {
 		width: 3.3em;
 	}
 	/* The microphone leaves the island as it is: only the tag splits off beside it, as in the app. */
@@ -1370,7 +1374,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	}
 	.isle[data-state='time'] .layer-time,
 	.isle[data-state='music'] .layer-music,
-	.isle[data-state='mic'] .layer-mic {
+	.isle[data-state='mic'] .layer-mic,
+	.isle[data-state='store'] .layer-store {
 		visibility: visible;
 	}
 	.layer-music {
@@ -1427,7 +1432,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		}
 	}
 	/* The steps sit on top of each other, so the box always has the tallest one's height and the headline never moves.
-	   Hidden ones are only transparent: a screen reader reads the three as one sentence. */
+	   Hidden ones are only transparent: a screen reader reads the four as one sentence. */
 	.steps {
 		display: grid;
 		align-self: center;
@@ -2394,7 +2399,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		}
 		.isle[data-state='time'] .layer-time,
 		.isle[data-state='music'] .layer-music,
-		.isle[data-state='mic'] .layer-mic {
+		.isle[data-state='mic'] .layer-mic,
+		.isle[data-state='store'] .layer-store {
 			display: flex;
 			opacity: 1;
 			scale: 1;
@@ -2407,7 +2413,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		@starting-style {
 			.isle[data-state='time'] .layer-time,
 			.isle[data-state='music'] .layer-music,
-			.isle[data-state='mic'] .layer-mic {
+			.isle[data-state='mic'] .layer-mic,
+			.isle[data-state='store'] .layer-store {
 				opacity: 0;
 				scale: var(--enter-scale);
 				filter: blur(var(--enter-blur));
@@ -2642,7 +2649,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		.nav-download:active {
 			background: var(--paper-2);
 		}
-		/* The steps don't play: the three are read as one sentence. */
+		/* The steps don't play: the four are read as one sentence. */
 		.steps {
 			display: block;
 		}
