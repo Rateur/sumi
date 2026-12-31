@@ -7,9 +7,9 @@ Every Windows release of Sumi is built from the public source of [this repositor
 
 ## Signing
 
-The installer on GitHub isn't signed yet, so Windows warns about an unknown publisher. A Microsoft Store version is on its way: the Store signs the apps it distributes, so installing Sumi from it brings no warning.
+The installer on GitHub isn't signed yet, so Windows warns about an unknown publisher. The [Microsoft Store](https://apps.microsoft.com/detail/9P4NNPQ8RQT4) signs the apps it distributes, so installing Sumi from it brings no warning.
 
-Until then, you can check that an installer was built by this repository's release workflow, from its public source:
+You can also check that an installer was built by this repository's release workflow, from its public source:
 
 ```bash
 gh attestation verify Sumi-setup.exe -R Rateur/sumi

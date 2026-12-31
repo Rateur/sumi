@@ -20,9 +20,13 @@ Sumi puts a small black pill at the top of your screen. It shows the time, then 
 
 ## Download
 
-[**Download Sumi for Windows**](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe) (10 and 11, 64-bit), or pick a version on the [releases page](https://github.com/Rateur/sumi/releases).
+[**Get Sumi from the Microsoft Store**](https://apps.microsoft.com/detail/9P4NNPQ8RQT4), where it is called Sumi Island (Windows 10 and 11, 64-bit). Microsoft signs it, so Windows gives no warning, and the Store updates it.
 
-The installer isn't signed yet. Your browser may hold it as rarely downloaded: keep it from its downloads list. Windows then warns about an unknown publisher: click **More info**, then **Run anyway**. A Microsoft Store version, signed by Microsoft, is on its way: see the [code signing policy](https://sumi-island.com/docs/code-signing/). Sumi starts with Windows. Right-click the island or its tray icon to open its [settings](https://sumi-island.com/docs/settings/) or quit it.
+Or [download Sumi-setup.exe](https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe), or pick a version on the [releases page](https://github.com/Rateur/sumi/releases).
+
+`Sumi-setup.exe` isn't signed yet. Your browser may hold it as rarely downloaded: keep it from its downloads list. Windows then warns about an unknown publisher: click **More info**, then **Run anyway**. See the [code signing policy](https://sumi-island.com/docs/code-signing/).
+
+Sumi starts with Windows. Right-click the island or its tray icon to open its [settings](https://sumi-island.com/docs/settings/) or quit it.
 
 ## Roadmap
 
@@ -44,6 +48,7 @@ Each step ships as its own version. 1.1 is under way. Steps further out don't ha
 - [x] Calculations and unit conversions in the command bar: `12*7`, `5 km in mi`; `large` shows any answer in big type (0.13.0)
 - [x] The command bar learns from your choices, with no AI: what you pick comes first, and the empty bar offers what you use at this hour; `Win+Alt+A`, or `?` in the bar, lists every action it understands; Sumi updates itself from the island (0.14.0)
 - [x] Websites, folders and files from the command bar: `github.com`, `~\Downloads`; Windows' Settings pages by name: `bluetooth`, `sound settings`; Ctrl+Enter shows where an app or a file lives; files and folders by name, from an index Sumi keeps in memory: `f report` (0.15.0)
+- [x] The [Microsoft Store](https://apps.microsoft.com/detail/9P4NNPQ8RQT4), with no warning from Windows (1.0.0)
 - [ ] Windows from the command bar: `volume 30`, `mute`, `brightness 60`, Bluetooth, Wi-Fi, dark mode; the volume shows on the island (1.1)
 - [ ] Hide the island while an app you pick is in front: a contributor is building it, and it comes in the version under way when it's ready ([#133](https://github.com/Rateur/sumi/issues/133))
 - [ ] Lock, sleep, restart or shut down from the command bar, and Windows' own tools by name: `emoji`, `dictation`, `screenshot`
@@ -54,7 +59,6 @@ Each step ships as its own version. 1.1 is under way. Steps further out don't ha
 - [ ] In an Open or Save dialog, name a folder in the command bar to go there
 - [ ] A shelf: drop files on the island, drag them out or share them later
 - [ ] More batteries: keyboards and mice on a Logitech receiver, and JBL speakers on the newer protocol, such as the Go 5 and the Xtreme 5
-- [ ] The Microsoft Store (1.0)
 
 ## How it's built
 
