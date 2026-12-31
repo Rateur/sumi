@@ -180,7 +180,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="steps">
 					{t.steps.map((s, i) => <span class:list={['step', { on: i === 0 }]}>{s}</span>)}
 				</p>
-				<a class="btn hero-store on-pc" href={store}>{t.store}</a>
 				<span class="cue" aria-hidden="true"></span>
 				<div class="band">
 					<Image src={painting} alt={t.paintingAlt} widths={[960, 1600, 2400]} sizes="100vw" priority />
@@ -467,7 +466,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					<p class="end-address to-pc" data-reveal style="--d: 3">{t.sendLine}</p>
 					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endStore}</p>
 					<p class="end-address on-pc" data-reveal style="--d: 3" set:html={t.endWarn} />
-					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endCalm}</p>
 					<div class="star" data-reveal style="--d: 4">
 						<p>{t.starText}</p>
 						<a href={repo}>
@@ -2213,7 +2211,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		text-wrap: pretty;
 	}
 	.end-address.on-pc + .on-pc {
-		margin-top: 8px;
+		margin-top: 16px;
 	}
 	/* A star, asked once and after the download: quieter than its button, for whoever likes Sumi already. */
 	.star {
@@ -2247,12 +2245,6 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		color: #a8a397;
 		font-size: 15px;
 		text-wrap: balance;
-	}
-	.hero-store {
-		align-self: center;
-		margin: 0 0 auto;
-		background: var(--ink);
-		color: var(--paper);
 	}
 	.btn:hover {
 		scale: 1.03;
@@ -2536,11 +2528,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		.steps {
 			align-self: flex-start;
 			text-align: left;
-		}		.hero-store {
-			align-self: flex-start;
-			margin-top: 32px;
 		}
-
 		/* The preview gets a fixed track, as tall as the live island, so a hover never changes the row's height. */
 		.rm-row {
 			grid-template-columns: minmax(0, 1fr) auto;
