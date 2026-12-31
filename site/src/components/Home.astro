@@ -19,7 +19,7 @@ const version = pkg.version;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const prefix = lang === 'fr' ? `${base}fr/` : base;
 const otherHome = lang === 'fr' ? base : `${base}fr/`;
-const download = 'https://github.com/Rateur/sumi/releases/latest/download/Sumi-setup.exe';
+const store = 'https://apps.microsoft.com/detail/9P4NNPQ8RQT4';
 const repo = 'https://github.com/Rateur/sumi';
 const og = new URL(`${base}og.jpg`, Astro.site).href;
 const url = new URL(prefix, Astro.site).href;
@@ -36,7 +36,7 @@ const about = [
 		applicationCategory: 'DesktopEnhancementApplication',
 		operatingSystem: 'Windows 10, Windows 11',
 		softwareVersion: version,
-		downloadUrl: download,
+		downloadUrl: store,
 		offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
 		license: `${repo}/blob/main/LICENSE`,
 		author: { '@type': 'Person', name: 'Rateur', url: 'https://github.com/Rateur' },
@@ -121,7 +121,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 					<span class="nav-toggle-text">{t.menu}</span>
 					<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 				</button>
-				<a class="nav-download" href={download}>{t.download}</a>
+				<a class="nav-download on-pc" href={store}>{t.download}</a>
 				<a class="nav-download to-pc" href={send}>{t.send}</a>
 			</div>
 			<div class="menu" id="site-menu">
@@ -180,6 +180,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<p class="steps">
 					{t.steps.map((s, i) => <span class:list={['step', { on: i === 0 }]}>{s}</span>)}
 				</p>
+				<a class="btn hero-store on-pc" href={store}>{t.store}</a>
 				<span class="cue" aria-hidden="true"></span>
 				<div class="band">
 					<Image src={painting} alt={t.paintingAlt} widths={[960, 1600, 2400]} sizes="100vw" priority />
@@ -455,17 +456,17 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 				<div>
 					<h2 class="end-title" data-reveal>{t.endTitle}</h2>
 					<p class="end-text" data-reveal style="--d: 1">{t.endText}</p>
-					<a class="btn" href={download} data-reveal style="--d: 2">
+					<a class="btn on-pc" href={store} data-reveal style="--d: 2">
 						<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg>
-						{t.download}
+						{t.store}
 					</a>
 					<a class="btn to-pc" href={send} data-reveal style="--d: 2">
 						<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M6 13l6-6 6 6M5 4h14"></path></svg>
 						{t.send}
 					</a>
 					<p class="end-address to-pc" data-reveal style="--d: 3">{t.sendLine}</p>
-					<p class="end-address on-pc" data-reveal style="--d: 3" set:html={t.endStore} />
-					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endWarn}</p>
+					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endStore}</p>
+					<p class="end-address on-pc" data-reveal style="--d: 3" set:html={t.endWarn} />
 					<p class="end-address on-pc" data-reveal style="--d: 3">{t.endCalm}</p>
 					<div class="star" data-reveal style="--d: 4">
 						<p>{t.starText}</p>
@@ -1159,9 +1160,8 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 	.nav.downloading:is(.open, .closing) .next-in {
 		display: block;
 	}
-	/* One button or the other: the file for Windows, or the page's address for the visitor's own PC. */
+	/* One button or the other: the Store on Windows, or the page's address for the visitor's own PC. */
 	:root:not(.phone) .to-pc,
-	.phone a[href$='.exe'],
 	.phone .on-pc {
 		display: none;
 	}
@@ -2212,7 +2212,7 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		color: #a8a397;
 		text-wrap: pretty;
 	}
-	.on-pc + .on-pc {
+	.end-address.on-pc + .on-pc {
 		margin-top: 8px;
 	}
 	/* A star, asked once and after the download: quieter than its button, for whoever likes Sumi already. */
@@ -2247,6 +2247,12 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		color: #a8a397;
 		font-size: 15px;
 		text-wrap: balance;
+	}
+	.hero-store {
+		align-self: center;
+		margin: 0 0 auto;
+		background: var(--ink);
+		color: var(--paper);
 	}
 	.btn:hover {
 		scale: 1.03;
@@ -2530,7 +2536,11 @@ const wholeRoadmap = lang === 'fr' ? `${repo}/blob/main/docs/readme/README.fr.md
 		.steps {
 			align-self: flex-start;
 			text-align: left;
+		}		.hero-store {
+			align-self: flex-start;
+			margin-top: 32px;
 		}
+
 		/* The preview gets a fixed track, as tall as the live island, so a hover never changes the row's height. */
 		.rm-row {
 			grid-template-columns: minmax(0, 1fr) auto;
